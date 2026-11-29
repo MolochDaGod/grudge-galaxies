@@ -14,7 +14,13 @@
  * New code imports from 'three' directly and must not rely on these shims.
  */
 import * as THREE_NS from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader as GLTFLoaderBase } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+/** every GLTF load in the game can read meshopt-compressed files (EXT_meshopt_compression), the intake pipeline's default */
+class GLTFLoader extends GLTFLoaderBase {
+  constructor(manager?: any) { super(manager); this.setMeshoptDecoder(MeshoptDecoder); }
+}
 import * as SkeletonUtilsNS from 'three/addons/utils/SkeletonUtils.js';
 
 type AnyRecord = Record<string, unknown>;

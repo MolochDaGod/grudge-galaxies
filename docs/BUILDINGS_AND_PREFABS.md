@@ -62,7 +62,23 @@ or `fallback`) with a console warning. Nothing silently uses a wrong bake.
 
 ## 3. Asset intake
 
-Every new model goes through these checks before it enters a kit:
+Run every downloaded model through the intake tool before it enters the game:
+
+```
+node tools/asset_intake.mjs in.glb --out out.glb [--height 1.7] [--max-tex 1024] [--store] [--pack name --global GRUDGE_ANIMAL]
+```
+
+It reads the licence from the file, measures the model (mesh bounds, and for rigs the skeleton in its idle pose), bakes it
+to metres on a new root with its feet on y = 0, cleans it (dedup, weld, resample, prune), resizes textures and re-encodes
+them as WebP, compresses geometry and animation with meshopt, and writes a report (`<out>.intake.json`). The game's
+GLTFLoader decodes meshopt everywhere. Example: the store bear went from 2.5 MB at 255 units tall (centimetres) to 0.6 MB at
+1.7 m.
+
+Why: the purchased ANIMALS FULL PACK rigs are in centimetres with no scale node, and the old runtime measurement of their
+skinned mesh returned near zero, so the bear spawned about 100x too big. The runtime now measures the skeleton in its idle
+pose (unit-agnostic) as a safety net, but assets should arrive in metres.
+
+The checks behind it:
 
 1. **Licence from the file itself** (`asset.extras.license` in the glTF) and from its source page. The game's own
    packs often have this metadata stripped, so record the source in the pack's header comment.

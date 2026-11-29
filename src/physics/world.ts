@@ -220,8 +220,7 @@ export class PlanetPhysics {
   }
 
   /**
-   * Natural colliders: tree trunks (capsules from the planet's tree grid, sized by species scale so the 100 m giants
-   * are solid too), talus boulders (balls) and mesa pillars (cylinders). Streamed per instance within NATURE_R.
+   * Natural colliders: tree trunks (capsules from the planet's tree grid, sized by each tree's own height), talus boulders (balls) and mesa pillars (cylinders). Streamed per instance within NATURE_R.
    */
   nature = new Map<string, RAPIER.Collider>();
   private natureMeshes: { kind: 'boulder' | 'pillar'; im: THREE.InstancedMesh; pts: Float32Array }[] | null = null;
@@ -244,10 +243,11 @@ export class PlanetPhysics {
           for (const t of L) {
             const dx = t.x - px, dz = t.z - pz;
             if (dx * dx + dz * dz > R2 || !Number.isFinite(t.x) || !Number.isFinite(t.z)) continue;
-            const ts = Math.max(0.5, Math.min(40, (t.b && t.b.ts) || 1));
+            // trunk from the tree's own height (4-30 m): thicker and taller for big trees, a slim stem for shrubs
+            const h = Number.isFinite(t.h) ? t.h : 10 * Math.max(0.5, Math.min(3, (t.b && t.b.ts) || 1));
             add('t' + t.x.toFixed(1) + ',' + t.z.toFixed(1), () => {
               const gy = Number.isFinite(t.y) ? t.y : this.B.groundH(w, t.x, t.z);
-              const r = 0.32 * ts, hh = 2.6 * ts;
+              const r = Math.max(0.16, Math.min(0.85, 0.08 + h * 0.022)), hh = Math.min(h * 0.32, 5);
               return RAPIER.ColliderDesc.capsule(hh, r).setTranslation(t.x, gy + hh + r * 0.5, -t.z).setFriction(0.5);
             });
           }
