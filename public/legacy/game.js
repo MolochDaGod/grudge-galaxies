@@ -180,7 +180,7 @@ function deployCamps(w){if(!w||w._campsDone||!w.pois||!w.placements)return;w._ca
   for(const q of w.pois)if(q.cat==='camp'&&!hostileAt(q)){const k=campKind(q,w);if(k){populate(q,k);have[k]++}}
   // 2. the camp types this world lacks, away from towns and other sites
   const spot=()=>{for(let i=0;i<400;i++){const x=J(HALF*.82),z=J(HALF*.82);if(w.pois.every(q=>Math.hypot(q.x-x,q.z-z)>q.r+700))return[x,z]}return null};
-  for(const k of ['bandit','dark','research'])for(let i=have[k];i<CAMP_WANT[k];i++){const at=spot();if(!at)break;const q={name:nameFor(k),cat:'camp',x:at[0],z:at[1],r:k==='research'?38:45,id:w.pois.length,members:[],n:0,top:[],sub:k==='bandit'?'Bandit camp':k==='dark'?'Dark mage circle':'Rogue research post'};
+  for(const k of ['bandit','dark','research'])for(let i=have[k];i<CAMP_WANT[k];i++){const at=spot();if(!at)break;const q={name:nameFor(k),cat:'camp',x:at[0],z:at[1],r:k==='research'?38:45,id:w.pois.length,members:[],n:0,top:[],newCamp:1,sub:k==='bandit'?'Bandit camp':k==='dark'?'Dark mage circle':'Rogue research post'};
     w.pois.push(q);populate(q,k);have[k]++}
   w.campStats={...have}}
 function curatePois(w){
