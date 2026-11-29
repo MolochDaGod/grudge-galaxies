@@ -117,6 +117,23 @@ Assets that are not ours to publish left the public repo. What was worth keeping
 | "xwing" in `kit.js` | Actually the Khronos DamagedHelmet sample under a Star Wars name | Removed (it was not used) | — | — |
 | Robot (upload) | Sketchfab Standard, harrikisan5577 | Not added to the game | 309-bone rig, 8 clips (walk 1.0 s, run 0.6 s, idle 1.17 s, all in place) | — |
 
+### Toon RTS cavalry riding (store builds), 2026-11-28
+
+The purchased originals in the Unity project (`F:\Documents\Toon_RTS`) carry the cavalry clips our packed copies lacked.
+`node tools/pack_ride_clips.cjs <Toon_RTS folder>` converts them in headless Chromium with three's FBXLoader (no
+converter binaries) into `public/kits/store/toon_ride.js` (git-ignored): idle, run and death for the horse (also the bone
+steed), the orc wolf and the dwarf ram, plus the elf cavalry charge, combat stance, spear attack and mage cast for fighting
+from the saddle. `src/mount/toonRide.ts` uses them when the store is present:
+
+- the mount plays its own clip; the clip's centimetres and the GLB's inch-scaled Bip001 are measured from the rig, not assumed;
+- the rig carries its own rider skeleton (Bip002 on Bone_Mount); the player's limbs are aimed along it bone by bone and the
+  pelvis is put on its pelvis, so the rider sits exactly as Polygon Blacksmith animated it (verified: 0 cm, 0 degrees);
+- the packed horse and wolf had been painted with the units atlas; their own textures (WK_Horse_A, ORC_Wolf_texture_A) now sit
+  in `public/kits/store/tex/`.
+
+Without the store, the CC0 animals and the IK rig in `src/mount/rig.ts` stand in as before. Not usable from the Unity
+project: the six `Players/models/*.glb` race models are 660k-triangle generated meshes with 24 bones and only walk/run.
+
 The mesh-free skeleton and animation files (`*.rig.glb`) are in `private/retained/`, which is git-ignored and not
 shipped. Use them only to test retargeting onto owned models.
 

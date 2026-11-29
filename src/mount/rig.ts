@@ -16,6 +16,7 @@
  */
 import * as THREE from 'three';
 import { bridge } from '../bridge';
+import { makeToonMount, rideToon, toonRideStats } from './toonRide';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RIDE_BOB = 0.2; // share of the mount's vertical bounce the rider keeps
@@ -174,7 +175,14 @@ export function solveTwoBone(ch: Chain, target: THREE.Vector3, pole: THREE.Vecto
 export async function installMountRig() {
   const B = await bridge();
   const stats = { mounts: 0, lastSource: '', ik: false };
+  const stats2 = stats as typeof stats & { toon: () => any };
+  stats2.toon = toonRideStats;
   (window as any).GG_MOUNTRIG = { stats, buildMountAnchors, riderRig, solveTwoBone };
+  // purchased Toon RTS mounts ride on their own cavalry clips when the store has them (toonRide.ts)
+  B.wrap('makeMountObj', (orig) => function (this: unknown, id: string, ...rest: any[]) {
+    try { const t = makeToonMount(B, id); if (t) return t; } catch (e) { console.warn('[toon ride]', e); }
+    return orig.call(this, id, ...rest);
+  });
   let ema = NaN, lastT = 0, rigFresh = true;
   let rigFor: THREE.Object3D | null = null, anchors: Anchors | null = null, rider: RiderRig | null = null, riderFor: THREE.Object3D | null = null;
   const v = new THREE.Vector3(), s = new THREE.Vector3(), r = new THREE.Vector3(), fwd = new THREE.Vector3(), side = new THREE.Vector3();
@@ -183,6 +191,7 @@ export async function installMountRig() {
     try {
       const p = B.play, m = p?.mount, model: THREE.Object3D | undefined = p?.model;
       if (!m || !m.obj || !model || m.def?.fly || m.def?.cart) { rigFor = null; return out; }
+      if ((m.obj.userData as any).toonRide && rideToon(B, model, m.obj)) { stats.lastSource = 'Toon RTS cavalry clip'; stats.ik = false; rigFor = null; return out; }
       if (riderFor !== model) { rider = riderRig(model); riderFor = model; }
       if (rigFor !== m.obj) {
         anchors = buildMountAnchors(m.obj, rider?.leg || 0.8);

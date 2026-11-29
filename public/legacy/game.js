@@ -1488,7 +1488,7 @@ function toonAnimate(inst,amt){const u=inst.userData,now=performance.now(),dt=Ma
   if(u.once<=0)toonPlay(inst,locoClip(u,amt),.25,{speed:amt>1.5?1:amt>0?1.05:1});u.mixer.update(dt)}
 loadScript('anim.js').then(()=>{ANIMLIB=window.GRUDGE_ANIM;for(const r of Object.keys(toonReady))clipsForRace(r);if(typeof crRebuild==='function'&&!cr.hidden)crRebuild();if(groundMode==='play')swapPlayerModel();clearNpcToons()}).catch(e=>console.warn('Animation library unavailable; using procedural walk.',e));
 
-loadScript('kit.js').then(()=>loadScript('kits/store/units.js').catch(()=>console.info('[kits] Toon RTS mounts and siege engines are not in this build; owned animals stand in'))).then(()=>Promise.all([...new Set([...STATIC_KITS,...CREATURE_KITS])].map(k=>kitScene(k).then(g=>[k,g]).catch(()=>null)))).then(list=>{
+loadScript('kit.js').then(()=>loadScript('kits/store/units.js').then(()=>loadScript('kits/store/toon_ride.js').catch(()=>console.info('[kits] Toon RTS cavalry clips are not in this build'))).catch(()=>console.info('[kits] Toon RTS mounts and siege engines are not in this build; owned animals stand in'))).then(()=>Promise.all([...new Set([...STATIC_KITS,...CREATURE_KITS])].map(k=>kitScene(k).then(g=>[k,g]).catch(()=>null)))).then(list=>{
   list.filter(Boolean).forEach(([k,g])=>{if(STATIC_KITS.includes(k))kitProto(k,g)});loadPacks().then(()=>{kitReady=true;kitWaiters.splice(0).forEach(f=>f())})}).catch(e=>console.warn('Grudge kit failed',e));
 
 /* ---- which Grudge kit replaces which SWG template ---- */
@@ -5333,11 +5333,11 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},
-      applyKits:()=>{applyKits=make(applyKits)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
+      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
     if(!W[name])throw new Error('GG_BRIDGE.wrap: unknown '+name);W[name]()}};
 window.dispatchEvent(new Event('gg:bridge'));
 
