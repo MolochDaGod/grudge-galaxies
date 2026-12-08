@@ -3,10 +3,15 @@
 A sandbox MMO in the browser: 22 planets with their own biomes, towns, NPC routines, missions, crafting, hunting, mounts and live multiplayer. From Grudge Studio.
 
 ```
-dist/      the game itself, a static site for Cloudflare Pages (no build step)
-server/    Node backend for Railway: character saves and the multiplayer lobby
-web/       files copied into dist/ by build.sh (config, runtime shim, headers, icon)
+src/       Vite + TypeScript modules (three r185 compat, Rapier physics, mount rig, terrain)
+public/    runtime files copied as-is into dist/: legacy/game.js, kits/, anim.js, config.js
+dist/      the built game (npm run build), a static site for any host
+server/    Node backend for Railway: character saves, Grudge ID check and the multiplayer lobby
+tools/     build and check scripts (asset intake, clip packing, prefab bake, verify_play)
 ```
+
+Licensed store packs (Asset Store, CraftPix, Toon RTS, Quaternius Fantasy Races) live in `public/kits/store/`, which is
+git-ignored. A build from a fresh clone runs without them: store mounts and animals fall back to the owned stand-ins.
 
 The game runs without the backend too: leave `dist/config.js` empty and characters are saved in the
 player's browser, with no multiplayer.
@@ -35,7 +40,8 @@ Without `DATABASE_URL` the server keeps saves in `saves.json`, which is wiped on
    - Framework preset: **Vite**
    - Build command: `npm ci && npm run build`
    - Build output directory: `dist`
-3. Every push to `main` redeploys. Add a custom domain under the project's **Custom domains** tab and
+3. Every push to `main` redeploys. Status 8 Dec: not connected yet (the Cloudflare workflow skips because the
+   secrets are unset, and `solar.grudge-studio.com` does not resolve). Add a custom domain under the project's **Custom domains** tab and
    add it to `CORS_ORIGIN` on Railway.
 
 **Alternative (GitHub Actions):** add repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and
@@ -49,9 +55,21 @@ that step is skipped, so use one method or the other. The workflow also syntax-c
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | status, players online, storage type |
-| `GET /api/me` | the player's anonymous id (SHA-256 of a random browser token) |
+| `GET /api/me` | who the caller is: `{uid, name, grudge}`. With a Grudge ID JWT it is checked against `GRUDGE_ID_URL/api/auth/me` (cached 10 min) and maps to a stable per-account folder; any other token is the anonymous browser id (SHA-256 of a random token) |
 | `GET/PUT/DELETE /api/docs?path=data/users/<id>/chars&id=<char>` | character saves; a player can only touch their own folder |
 | `WS /ws` | lobby: presence 4×/s (positions only for players on the same planet), chat and emotes |
+
+Every `/api` call sends `Authorization: Bearer <token>` (32–4096 chars of `A-Za-z0-9_.-`); calls without one get 401.
+CORS allows `GET, PUT, DELETE, OPTIONS` from `CORS_ORIGIN` (default `*`); the socket refuses other origins.
+
+| Variable | Default | Use |
+|---|---|---|
+| `PORT` | 8787 | listen port (Railway sets it) |
+| `DATABASE_URL` | none | Postgres for saves; without it, `saves.json` |
+| `PGSSL` | on | `off` for a local Postgres without TLS |
+| `CORS_ORIGIN` | `*` | allowed site addresses, comma separated |
+| `GRUDGE_ID_URL` | `https://id.grudge-studio.com` | Grudge ID service that checks account tokens |
+| `SAVE_FILE` | `./saves.json` | file store path when there is no database |
 
 Limits: 256 KB per save, 64 saves per folder, 20 writes per 10 s per player, 40 socket messages per second,
 chat lines up to 240 characters. Dead sockets are dropped after 30 s without a pong.
@@ -63,7 +81,10 @@ The client is a Vite + TypeScript project on **three.js r185** (see `docs/MIGRAT
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # -> dist/ (what Pages, Cloudflare and the claude.ai artifact serve)
+npm run build      # tsc --noEmit && vite build -> dist/ (what Pages, Cloudflare and the claude.ai artifact serve)
+npm run check      # typecheck + vitest
+node tools/verify_play.cjs              # scripted play-through of dist/ in headless Chromium (28 checks)
+node tools/asset_intake.mjs in.glb --out out.glb [--height m]   # make a downloaded GLB game-ready (metres, meshopt, WebP)
 ```
 
 - `index.html`: markup, styles and the inline data blocks.
@@ -82,6 +103,11 @@ Two ways to put the game in front of testers:
   chat, emotes, presence and saves work with no server. Bug reports (F8) are stored in the artifact's database.
 - **GitHub Pages (static, no account needed):** `.github/workflows/pages.yml` publishes `dist/` to
   `https://molochdagod.github.io/grudge-galaxies/` on every push. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
+  If Source is still *Deploy from a branch*, GitHub also publishes the raw repo on every push ("pages build and deployment"),
+  and whichever finishes last is what players get: a blank page that loads `./src/main.ts`. Check with the page source:
+  the built site loads `./assets/index-*.js`. Until Source is switched, rerun "Playtest build on GitHub Pages" from the
+  Actions tab after a push. `.github/workflows/static.yml` also uploads the raw repo; it shares the `pages` concurrency
+  group, so it is normally cancelled, but it is safest set to manual only.
   Without a backend address in `dist/config.js` it runs single-player with saves in the browser; add the Railway URL
   (section 1) for multiplayer and accounts.
 
@@ -89,7 +115,21 @@ In the playtest build: **F8** files a report (screenshot, planet, position, anim
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
 
-## Changes in this update
+## Changes in this update (28 Nov, merged to `main` 8 Dec)
+
+- **Trees:** every tree is a real species chosen by biome, 4–30 m tall (`TREE_H`), with baked impostors for distant trees and
+  trunk colliders sized from the height; SWG tree and orchard placements are planted too.
+- **Deaths and enemy attacks:** killed enemies play their death clip (or topple), lie 14 s and sink; bosses and big overkills
+  burst apart (Explode Body Animated, CC BY-SA 4.0). Enemy casters and archers fire bolts, melee enemies show strike flashes.
+- **Camps:** every world has at least two bandit camps, a dark mage circle and a rogue research post (`deployCamps`, seeded),
+  using each planet's own SWG enemy types; empty hostile camps are filled.
+- **Zone circles** are hidden in play mode.
+- **Toon RTS cavalry:** the purchased horse, wolf and ram mounts play their own clips and the rider is posed from the pack's
+  rider bones (store pack, not in git).
+- **Asset intake:** `tools/asset_intake.mjs`; the runtime GLTFLoader decodes meshopt. Store animals are measured by skeleton,
+  which fixed the 100× bear.
+
+## Earlier changes (27 Nov)
 
 **Original names everywhere.** Every planet, city, point of interest, creature, species, faction and lore name the player sees is now
 an original Grudge Galaxies name (for example Sarrak, Veylara, Coraxis, Ashport, Theran, Crownhaven, the Legion and the Insurgents).
