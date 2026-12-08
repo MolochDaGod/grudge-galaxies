@@ -23,8 +23,8 @@ const CAPSULE = { radius: 0.38, halfHeight: 0.52 }; // 1.8 m human, feet at y - 
 const FOOT = CAPSULE.halfHeight + CAPSULE.radius;
 const GRAVITY = -24; // a little heavier than earth: snappier jumps and falls for a third-person action game
 const JUMP_V = 8.2;
-const STREAM_IN = 520; // metres: kit cells closer than this get colliders
-const STREAM_OUT = 760;
+const STREAM_IN = 200; // metres: kit instances closer than this get colliders (per instance, not per mesh)
+const STREAM_OUT = 260;
 const NATURE_R = 140; // metres: trees, boulders and pillars closer than this are solid
 
 /* baked kit colliders: public/prefabs/kit-colliders.json, checked against the game's own prototype hash */
@@ -34,6 +34,27 @@ const bakeStats = { used: new Set<string>(), fallback: new Set<string>(), stale:
 (window as any).GG_PREFABS = { get bakes() { return bakes; }, stats: bakeStats };
 fetch('prefabs/kit-colliders.json').then((r) => (r.ok ? r.json() : null)).then((j) => { bakes = j?.prefabs || {}; }).catch(() => { bakes = {}; });
 const bakeOk = new Map<string, Bake | null>();
+/**
+ * Baked boxes trace a prop closely (a wall had 90, a barrel 54); thousands of copies made that tens of thousands of
+ * colliders. Merge greedily (the pair whose union adds the least empty volume) down to MAX_BOXES per prototype, once.
+ */
+const MAX_BOXES = 6;
+function simplifyBoxes(boxes: number[][]): number[][] {
+  let L = boxes.map(([cx, cy, cz, hx, hy, hz]) => [cx - hx, cy - hy, cz - hz, cx + hx, cy + hy, cz + hz]);
+  const vol = (b: number[]) => (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2]);
+  const uni = (a: number[], b: number[]) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
+  while (L.length > MAX_BOXES) {
+    let bi = 0, bj = 1, best = Infinity;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const cost = vol(uni(L[i], L[j])) - vol(L[i]) - vol(L[j]);
+      if (cost < best) { best = cost; bi = i; bj = j; }
+    }
+    const m = uni(L[bi], L[bj]);
+    L = L.filter((_, k) => k !== bi && k !== bj);
+    L.push(m);
+  }
+  return L.map((b) => [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2, (b[3] - b[0]) / 2, (b[4] - b[1]) / 2, (b[5] - b[2]) / 2]);
+}
 function bakedFor(B: Bridge, kit: string): Bake | null {
   if (!bakes) return null;
   if (bakeOk.has(kit)) return bakeOk.get(kit)!;
@@ -41,7 +62,7 @@ function bakedFor(B: Bridge, kit: string): Bake | null {
   let ok: Bake | null = null;
   if (b) {
     const h = (B.fn as any).protoHash?.(kit);
-    if (h && h === b.hash) { ok = b; bakeStats.used.add(kit); }
+    if (h && h === b.hash) { ok = { ...b, boxes: simplifyBoxes(b.boxes) }; bakeStats.used.add(kit); }
     else { bakeStats.stale.add(kit); console.warn(`[prefabs] ${kit}: geometry changed since its bake (${b.hash} vs ${h}); using bounding boxes until it is re-baked`); }
   }
   bakeOk.set(kit, ok);
@@ -55,9 +76,12 @@ export async function initPhysics(): Promise<void> {
   ready = true;
 }
 
+/** one instanced kit mesh: where its instances stand (three x, z, and a reach radius) and the colliders of those in range */
 interface CellColliders {
   mesh: THREE.InstancedMesh;
-  colliders: RAPIER.Collider[];
+  pts: Float32Array; // per instance: x, z, radius (three space)
+  live: Map<number, RAPIER.Collider[]>;
+  count: number;
 }
 
 export class PlanetPhysics {
@@ -69,6 +93,7 @@ export class PlanetPhysics {
   vy = 0;
   grounded = true;
   acc = 0;
+  terrain: RAPIER.Collider | null = null;
   cells = new Map<THREE.InstancedMesh, CellColliders>();
   lastStream = new THREE.Vector2(1e9, 1e9);
   lastNature = new THREE.Vector2(1e9, 1e9);
@@ -96,7 +121,7 @@ export class PlanetPhysics {
     const g = w.hGrid as { H: Float32Array; N: number; cell: number } | undefined;
     const EXT = this.B.EXT;
     if (!g) {
-      this.world.createCollider(RAPIER.ColliderDesc.cuboid(EXT / 2, 1, EXT / 2).setTranslation(0, -1, 0));
+      this.terrain = this.world.createCollider(RAPIER.ColliderDesc.cuboid(EXT / 2, 1, EXT / 2).setTranslation(0, -1, 0));
       return;
     }
     // ground mesh vertex (row r, col c): x = -EXT/2 + c*cell, three z = -EXT/2 + r*cell, height H[r*N + c].
@@ -106,7 +131,7 @@ export class PlanetPhysics {
       const v = g.H[r * N + c];
       heights[c * N + r] = Number.isFinite(v) ? v : 0;
     }
-    this.world.createCollider(RAPIER.ColliderDesc.heightfield(n, n, heights, { x: EXT, y: 1, z: EXT }).setFriction(0.9));
+    this.terrain = this.world.createCollider(RAPIER.ColliderDesc.heightfield(n, n, heights, { x: EXT, y: 1, z: EXT }).setFriction(0.9));
   }
 
   /** stream building/kit colliders in and out by map cell around the player */
@@ -126,68 +151,89 @@ export class PlanetPhysics {
     this.lastStream.copy(here);
     const M = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
     const box = new THREE.Box3(), c = new THREE.Vector3(), half = new THREE.Vector3();
+    const IN2 = STREAM_IN * STREAM_IN;
     for (const im of this.B.kitMeshes as THREE.InstancedMesh[]) {
       const sph = im.userData.cull as THREE.Sphere | undefined;
       const d = sph ? Math.hypot(sph.center.x - here.x, sph.center.z - here.y) - sph.radius : 0;
-      const have = this.cells.get(im);
-      if (have && d > STREAM_OUT) {
-        for (const col of have.colliders) this.world.removeCollider(col, false);
-        this.cells.delete(im);
+      let cell = this.cells.get(im);
+      if (d > STREAM_OUT) {
+        if (cell) { this.dropCell(cell); this.cells.delete(im); }
         continue;
       }
-      if (have || d > STREAM_IN) continue;
+      if (!cell && d > STREAM_IN) continue;
       // baked colliders (tools/prefab_bake.mjs): one set per prototype, carried by each instance; only when the bake
       // still matches the geometry the game loaded. Other parts of a baked prototype add nothing.
       const kit = im.userData.kit as string | undefined, bake = kit ? bakedFor(this.B, kit) : null;
-      if (bake) {
+      if (bake && im.userData.part !== 0) continue;
+      if (!bake && kit) bakeStats.fallback.add(kit);
+      if (!cell) {
+        // instance positions, read once per mesh
+        const inst = bake ? (im.userData.inst as number[][]) : null, n = inst ? inst.length : im.count;
+        if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
+        const gb = im.geometry.boundingBox!, gr = gb.getSize(half).length() / 2;
+        const pts = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          if (inst) M.fromArray(inst[i]); else im.getMatrixAt(i, M);
+          M.decompose(pos, q, s);
+          pts[i * 3] = pos.x; pts[i * 3 + 1] = pos.z; pts[i * 3 + 2] = gr * Math.max(Math.abs(s.x), Math.abs(s.z), 0.001);
+        }
+        cell = { mesh: im, pts, live: new Map(), count: n };
+        this.cells.set(im, cell);
+      }
+      const P = cell.pts;
+      for (let i = 0; i < cell.count; i++) {
+        const dx = P[i * 3] - here.x, dz = P[i * 3 + 1] - here.y, r = P[i * 3 + 2];
+        const far = dx * dx + dz * dz, have = cell.live.get(i);
+        if (have) {
+          if (far > (STREAM_OUT + r) * (STREAM_OUT + r)) { for (const col of have) this.world.removeCollider(col, false); cell.live.delete(i); }
+          continue;
+        }
+        if (far > IN2 + 2 * STREAM_IN * r + r * r) continue;
         const cols: RAPIER.Collider[] = [];
-        if (im.userData.part === 0) {
-          const IM = new THREE.Matrix4(), bp = new THREE.Vector3(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), cc = new THREE.Vector3();
-          for (const arr of im.userData.inst as number[][]) {
-            IM.fromArray(arr);
-            IM.decompose(bp, bq, bs);
-            if (Math.abs(bs.x * bs.y * bs.z) < 1e-6) continue;
-            bq.normalize();
+        if (bake) {
+          M.fromArray((im.userData.inst as number[][])[i]);
+          M.decompose(pos, q, s);
+          if (Math.abs(s.x * s.y * s.z) >= 1e-6) {
+            q.normalize();
             for (const [cx, cy, cz, hx0, hy0, hz0] of bake.boxes) {
-              const hx = Math.abs(hx0 * bs.x), hy = Math.abs(hy0 * bs.y), hz = Math.abs(hz0 * bs.z);
+              const hx = Math.abs(hx0 * s.x), hy = Math.abs(hy0 * s.y), hz = Math.abs(hz0 * s.z);
               if (hy < 0.05 || hx < 0.03 || hz < 0.03) continue;
-              cc.set(cx, cy, cz).applyMatrix4(IM);
-              if (![hx, hy, hz, cc.x, cc.y, cc.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
-              cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(cc.x, cc.y, cc.z).setRotation(bq).setFriction(0.6)));
+              c.set(cx, cy, cz).applyMatrix4(M);
+              if (![hx, hy, hz, c.x, c.y, c.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
+              cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(c.x, c.y, c.z).setRotation(q).setFriction(0.6)));
+            }
+          }
+        } else {
+          box.copy(im.geometry.boundingBox!);
+          const bc = box.getCenter(new THREE.Vector3());
+          box.getSize(half).multiplyScalar(0.5);
+          im.getMatrixAt(i, M);
+          M.decompose(pos, q, s);
+          if (half.x * half.y * half.z >= 1e-4 && Math.abs(s.x * s.y * s.z) >= 1e-6) {
+            q.normalize();
+            const hx = Math.abs(half.x * s.x), hy = Math.abs(half.y * s.y), hz = Math.abs(half.z * s.z);
+            if (hy >= 0.12 && hx >= 0.05 && hz >= 0.05) { // decals, flat trims: not worth a collider
+              const ctr = bc.multiply(s).applyQuaternion(q).add(pos);
+              // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
+              if ([hx, hy, hz, ctr.x, ctr.y, ctr.z, q.x, q.y, q.z, q.w].every(Number.isFinite) && hx <= 2000 && hz <= 2000)
+                cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(ctr.x, ctr.y, ctr.z).setRotation(q).setFriction(0.6)));
             }
           }
         }
-        this.cells.set(im, { mesh: im, colliders: cols });
-        continue;
+        cell.live.set(i, cols);
       }
-      if (kit) bakeStats.fallback.add(kit);
-      if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-      box.copy(im.geometry.boundingBox!);
-      box.getCenter(c);
-      box.getSize(half).multiplyScalar(0.5);
-      if (half.x * half.y * half.z < 1e-4) continue;
-      const cols: RAPIER.Collider[] = [];
-      for (let i = 0; i < im.count; i++) {
-        im.getMatrixAt(i, M);
-        M.decompose(pos, q, s);
-        if (Math.abs(s.x * s.y * s.z) < 1e-6) continue; // hidden (zero-scaled) instance
-        q.normalize();
-        const hx = Math.abs(half.x * s.x), hy = Math.abs(half.y * s.y), hz = Math.abs(half.z * s.z);
-        if (hy < 0.12 || hx < 0.05 || hz < 0.05) continue; // decals, flat trims: not worth a collider
-        const ctr = c.clone().multiply(s).applyQuaternion(q).add(pos);
-        // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
-        if (![hx, hy, hz, ctr.x, ctr.y, ctr.z, q.x, q.y, q.z, q.w].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
-        const desc = RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(ctr.x, ctr.y, ctr.z).setRotation(q).setFriction(0.6);
-        cols.push(this.world.createCollider(desc));
-      }
-      this.cells.set(im, { mesh: im, colliders: cols });
     }
     this.streamNature(here);
     this.streamBuildings(here);
     let n = this.nature.size;
     for (const v of this.bld.values()) n += v.length;
-    for (const v of this.cells.values()) n += v.colliders.length;
+    for (const v of this.cells.values()) for (const cols of v.live.values()) n += cols.length;
     this.stats.colliders = n;
+  }
+
+  private dropCell(cell: CellColliders) {
+    for (const cols of cell.live.values()) for (const col of cols) this.world.removeCollider(col, false);
+    cell.live.clear();
   }
 
   /**
@@ -291,11 +337,12 @@ export class PlanetPhysics {
     if (!this.probe) this.probe = new RAPIER.Ball(0.45);
     const y = this.B.groundH(this.worldRef, x, z) + 0.95;
     let hit = false;
-    this.world.intersectionsWithShape({ x, y, z: -z }, { x: 0, y: 0, z: 0, w: 1 }, this.probe, (c) => {
-      if (c === this.collider || c.shape.type === RAPIER.ShapeType.HeightField) return true;
+    // the terrain is excluded up front: a ball near the ground against the heightfield costs ~8 ms in parry, and the
+    // feet-level ground is not an obstacle anyway (and reading c.shape on it copies the whole grid out of WASM)
+    this.world.intersectionsWithShape({ x, y, z: -z }, { x: 0, y: 0, z: 0, w: 1 }, this.probe, () => {
       hit = true;
       return false;
-    });
+    }, undefined, undefined, this.terrain ?? undefined, this.body);
     return hit;
   }
 
