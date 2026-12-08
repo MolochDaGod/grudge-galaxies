@@ -143,6 +143,46 @@ function derivePois(w){
 const LORE_TYPE={race:'Origin of a race',culture:'Origin of a culture',event:'Event',gods:'The gods',power:'Place of power',struggle:'Place of struggle',machine:'Ancient Machine'};
 const LORE_LEAN={omni:'Omni',omen:'Omen',machine:'Machine',none:''};
 function compass(x,z){return['east','north-east','north','north-west','west','south-west','south','south-east'][((Math.round(Math.atan2(z,x)/(Math.PI/4))%8)+8)%8]}
+/* ================= Camp deployment: bandit camps, dark mage circles and rogue research posts =================
+   The SWG buildout leaves several planets with camps nobody guards (Endor's and Tatooine's are homesteads and empty sites) and
+   no bandit, dark-side or research camps at all on Corellia, Yavin 4, Kashyyyk and Mustafar. Each world gets, once and the same
+   every time (seeded): its empty hostile camp sites filled, then the camp types it lacks, built from SWG templates so the usual
+   systems take over (kit models for tents and fires, mapNpcs for who spawns, destroy missions for the hostile camps).
+   Mobiles are the planet's own SWG enemies where it has them. */
+const MOB=n=>'object/mobile/shared_'+n+'.iff';
+const CAMP_THEMES={
+  bandit:{names:['Cutthroat Hollow','Brigand Ridge','Raiders\' Den','Smugglers\' Rest','Blackwater Stockade','Outlaw Gulch'],
+    mobs:{tatooine:['desert_swooper','valarian_thug','tusken_raider'],naboo:['skaak_tipper_bandit','skaak_tipper_mugger','naboo_pirate_crewman'],corellia:['ragtag_thug','swooper_leader','corsec_deserter'],
+      talus:['chunker_nitwit','scavenger','chunker_bully'],rori:['neo_cobral_thug','gundark_crook','gundark_desperado'],dantooine:['dantari_raider','mokk_hunter','dantari_battlelord'],
+      lok:['blood_razor_weak_pirate','canyon_corsair_scout','blood_razor_strong_pirate'],yavin4:['bandit_thug','bandit_raider','bandit_leader'],endor:['marauder','feral_marauder','jinda_warrior'],
+      dathomir:['thug','bandit_raider','bandit_leader'],kashyyyk:['trandoshan_poacher','poacher_thug','trandoshan_slaver'],mustafar:['bandit_raider','bandit_thug','bandit_leader'],hoth:['raider_band','bandit_raider','bandit_leader']},
+    build:[['object/static/structure/general/shared_camp_tent_s01.iff',4,5],['object/static/structure/general/shared_campfire_logs_smoldering.iff',1.5,1],['object/static/structure/general/shared_crate_stack_s01.iff',2,4],['object/static/structure/military/shared_barricade_wood_s01.iff',6,4]]},
+  dark:{names:['Shadow Circle','Ashen Coven','Hollow Shrine','Witchfire Ring','The Black Altar'],
+    mobs:{default:['dark_adept','dark_side_savage','dark_acolyte'],dathomir:['nightsister_spell_weaver','nightsister_initiate','nightsister_elder'],rori:['dark_adept','dark_acolyte','dark_side_savage']},
+    build:[['object/static/structure/ruins/shared_ruin_column_broken_s01.iff',3,6],['object/static/structure/general/shared_campfire_logs_smoldering.iff',1.5,1],['object/static/structure/general/shared_monolith_ancient_s01.iff',6,1]]},
+  research:{names:['Rogue Research Post','Specimen Station','Abandoned Lab','Xenobiology Outpost'],
+    mobs:{default:['rogue_researcher','rogue_researcher_guard','rogue_probe_droid']},
+    build:[['object/static/structure/general/shared_camp_tent_s01.iff',4,3],['object/static/structure/general/shared_antenna_tatt_style_1.iff',1,1],['object/static/structure/general/shared_generator_s01.iff',2,2],['object/static/structure/general/shared_crate_stack_s01.iff',2,3]]}};
+const CAMP_WANT={bandit:2,dark:1,research:1};
+function campKind(q,w){const n=(q.name||'').toLowerCase();if(/village|homestead|estate|town|tree|hideout|clan/.test(n))return null;return'bandit'}
+function deployCamps(w){if(!w||w._campsDone||!w.pois||!w.placements)return;w._campsDone=1;const R=mulberry((w.seed||strHash(w.id))^0xca3b5),J=s=>(R()*2-1)*s,used=new Set(w.pois.map(q=>q.name));
+  const hostileAt=q=>w.placements.some(p=>p.k==='npc'&&Math.hypot(p.x-q.x,p.z-q.z)<q.r+40&&!(FRIENDLY.test(p.t.toLowerCase())&&!OUTLAW.test(p.t.toLowerCase())));
+  const have={bandit:0,dark:0,research:0};
+  for(const p of w.placements)if(p.k==='npc'){const t=p.t.toLowerCase();if(/nightsister|dark_adept|dark_side|witch/.test(t))have.dark=1}
+  for(const q of w.pois)if(q.cat==='camp'&&hostileAt(q)){const n=q.name.toLowerCase();if(/raider|bandit|pirate|thug|outlaw|hideout|corsair/.test(n))have.bandit++}
+  const mobsFor=k=>{const T=CAMP_THEMES[k].mobs;return T[w.id]||T.default||CAMP_THEMES.bandit.mobs.yavin4};
+  const nameFor=k=>{const L=CAMP_THEMES[k].names;for(let i=0;i<L.length*2;i++){const n=L[(R()*L.length)|0];if(!used.has(n)){used.add(n);return n}}const n=L[0]+' '+(used.size);used.add(n);return n};
+  const populate=(q,k)=>{const mobs=mobsFor(k),n=k==='bandit'?5:4,add=pl=>{pl.poi=q.id;q.members.push(w.placements.length);w.placements.push(pl)};
+    for(const [t,r,c] of CAMP_THEMES[k].build)for(let i=0;i<c;i++){const a=k==='dark'&&/column/.test(t)?i/c*TAU:R()*TAU,d=k==='dark'&&/column/.test(t)?q.r*.55:4+R()*q.r*.6;add({t,x:q.x+Math.cos(a)*d,z:q.z+Math.sin(a)*d,y:0,r,deployed:k})}
+    for(let i=0;i<n;i++){const a=i/n*TAU+R()*.4,d=6+R()*12;add({t:MOB(mobs[i===0?mobs.length-1:i%Math.max(1,mobs.length-1)]),k:'npc',x:q.x+Math.cos(a)*d,z:q.z+Math.sin(a)*d,r:1,deployed:k})}
+    q.n=q.members.length;q.deployed=k};
+  // 1. empty hostile camp sites get a band
+  for(const q of w.pois)if(q.cat==='camp'&&!hostileAt(q)){const k=campKind(q,w);if(k){populate(q,k);have[k]++}}
+  // 2. the camp types this world lacks, away from towns and other sites
+  const spot=()=>{for(let i=0;i<400;i++){const x=J(HALF*.82),z=J(HALF*.82);if(w.pois.every(q=>Math.hypot(q.x-x,q.z-z)>q.r+700))return[x,z]}return null};
+  for(const k of ['bandit','dark','research'])for(let i=have[k];i<CAMP_WANT[k];i++){const at=spot();if(!at)break;const q={name:nameFor(k),cat:'camp',x:at[0],z:at[1],r:k==='research'?38:45,id:w.pois.length,members:[],n:0,top:[],newCamp:1,sub:k==='bandit'?'Bandit camp':k==='dark'?'Dark mage circle':'Rogue research post'};
+    w.pois.push(q);populate(q,k);have[k]++}
+  w.campStats={...have}}
 function curatePois(w){
   const L=window.GG_LORE;if(!L||w.curated)return;w.curated=true;
   const ren=L.RENAMES[w.id]||{},old=w.pois,P=w.placements,keep=[],remap=new Map();
@@ -562,19 +602,13 @@ function scatterFlora(w){
     for(let tries=0;tries<240000&&total<60000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z),T=b.surf.tree||SPARSE_TREE[b.key];if(!T)continue;
       const grove=smooth(.42,.62,fbm(x*.0009,6,z*.0009,w.seed%1000+3,3));if(R()>(T.sparse?.6:sample(x,z,0))*grove*1.6*T.density||blocked(x,z)||onRoad(w,x,z))continue;
       const key=T.kind+T.color;(groups.get(key)||groups.set(key,{T,pts:[]}).get(key)).pts.push([x,z,b]);total++}
-    for(const {T,pts} of groups.values()){
-    const geo=T.kind==='conifer'?new THREE.ConeGeometry(.42,1,7):T.kind==='crystal'?new THREE.OctahedronGeometry(.5,0).scale(.55,1.2,.55):new THREE.IcosahedronGeometry(.55,0);
-    geo.translate(0,.5,0);
-    const crowns=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),pts.length);
-    const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.09,1,5).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x4a3a2a}),pts.length);
-    const base=col(T.color);
-    pts.forEach(([x,z,bk],i)=>{const y=groundH(w,x,z),hgt=(T.kind==='conifer'?16+R()*22:10+R()*14)*((bk&&bk.ts)||1),wd=T.kind==='conifer'?hgt*.38:hgt*.75;
-      const rot=R()*TAU;q.setFromAxisAngle(new V3(0,1,0),rot);w._trees.push({x,z,y,rot,b:bk,cr:crowns,tr:trunks,i});
-      ps.set(x,y+(T.kind==='conifer'?hgt*.18:hgt*.45),-z);sc.set(wd,T.kind==='conifer'?hgt*.85:hgt*.62,wd);M.compose(ps,q,sc);crowns.setMatrixAt(i,M);
-      c.copy(base).offsetHSL((R()-.5)*.03,(R()-.5)*.1,(R()-.5)*.08);crowns.setColorAt(i,c);
-      ps.set(x,y,-z);sc.set(hgt*.5,hgt*.5,hgt*.5);M.compose(ps,q,sc);trunks.setMatrixAt(i,M)});
-    crowns.instanceMatrix.needsUpdate=true;if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;trunks.instanceMatrix.needsUpdate=true;
-    G.ground.add(trunks,crowns)}w.treeCount=total;
+    // every tree is a real species from the start (near: the full model; far: a baked impostor of the same tree).
+    // Species follow the biome, heights follow the species (4-30 m), so nothing is drawn as a cone or a blob.
+    for(const {pts} of groups.values())for(const [x,z,bk] of pts){const t={x,z,y:groundH(w,x,z),rot:R()*TAU,b:bk};t.sp=speciesFor(t);t.h=treeHeight(t.sp,t,bk);w._trees.push(t)}
+    // SWG flora and orchard placements become real trees too (they used to be the KayKit stand-in)
+    for(const pl of w.placements)if(isTreePlacement(pl)){const bk=biomeAt(w,pl.x,pl.z),t={x:pl.x,z:pl.z,y:groundH(w,pl.x,pl.z),rot:R()*TAU,b:bk,swg:1};
+      if(!(bk.trees||TREE_SPECIES[bk.key]))continue;t.sp=speciesFor(t);t.h=/orchard/i.test(pl.t)?4+R()*2:treeHeight(t.sp,t,bk);w._trees.push(t)}
+    w.treeCount=w._trees.length;buildTreeImpostors(w);
     // detail props: rock pillars on mesas and mountains, reeds in lowland wetland
     const pil=[],reeds=[];for(let tries=0;tries<90000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z);if(blocked(x,z))continue;
       if((b.land==='mesas'||b.land==='mountains')&&pil.length<900&&R()<.06)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
@@ -634,9 +668,9 @@ function buildGround(w){
   const dome=skyDome(w.biome.sky);G.ground.add(dome);skyMesh=dome;
   // POI rings
   w.pois.forEach(p=>{const pts=[];for(let a=0;a<=64;a++){const ax=p.x+Math.cos(a/64*TAU)*p.r,az=p.z+Math.sin(a/64*TAU)*p.r;pts.push(new V3(ax,groundH(w,ax,az)+1.5,-az))}
-    G.ground.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:CAT_COLOR[p.cat],transparent:true,opacity:.85})));
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:CAT_COLOR[p.cat],transparent:true,opacity:.85}));ln.userData.zone=1;G.ground.add(ln);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(p.r,48),new THREE.MeshBasicMaterial({color:CAT_COLOR[p.cat],transparent:true,opacity:.13,depthWrite:false}));
-    disc.rotation.x=-Math.PI/2;disc.position.set(p.x,p.base+1,-p.z);G.ground.add(disc)});
+    disc.rotation.x=-Math.PI/2;disc.position.set(p.x,p.base+1,-p.z);disc.userData.zone=1;G.ground.add(disc)});
   buildLoreSites(w);
   // placements
   mapNpcs(w);
@@ -912,7 +946,7 @@ async function loadFiles(files){
   if(!got.size){toast('Nothing loaded. '+errs.join('; '));return}
   DEMO=false;
   for(const [id,pl] of got){const i=WORLDS.findIndex(w=>w.id===id);const c3=CORE3.worlds.find(w=>w.id===id);
-    const base=buildoutPlacements(id).concat(c3?c3.placements.map(p=>({...p})):[]);const w=finalizeWorld(id,base.concat(pl),false,c3?c3.pois:null);addTrainers(w);curatePois(w);
+    const base=buildoutPlacements(id).concat(c3?c3.placements.map(p=>({...p})):[]);const w=finalizeWorld(id,base.concat(pl),false,c3?c3.pois:null);addTrainers(w);curatePois(w);deployCamps(w);
     if(i>=0)WORLDS[i]=w;else WORLDS.push(w)}
   groundWorld=null;curWorld=null;curPoi=null;buildGalaxy();spawnGalaxyWhales();
   busy=false;level='planet';await goGalaxy();
@@ -1488,7 +1522,7 @@ function toonAnimate(inst,amt){const u=inst.userData,now=performance.now(),dt=Ma
   if(u.once<=0)toonPlay(inst,locoClip(u,amt),.25,{speed:amt>1.5?1:amt>0?1.05:1});u.mixer.update(dt)}
 loadScript('anim.js').then(()=>{ANIMLIB=window.GRUDGE_ANIM;for(const r of Object.keys(toonReady))clipsForRace(r);if(typeof crRebuild==='function'&&!cr.hidden)crRebuild();if(groundMode==='play')swapPlayerModel();clearNpcToons()}).catch(e=>console.warn('Animation library unavailable; using procedural walk.',e));
 
-loadScript('kit.js').then(()=>loadScript('kits/store/units.js').catch(()=>console.info('[kits] Toon RTS mounts and siege engines are not in this build; owned animals stand in'))).then(()=>Promise.all([...new Set([...STATIC_KITS,...CREATURE_KITS])].map(k=>kitScene(k).then(g=>[k,g]).catch(()=>null)))).then(list=>{
+loadScript('kit.js').then(()=>loadScript('kits/store/units.js').then(()=>loadScript('kits/store/toon_ride.js').catch(()=>console.info('[kits] Toon RTS cavalry clips are not in this build'))).catch(()=>console.info('[kits] Toon RTS mounts and siege engines are not in this build; owned animals stand in'))).then(()=>Promise.all([...new Set([...STATIC_KITS,...CREATURE_KITS])].map(k=>kitScene(k).then(g=>[k,g]).catch(()=>null)))).then(list=>{
   list.filter(Boolean).forEach(([k,g])=>{if(STATIC_KITS.includes(k))kitProto(k,g)});loadPacks().then(()=>{kitReady=true;kitWaiters.splice(0).forEach(f=>f())})}).catch(e=>console.warn('Grudge kit failed',e));
 
 /* ---- which Grudge kit replaces which SWG template ---- */
@@ -1520,7 +1554,8 @@ const KIT_RULES=[
   [/stalagmite|stalactite/,{k:'kk_detail_rocks',fit:'uni',len:4}],[/hovel|stone_hut/,{k:'kk_house',fit:'uni',len:9}],
   [/arch/,{k:'kk_wall_gate',fit:'uni',len:7}],[/campfire|fire_pit/,{k:'kk_detail_rocks',fit:'uni',len:1.6}],
 ];
-function kitRule(p){if(p.genB)return{skip:1};if(p.t&&p.t.startsWith('crc:'))return{skip:1};if(p.k==='travel')return{composite:p.t.startsWith('Starport')?'starport':'shuttle'};if(p.k==='npc')return null;const t=p.t.toLowerCase();{const pr=packRule(t);if(pr)return pr}
+function isTreePlacement(p){return !!(p&&p.t&&!/potted|bush|shrub|flower|plant_/i.test(p.t)&&/flora.*tree|tree_|_tree|orchard/i.test(p.t))}
+function kitRule(p){if(p.genB||isTreePlacement(p))return{skip:1};if(p.t&&p.t.startsWith('crc:'))return{skip:1};if(p.k==='travel')return{composite:p.t.startsWith('Starport')?'starport':'shuttle'};if(p.k==='npc')return null;const t=p.t.toLowerCase();{const pr=packRule(t);if(pr)return pr}
   const cls=clsOf(p);if(cls==='object'){if(/station|terminal|console/.test(t))return{k:'crate',fit:'h',h:1.3};}else if(cls!=='building'&&cls!=='static'&&cls!=='installation')return null;
   for(const [re,r] of KIT_RULES)if(re.test(t))return r;
   if(cls==='building')return{k:'kk_house',fit:'fp'};if(cls==='installation')return{k:'kk_mill',fit:'h',h:9};return{k:'crate',fit:'h',h:1.2}}
@@ -1925,8 +1960,35 @@ function tickCombat(dt){const p=combat.p;if(!p){if(hunt.t>0){hunt.t-=dt;return}i
   if(d<=(p.g.kind==='hostile'&&/beasts|reptiles|spiders|dragons/.test(p.g.cat)?4:14)&&combat.ecd<=0&&p.g.kind!=='friendly'&&!p.g.dummy){combat.ecd=2;const ER=ggEnemyHit(p.g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText(p.g.name,ER));if(cre&&cre[1].userData.toonObj)toonOneShot(cre[1].userData.toonObj,'attack');if(play.model){const heavy=dm>charStats().maxHp*.12;if(heavy||Math.random()<.5)setTimeout(()=>play.model&&toonOneShot(play.model,heavy?'stagger':'hit'),250)}}
   if(p.g.hp<=0)killNpc(p);if(CH.hp<=0)incapacitate();renderHud()}
 function killNpc(p){mmOnKill(p);p.dead=true;combat.p=null;const g=p.g,xp=Math.round(40*g.tier*(g.kind==='boss'?5:1));gainXP('combat',xp,'defeated '+g.name);gainXP(CLASS_WEAPON_XP[CH.cls]||'unarmed',Math.round(xp*.8),'');const cr=Math.round((20+g.tier*25)*(g.kind==='boss'?8:1)*(.6+Math.random()*.8));CH.credits+=cr;floatMsg(`Looted ${cr} credits`);
-  const i=groundWorld.placements.indexOf(p),obj=npcToons.get(i);if(obj){toonGroup.remove(obj);npcToons.delete(i)}
+  const i=groundWorld.placements.indexOf(p),obj=npcToons.get(i);if(obj){npcToons.delete(i);npcDie(obj,{gib:g.kind==='boss'||(g.hp<0&&-g.hp>g.maxHp*.3)})}
   setTimeout(()=>{p.dead=false;g.hp=g.maxHp},300000);p.corpse={t:Date.now()};if(selPlacement===p)renderInfo();markDirty()}
+/* Deaths are seen, not skipped: the body plays its death clip (toons: deathA/deathB from the animation library; animals and KayKit
+   folk: their own Death clip), or topples over when it has none; it lies for a while, sinks into the ground, then is removed. */
+const dyingNpcs=[];
+/* Overkill (a killing blow 30% past zero health) and bosses burst apart: the animated body-explosion pieces, sized to the body,
+   tinted to its colour, take its place. */
+let explodeG=null,explodeLoading=null;
+function loadExplode(){if(explodeG||explodeLoading)return explodeLoading;explodeLoading=loadScript('kits/fx_explode.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_FX||{}).explode;if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  new THREE.GLTFLoader().parse(buf.buffer,'',g=>{explodeG=g;res()},()=>res())})).catch(()=>{});return explodeLoading}
+setTimeout(()=>{try{loadExplode()}catch(e){}},8000);
+function gibAt(c){if(!explodeG||!THREE.SkeletonUtils)return false;c.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(c);if(box.isEmpty())return false;const h=Math.max(.6,Math.min(8,box.max.y-box.min.y));
+  let tint=new THREE.Color(.55,.08,.06);c.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.color&&!tint.done){tint=o.material.color.clone().lerp(new THREE.Color(.55,.08,.06),.55);tint.done=1}});
+  const fx=THREE.SkeletonUtils.clone(explodeG.scene),mat=new THREE.MeshLambertMaterial({color:tint});fx.traverse(o=>{if(o.isMesh){o.material=mat;o.castShadow=false}});
+  const g=new THREE.Group();g.add(fx);g.position.set((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2);g.rotation.y=c.rotation.y;g.scale.setScalar(h/5.05);toonGroup.add(g);
+  const mixer=new THREE.AnimationMixer(fx),a=mixer.clipAction(explodeG.animations[0]);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=1.6;a.play();
+  g.userData={dying:{t:0,clip:true,gib:1},mixer};dyingNpcs.push(g);return true}
+function npcDie(c,opt){if(!c||c.userData.dying)return;const u=c.userData;
+  if(opt&&opt.gib&&gibAt(c)){toonGroup.remove(c);return}u.dying={t:0,clip:false,yaw0:c.rotation.y,side:Math.random()<.5?-1:1};u.target=null;u.combat=false;
+  const t=u.toonObj;if(t&&t.userData.mixer&&toonAct(t,'deathA')){toonPlay(t,Math.random()<.5?'deathA':'deathB',.12,{once:true,hold:9999});u.dying.clip=true}
+  else if(u.mixer){const lib=animClips()||{},pool=[...((kitSync(u.spec&&u.spec.k)||{}).animations||[]),...Object.values(lib)],dc=pool.find(x=>/^death|death_a|^die/i.test(x.name))||pool.find(x=>/death|die/i.test(x.name)),d=dc&&u.mixer.clipAction(dc);
+    if(d){if(u.cur)u.cur.fadeOut(.15);d.reset().setLoop(THREE.LoopOnce,1);d.clampWhenFinished=true;d.fadeIn(.15).play();u.cur=d;u.dying.clip=true}}
+  dyingNpcs.push(c)}
+const DEATH_LIE=14,DEATH_SINK=2.5;
+function tickDying(dt){if(!dyingNpcs.length)return;for(let k=dyingNpcs.length-1;k>=0;k--){const c=dyingNpcs[k],u=c.userData,D=u.dying;D.t+=dt;
+    if(D.clip){if(u.toonObj&&u.toonObj.userData.mixer)u.toonObj.userData.mixer.update(dt);else if(u.mixer)u.mixer.update(dt)}
+    if(D.gib&&D.t>6){toonGroup.remove(c);dyingNpcs.splice(k,1);continue}
+    else{const k2=Math.min(1,D.t/.55),e=k2*k2*(3-2*k2);c.rotation.set(0,D.yaw0,0);c.rotateZ(D.side*e*Math.PI/2*.96);}
+    if(D.t>DEATH_LIE){const s=Math.min(1,(D.t-DEATH_LIE)/DEATH_SINK);c.position.y-=dt*.9;if(s>=1||level!=='ground'){toonGroup.remove(c);dyingNpcs.splice(k,1)}}}}
 // SWG creature harvesting: choose meat, hide or bone; each pulls a matching creature resource from this planet.
 const CORPSE={meat:/meat/i,hide:/hide|leather|skin/i,bone:/bone|horn/i};
 function harvestCorpse(p,kind='meat'){const all=planetRes().filter(r=>r.t===-1);if(!all.length||!p.corpse)return;const pool=all.filter(r=>CORPSE[kind].test(r.c)||r.cl.some(c=>CORPSE[kind].test(c)));const list=pool.length?pool:all;
@@ -2779,7 +2841,7 @@ function floraMat(id){if(floraMats[id])return floraMats[id];const stiff=FSP[id][
       #endif
       float ph=uWind*1.6+ip.x*.21+ip.y*.17,gust=sin(uWind*.37+ip.x*.013)*.5+.5;
       float bend=aSway*(1.-uStiff)*(.18+.22*gust);transformed.x+=(sin(ph)*.7+sin(ph*2.3+1.)*.3)*bend;transformed.z+=cos(ph*.8)*bend*.5;transformed.y-=bend*bend*.3;`);
-    sh.fragmentShader=sh.fragmentShader.replace(/gl_FrontFacing/g,'true')};
+    void 0};
   return floraMats[id]=m}
 const FLORA_CAP={low:1400,medium:2600,high:4200};
 function floraRadius(){return quality==='low'?26:quality==='medium'?34:42}
@@ -2818,6 +2880,50 @@ const TREE_SPECIES={temperate:['field-oak','european-beech','silver-birch','haze
   desert:['joshua-tree','date-palm'],glass:['quiver-tree','joshua-tree'],badlands:['umbrella-acacia','joshua-tree'],volcanic:['quiver-tree']};
 const SPARSE_TREE={desert:{kind:'broad',color:'#6a7a3a',density:.05,sparse:1},glass:{kind:'broad',color:'#7a8a6a',density:.03,sparse:1},badlands:{kind:'broad',color:'#6a6a3a',density:.06,sparse:1},volcanic:{kind:'broad',color:'#4a4a3a',density:.015,sparse:1}};
 const treeProto={},treeLoading={},treeWind={value:0};
+// Height range of each species in metres (all within 4-30 m), from the real trees: spruces and kapoks tower, junipers and tree ferns stay low.
+// A planet's biome can scale them (b.ts), still clamped to 4-30 m.
+const TREE_H={'field-oak':[10,22],'european-beech':[14,28],'silver-birch':[10,22],'hazel-thicket':[4,7],'umbrella-acacia':[6,14],'elder-bush':[4,7],
+  'norway-spruce':[16,30],'windswept-pine':[8,18],'cedar-of-lebanon':[14,28],'kapok-ceiba':[18,30],banyan:[12,24],'tree-fern':[4,9],mangrove:[6,14],
+  'dragon-blood':[5,11],'quiver-tree':[4,8],'coconut-palm':[10,24],'date-palm':[8,20],'rainbow-eucalyptus':[16,30],'bristlecone-pine':[5,12],
+  'common-juniper':[4,8],'joshua-tree':[4,10],blobpalm:[6,14],blobpalm2:[6,14],coilstalk:[5,12],coilstalk2:[5,12],emberpine:[8,20],floatbloom:[5,12],floatbloom2:[5,12],glowcap:[4,9],glowcap2:[4,9]};
+const TREE_MIN=4,TREE_MAX=30;
+function treeHeight(sp,t,b){const [lo,hi]=TREE_H[sp]||[6,16],u=(strHash(sp+'|'+Math.round(t.x*10)+'|'+Math.round(t.z*10))%1000)/1000;
+  // a planet's giant-tree factor stretches the canopy trees; shrubs and small trees keep near their own size
+  const ts=(b&&b.ts)||1,k=lo>=8?1:lo>=5?.35:.1;return Math.max(TREE_MIN,Math.min(TREE_MAX,(lo+(hi-lo)*Math.pow(u,.8))*(1+(ts-1)*k)))}
+/* Far-field impostors: each species' real model is rendered once, side on and unlit (its own colours), into a texture; far trees are two crossed quads with
+   that picture, sized to the tree's own height. Normals point up so they light like the canopy (day and night). */
+const treeImpo={},_impoGeo=(()=>{const g=new THREE.BufferGeometry(),P=[],U=[],N=[],I=[];
+  [[1,0],[0,1]].forEach(([dx,dz],k)=>{const o=k*4;P.push(-.5*dx,0,-.5*dz, .5*dx,0,.5*dz, .5*dx,1,.5*dz, -.5*dx,1,-.5*dz);U.push(0,0,1,0,1,1,0,1);N.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(o,o+1,o+2,o,o+2,o+3, o,o+2,o+1,o,o+3,o+2)});
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g})();
+function bakeImpostor(id){if(treeImpo[id])return treeImpo[id];const P=treeProto[id];if(!P||!renderer)return null;
+  const sc=new THREE.Scene(),grp=new THREE.Group();for(const pt of P.parts){const m=new THREE.Mesh(pt.geo,pt.mat);m.matrixAutoUpdate=false;m.matrix.copy(pt.m);grp.add(m)}sc.add(grp);
+  sc.add(new THREE.AmbientLight(0xffffff,Math.PI));grp.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(grp),w=Math.max(box.max.x-box.min.x,box.max.z-box.min.z),h=box.max.y-box.min.y,half=Math.max(w,1e-3)/2;
+  const W=256,H=Math.min(1024,Math.max(256,1<<Math.round(Math.log2(256*h/Math.max(w,1e-3))))),rt=new THREE.WebGLRenderTarget(W,H,{depthBuffer:true});
+    const cam=new THREE.OrthographicCamera(-half,half,box.max.y,box.min.y,-100,100);cam.position.set((box.min.x+box.max.x)/2,0,50);cam.lookAt((box.min.x+box.max.x)/2,0,0);
+  const prevT=renderer.getRenderTarget(),prevC=renderer.getClearColor(new THREE.Color()),prevA=renderer.getClearAlpha(),prevSh=renderer.shadowMap.autoUpdate,fog=sc.fog;
+  renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(sc,cam);
+  renderer.setRenderTarget(prevT);renderer.setClearColor(prevC,prevA);renderer.shadowMap.autoUpdate=prevSh;void fog;
+  // read back and fill the see-through pixels with the tree's average colour, so mipmaps of thin needles and leaves don't
+  // blend toward the black clear colour (far trees went black without this)
+  const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);rt.dispose();let r=0,g=0,b2=0,n=0;
+  for(let i=0;i<px.length;i+=4)if(px[i+3]>127){r+=px[i];g+=px[i+1];b2+=px[i+2];n++}
+  if(n){r=r/n|0;g=g/n|0;b2=b2/n|0;for(let i=0;i<px.length;i+=4)if(px[i+3]<=127){px[i]=r;px[i+1]=g;px[i+2]=b2}}
+  const tex=new THREE.DataTexture(px,W,H,THREE.RGBAFormat);tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;
+  // each quad is drawn both ways in the geometry with the up normal on both, front-side only: DoubleSide would flip the normal
+  // on the back and draw half the trees unlit. A little darker than the albedo because a real canopy shades itself.
+  const mat=new THREE.MeshLambertMaterial({map:tex,alphaTest:.42,side:THREE.FrontSide,color:new THREE.Color(.46,.5,.46)});
+  return treeImpo[id]={mat,aspect:w/h,tex,cover:n/(W*H)}}
+function buildTreeImpostors(w){if(!w||!w._trees)return;if(w._impo)for(const m of Object.values(w._impo))G.ground.remove(m);w._impo={};
+  const by={};for(const t of w._trees){(by[t.sp]||(by[t.sp]=[])).push(t);t.im=null}
+  for(const [id,list] of Object.entries(by)){const go=()=>{if(groundWorld!==w&&w._impoDone)return;const I=bakeImpostor(id);if(!I)return;
+      const m=new THREE.InstancedMesh(_impoGeo,I.mat,list.length);m.name='tree-impostors:'+id;const M=new THREE.Matrix4(),q=new THREE.Quaternion(),S=new V3(),Pp=new V3();
+      list.forEach((t,i)=>{q.setFromAxisAngle(new V3(0,1,0),t.rot);Pp.set(t.x,t.y-.1,-t.z);S.set(t.h*I.aspect,t.h,t.h*I.aspect);M.compose(Pp,q,S);m.setMatrixAt(i,M);t.im=m;t.i=i;t.cm=M.clone();
+        if(nearSet.has(t))m.setMatrixAt(i,_zero)});
+      m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=false;w._impo[id]=m;G.ground.add(m)};
+    if(treeProto[id])go();else{const pr=loadTreeSpecies(id);if(pr)pr.then(go)}}
+  w._impoDone=1}
+
 function treeMat(m,leaf){const n=new THREE.MeshLambertMaterial({map:m.map||null,vertexColors:!!m.vertexColors,alphaTest:leaf?Math.max(.3,m.alphaTest||.36):0,side:leaf?THREE.DoubleSide:THREE.FrontSide,color:m.color?m.color.clone():0xffffff});
   if(n.map)n.map.encoding=THREE.LinearEncoding;
   if(leaf)n.onBeforeCompile=sh=>{sh.uniforms.uWind=treeWind;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uWind;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -2825,7 +2931,7 @@ function treeMat(m,leaf){const n=new THREE.MeshLambertMaterial({map:m.map||null,
     #ifdef USE_INSTANCING
     ip=instanceMatrix[3].xz;
     #endif
-    float sw=max(0.,position.y)*.012;transformed.x+=sin(uWind*1.3+ip.x*.07+position.y*.2)*sw;transformed.z+=cos(uWind*1.1+ip.y*.07)*sw*.6;`);sh.fragmentShader=sh.fragmentShader.replace(/gl_FrontFacing/g,'true')};
+    float sw=max(0.,position.y)*.012;transformed.x+=sin(uWind*1.3+ip.x*.07+position.y*.2)*sw;transformed.z+=cos(uWind*1.1+ip.y*.07)*sw*.6;`);void 0};
   return n}
 function loadTreeSpecies(id){if(treeProto[id]||treeLoading[id])return treeLoading[id];
   treeLoading[id]=loadScript('kits/trees/'+id+'.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_TREE||{})[id];if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_TREE[id];
@@ -2845,12 +2951,12 @@ function tickTrees(dt){treeWind.value+=dt;const w=groundWorld,on=level==='ground
   cand.sort((a,b)=>a[0]-b[0]);const now=new Set(),bySp={};
   for(const [,t] of cand){if(now.size>=cap)break;const sp=t.sp||(t.sp=speciesFor(t));if(!treeProto[sp])continue;now.add(t);(bySp[sp]||(bySp[sp]=[])).push(t)}
   // swap: hide the cheap stand-ins for trees that are now real, restore the ones that left
-  const dirty=new Set();for(const t of nearSet)if(!now.has(t)){t.cr.setMatrixAt(t.i,t.cm);t.tr.setMatrixAt(t.i,t.tm);dirty.add(t.cr);dirty.add(t.tr)}
-  for(const t of now)if(!nearSet.has(t)){if(!t.cm){t.cm=new THREE.Matrix4();t.tm=new THREE.Matrix4();t.cr.getMatrixAt(t.i,t.cm);t.tr.getMatrixAt(t.i,t.tm)}t.cr.setMatrixAt(t.i,_zero);t.tr.setMatrixAt(t.i,_zero);dirty.add(t.cr);dirty.add(t.tr)}
+  const dirty=new Set();for(const t of nearSet)if(!now.has(t)&&t.im){t.im.setMatrixAt(t.i,t.cm);dirty.add(t.im)}
+  for(const t of now)if(!nearSet.has(t)&&t.im){t.im.setMatrixAt(t.i,_zero);dirty.add(t.im)}
   for(const m of dirty)m.instanceMatrix.needsUpdate=true;nearSet=now;
   for(const id in treeProto){const P=treeProto[id],list=bySp[id]||[];if(!P.meshes||P.cap<list.length){if(P.meshes)P.meshes.forEach(m=>FXG.remove(m));P.cap=Math.max(64,list.length*1.5|0);
       P.meshes=P.parts.map(pt=>{const m=new THREE.InstancedMesh(pt.geo,pt.mat,P.cap);m.frustumCulled=false;m.userData.pm=pt.m;FXG.add(m);return m})}
-    list.forEach((t,k)=>{const s=(.85+((strHash(id+t.i)%100)/100)*.4)*(t.b&&t.b.ts||1);_tq.setFromAxisAngle(new V3(0,1,0),t.rot);_tp.set(t.x,t.y-.15,-t.z);_ts.setScalar(s);_tm.compose(_tp,_tq,_ts);
+    list.forEach((t,k)=>{const s=(t.h||P.h)/Math.max(.01,P.h);_tq.setFromAxisAngle(new V3(0,1,0),t.rot);_tp.set(t.x,t.y-.15,-t.z);_ts.setScalar(s);_tm.compose(_tp,_tq,_ts);
       P.meshes.forEach(m=>{const M2=_tm.clone().multiply(m.userData.pm);m.setMatrixAt(k,M2)})});
     P.meshes.forEach(m=>{m.count=list.length;m.instanceMatrix.needsUpdate=true})}}
 
@@ -3296,7 +3402,9 @@ function menuExtras(){const B=$('#gwBody');if(!B||B.querySelector('.ui-opts'))re
   $('#uiScale').onchange=e=>{uiStore('scale',+e.target.value);applyHudLayout()}}
 applyHudLayout();
 
-{const _mf=mmFrame;mmFrame=function(dt){_mf(dt);tickHud3(dt);tickScene(dt);tickFlora(dt);tickTrees(dt);tickAnimals(dt);tickProps(dt);if(CH&&level==='ground'&&groundMode==='play'){tickTravellers(dt);tickRoute(dt)}}}
+// the zone rings and discs are a map view aid: in play mode they cut flat through hills and buildings, so they hide
+let zonesShown=null;function tickZones(){if(!G.ground)return;const want=!(level==='ground'&&groundMode==='play'),key=want+'|'+G.ground.children.length;if(key===zonesShown)return;zonesShown=key;for(const o of G.ground.children)if(o.userData.zone)o.visible=want}
+{const _mf=mmFrame;mmFrame=function(dt){_mf(dt);tickZones();tickDying(dt);tickHud3(dt);tickScene(dt);tickFlora(dt);tickTrees(dt);tickAnimals(dt);tickProps(dt);if(CH&&level==='ground'&&groundMode==='play'){tickTravellers(dt);tickRoute(dt)}}}
 /* ---------------- per-frame tick for the MMO layer ---------------- */
 let mmT=0,moveT=0;
 function mmFrame(dt){tickLoreFx(performance.now()/1000);if(!intro.hidden&&level==='galaxy'&&!busy){ctl.theta+=dt*.035;applyOrbit()}tickPadFx(dt);tickCaravans(dt);tickTerminals(dt);
@@ -3623,7 +3731,7 @@ const g=p.g,playing=CH&&groundMode==='play'&&level==='ground',px=play.x,pz=play.
         if(dP<3&&ai.cd<=0){ai.cd=2;const dm=Math.round((14+g.tier*8)*(600/(600+charStats().def))/mmDefMul());CH.hp-=dm;floatMsg(`${g.name} strikes you for ${dm}`);if(u.toonObj)toonOneShot(u.toonObj,'attack');if(CH.hp<=0)incapacitate()}return}
       if(foe){ai.state='fight';u.combat=true;u.run=2.2;const d=fd;u.target=d>2.5?{x:foe.pos.x,z:foe.pos.z}:null;ai.cd=(ai.cd||0)-dt;
         if(d<3.2&&ai.cd<=0){ai.cd=1.8;npcStats(foe.q);foe.q.g.hp-=Math.round(25+g.tier*12);if(u.toonObj)toonOneShot(u.toonObj,'attack');
-          if(foe.q.g.hp<=0){foe.q.dead=true;foe.q.corpse={t:Date.now()};toonGroup.remove(foe.h);npcToons.delete(w.placements.indexOf(foe.q));setTimeout(()=>{foe.q.dead=false;foe.q.g.hp=foe.q.g.maxHp},300000);if(dP<60)mmLog(`${g.name} cuts down the ${foe.q.g.name}.`,'combat')}}return}
+          if(foe.q.g.hp<=0){foe.q.dead=true;foe.q.corpse={t:Date.now()};npcToons.delete(w.placements.indexOf(foe.q));npcDie(foe.h);setTimeout(()=>{foe.q.dead=false;foe.q.g.hp=foe.q.g.maxHp},300000);if(dP<60)mmLog(`${g.name} cuts down the ${foe.q.g.name}.`,'combat')}}return}
       u.combat=false;ai.state='patrol';ai.goalT-=dt;if(!u.target)npcIdleAnim(u,ai,dt,'guard',g.role);if(!u.target&&ai.goalT<=0){ai.goalT=6+Math.random()*8;const a=(ai.pa=(ai.pa||Math.random()*TAU)+1.1),r=18+Math.random()*10;u.target={x:u.home.x+Math.cos(a)*r,z:u.home.z+Math.sin(a)*r}}return}
     // townsfolk goals
     u.aiHold=true;ai.goalT-=dt;
@@ -3658,11 +3766,21 @@ const g=p.g,playing=CH&&groundMode==='play'&&level==='ground',px=play.x,pz=play.
   u.combat=true;u.run=(A.slow||1)*2.3*(A.burst&&ai.t<3?A.burst:1);const reach=A.ranged||2.4;u.target=dP>reach?{x:px-(px-u.pos.x)/dP*(reach-.5),z:pz-(pz-u.pos.z)/dP*(reach-.5)}:null;
   if(!u.target){const want=Math.atan2(px-u.pos.x,-(pz-u.pos.z));let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*6)}
   ai.cd=(ai.cd||1)-dt;if(combat.p!==p&&dP<=reach+.6&&ai.cd<=0){ai.cd=A.ranged?2.6:2.1;const st=charStats(),dm=Math.round(g.dmg*enemyMul(p)/mmDefMul()*(.7+Math.random()*.6)*(600/(600+st.def)));CH.hp-=dm;
-    floatMsg(`The ${g.name} hits you for ${dm}`);if(u.toonObj)toonOneShot(u.toonObj,'attack');if(CH.hp<=0){incapacitate();ai.state='return'}}}
+    floatMsg(`The ${g.name} hits you for ${dm}`);if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,false,A.ranged);if(CH.hp<=0){incapacitate();ai.state='return'}}}
 
 
-function npcStrike(p,u){const g=p.g;npcStats(p);const ER=ggEnemyHit(g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText('The '+g.name,ER));if(u.toonObj)toonOneShot(u.toonObj,'attack');
+function npcStrike(p,u){const g=p.g;npcStats(p);const ER=ggEnemyHit(g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText('The '+g.name,ER));if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,ER&&ER.crit);
   if(play.model&&dm>0&&Math.random()<.5)setTimeout(()=>play.model&&toonOneShot(play.model,dm>charStats().maxHp*.12?'stagger':'hit'),220);renderHud();if(CH.hp<=0)incapacitate();return ER}
+/* What an enemy's attack looks like, timed to land with its swing: a bolt from casters and archers, a strike flash on you for melee,
+   bigger on a crit. At most a few at once, so a pack fight stays readable. */
+let enemyFxLive=0;
+function enemyAttackFx(p,u,dm,crit,rangedHint){if(!groundWorld||!play||level!=='ground'||typeof vfxImpact!=='function'||enemyFxLive>=6)return;const g=p.g;
+  const ranged=rangedHint>3||/mage|shaman|witch|nightsister|caster|archer|ranger|gunner|sniper|trooper|cultist|spitter|elemental/i.test(((g.enemy&&g.enemy.name)||g.name||'')+' '+(p.t||''));
+  const magic=/mage|shaman|witch|nightsister|cultist|elemental|spirit|wraith|shade/i.test((g.name||'')+' '+(p.t||''))||g.cat==='undead'||g.cat==='elementals';
+  const colr=magic?VFX_COL.magic:ranged?VFX_COL.ranged:VFX_COL.melee,delay=ranged?180:300;enemyFxLive++;
+  setTimeout(()=>{enemyFxLive--;if(!groundWorld||level!=='ground')return;const fy=groundH(groundWorld,u.pos.x,u.pos.z)+1.3,py=groundH(groundWorld,play.x,play.z)+1.1;
+    if(ranged)vfxBolt({x:u.pos.x,y:fy,z:u.pos.z},{x:play.x,y:py,z:play.z},colr,.26);
+    else vfxImpact(play.x,play.z,1.1,dm>0?VFX_COL.blood:colr,!!crit)},delay)}
 function npcCallPack(c,p,radius){const u=c.userData;for(const [i,h] of npcToons){const q=groundWorld.placements[i];if(q===p||!q.g||q.g.cat!==p.g.cat||q.dead)continue;const hu=h.userData;if(Math.hypot(hu.pos.x-u.pos.x,hu.pos.z-u.pos.z)<radius&&hu.brain)hu.brain.send('attacked')}}
 /* ================= Mission terminals: physical kiosks in every city, missions by terminal type ================= */
 const TERMINALS={general:{name:'General',color:'#6ff0ff',kinds:['destroy','destroy','explore']},artisan:{name:'Artisan',color:'#f2a24a',kinds:['survey','survey']},
@@ -3995,7 +4113,7 @@ WORLDS=ORDER.filter(id=>BO.worlds[id]||CORE3.worlds.some(w=>w.id===id)).map(id=>
   const pl=buildoutPlacements(id).concat(c3?c3.placements:[]);const w=finalizeWorld(id,pl,true,c3?c3.pois:null);addTrainers(w);return w});
 // the nine realms are the 3x3 sector layout (LOD and server interest), not worlds on the galaxy map
 WORLDS.push(buildRealmWorld(HOTH));
-WORLDS.forEach(curatePois);
+WORLDS.forEach(w=>{curatePois(w);deployCamps(w)});
 WORLDS.forEach(w=>{if(PLANET_NAMES[w.id])w.name=PLANET_NAMES[w.id]}); // display names; ids stay as data keys
 buildGalaxy();spawnGalaxyWhales();applyQuality();resize();setLevel('galaxy');ctl.target.set(0,0,0);ctl.dist=620;ctl.phi=.95;ctl.theta=.4;applyOrbit();
 requestAnimationFrame(frame);/* ================= Guns: sci-fi pistols and rifles from the Grudge ObjectStore, KayKit + UAL ranged animations =================
@@ -4244,7 +4362,7 @@ const DIR8={f:'F',b:'B',l:'L',r:'R',fl:'FL',fr:'FR',bl:'BL',br:'BR'};
 
 // credits (100STYLE is CC BY 4.0 and must be credited)
 {const _me2=menuExtras;menuExtras=function(){_me2();const B=$('#gwBody');if(!B||B.querySelector('.credits-row'))return;const c=document.createElement('section');c.className='credits-row';
-  c.innerHTML='<h3>Credits</h3><p class="gw-note">Locomotion styles: <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">100STYLE</a> dataset by I. Mason, S. Starke and T. Komura (2022), CC BY 4.0. Ranged and movement clips: KayKit Character Animations (Kay Lousberg) and the Universal Animation Library 1 and 2 (Quaternius), CC0. Alien flora, xeno creatures, war droids, habitats, rovers, ships and turrets: Ultimate Space Kit and Sci-fi Turrets (Quaternius), CC0. Space backdrops: Kenney Space Skyboxes, CC0. Wildlife: ANIMALS FULL PACK (Unity Asset Store, licensed). Guns: Quaternius Modular Sci-Fi Guns and Ultimate Gun Pack, CC0. Parkour motion capture: hhtools Parkour Mocap by YaojieShen (Apache-2.0), packaged as codepawl/parkour-mocap-glb on Hugging Face. Glow whale model: Quaternius Animated Fish Pack, CC0. Surface and ground materials and scanned rocks: Poly Haven, CC0. Mars environment kit by <a href="https://sketchfab.com/SOLDMARS" target="_blank" rel="noopener">SOLDMARS</a>, CC BY 4.0. World layout: open-source emulator data (credited in the project README).</p>';B.append(c)}}
+  c.innerHTML='<h3>Credits</h3><p class="gw-note">Overkill deaths: "Explode Body Animated" by luhpatez, CC BY-SA 4.0. Locomotion styles: <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">100STYLE</a> dataset by I. Mason, S. Starke and T. Komura (2022), CC BY 4.0. Ranged and movement clips: KayKit Character Animations (Kay Lousberg) and the Universal Animation Library 1 and 2 (Quaternius), CC0. Alien flora, xeno creatures, war droids, habitats, rovers, ships and turrets: Ultimate Space Kit and Sci-fi Turrets (Quaternius), CC0. Space backdrops: Kenney Space Skyboxes, CC0. Wildlife: ANIMALS FULL PACK (Unity Asset Store, licensed). Guns: Quaternius Modular Sci-Fi Guns and Ultimate Gun Pack, CC0. Parkour motion capture: hhtools Parkour Mocap by YaojieShen (Apache-2.0), packaged as codepawl/parkour-mocap-glb on Hugging Face. Glow whale model: Quaternius Animated Fish Pack, CC0. Surface and ground materials and scanned rocks: Poly Haven, CC0. Mars environment kit by <a href="https://sketchfab.com/SOLDMARS" target="_blank" rel="noopener">SOLDMARS</a>, CC BY 4.0. World layout: open-source emulator data (credited in the project README).</p>';B.append(c)}}
 
 /* ================= Waypoints and the planet map (Shift+M), SWG datapad style =================
    Every character keeps a datapad of waypoints (name, colour, planet, on/off). Active waypoints on the current planet
@@ -4922,9 +5040,14 @@ Object.assign(ANIMAL_SPEC,STORE_ANIMALS);
 {const _la=loadAnimal;loadAnimal=function(id){if(!STORE_ANIMALS[id])return _la(id);if(animalG[id]||animalLoading[id])return animalLoading[id];
   animalLoading[id]=loadScript('kits/store/animals/'+id+'.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_ANIMAL||{})[id];if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_ANIMAL[id];
     new THREE.GLTFLoader().parse(buf.buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m&&'metalness' in m){m.metalness=0;m.roughness=.85;if(m.map)m.map.encoding=THREE.LinearEncoding}}});
-      // Unity FBX rigs carry their scale on the bones, so measure the skinned pose, not the raw geometry
-      g.scene.updateMatrixWorld(true);const box=new THREE.Box3(),v=new THREE.Vector3();g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const n=o.geometry.attributes.position.count;for(let i=0;i<n;i+=37){o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);box.expandByPoint(v)}});
-      if(box.isEmpty())box.setFromObject(g.scene);animalG[id]={scene:g.scene,clips:g.animations,h:box.max.y-box.min.y,minY:box.min.y};res()},e=>{console.warn('animal '+id,e);res()})})).catch(e=>{console.warn('store animal '+id+' unavailable',e)});
+      // These Unity rigs are in centimetres and their skinning math gave near-zero sizes (the bear came out 100x too big), so
+      // measure what the animation actually poses: the skeleton in its Idle clip, from the lowest foot bone to the highest head
+      // bone, plus a margin for the hide over the head. Unit-agnostic: cm, m or inches all come out right.
+      g.scene.updateMatrixWorld(true);const box=new THREE.Box3(),v=new THREE.Vector3(),idle=g.animations.find(c=>/^idle$/i.test(c.name))||g.animations[0];
+      if(idle){const mx=new THREE.AnimationMixer(g.scene);mx.clipAction(idle).play();mx.update(.25);g.scene.updateMatrixWorld(true);mx.stopAllAction();mx.uncacheRoot(g.scene)}
+      g.scene.traverse(o=>{if(o.isBone)box.expandByPoint(o.getWorldPosition(v))});
+      let h=box.max.y-box.min.y,minY=box.min.y;if(!(h>0))box.setFromObject(g.scene),h=box.max.y-box.min.y,minY=box.min.y;
+      animalG[id]={scene:g.scene,clips:g.animations,h:h*1.12,minY,unit:h};res()},e=>{console.warn('animal '+id,e);res()})})).catch(e=>{console.warn('store animal '+id+' unavailable',e)});
   return animalLoading[id]}}
 {const _ma=makeAnimal;makeAnimal=function(id){const a=_ma(id);if(a&&STORE_ANIMALS[id]&&animalG[id].minY!=null){const inner=a.obj.children[0];if(inner)inner.position.y=-animalG[id].minY}return a}}
 /* ================= Vehicles: 12 airships and 8 ground speeders as mounts =================
@@ -5333,11 +5456,11 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},
-      applyKits:()=>{applyKits=make(applyKits)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
+      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
     if(!W[name])throw new Error('GG_BRIDGE.wrap: unknown '+name);W[name]()}};
 window.dispatchEvent(new Event('gg:bridge'));
 

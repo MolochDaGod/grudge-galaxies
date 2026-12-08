@@ -9,3 +9,4 @@ public/kits/store/
 
 # licensed source data kept for retargeting tests (skeletons, clips): never committed, never shipped
 private/
+tools/scratch/
