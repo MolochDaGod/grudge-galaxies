@@ -1539,7 +1539,7 @@ const KIT_RULES=[
   [/housing|house|filler|slave_quarters|hut|dwelling|home|cabin|shack/,{k:'kk_house',fit:'fp'}],
   [/gate/,{k:'kk_wall_gate',fit:'wall'}],[/wall|fence|barricade|palisade/,{k:'kk_wall_straight',fit:'wall'}],
   [/fountain|well/,{k:'kk_well',fit:'uni',len:5}],[/windmill|vaporator|wind_/,{k:'kk_mill',fit:'h',h:9}],
-  [/watermill|water_pump/,{k:'kk_watermill',fit:'h',h:8}],[/mine|mining|drill|ore_/,{k:'kk_mine',fit:'uni',len:9}],
+  [/watermill|water_pump/,{k:'kk_watermill',fit:'h',h:8}],[/(^|[_\/])mine(s)?([_.]|$)|mining|drill|(^|[_\/])ore_/,{k:'kk_mine',fit:'uni',len:9}],
   [/farm|crop|garden|field/,{k:'kk_farm_plot',fit:'uni',len:9}],
   [/crash|wreck|fighter|starship|xwing|tie_|y_wing|escape_pod|sandcrawler|crawler|vehicle|speeder|landspeeder|swoop/,{k:'kk_detail_rocks',fit:'uni',len:9,tilt:1}],
   [/tent|canopy|awning|stall|kiosk/,{k:'kk_market',fit:'fp',hmul:.7}],[/crate|barrel|container|cargo|box_/,{k:'kk_detail_rocks',fit:'uni',len:3}],
@@ -1563,8 +1563,14 @@ function kitRule(p){if(p.genB||isTreePlacement(p))return{skip:1};if(p.t&&p.t.sta
 // maximum height in metres for a 2 m orc (doors about 2.6 m); the footprint keeps its plaza instead.
 const KIT_MAX_H={kk_house:9,kk_barracks:11,kk_lumbermill:11,kk_watchtower:16,kk_castle:38,houseparts:12,kk_church:16,kk_tavern:10,kk_market:7,kk_blacksmith:8,kk_mill:13,kk_windmill:14,kk_stables:7,kk_farm_plot:2.5};
 function kitMaxH(k){if(KIT_MAX_H[k]!=null)return KIT_MAX_H[k];if(/^kk_/.test(k))return 14;return Infinity}
+const KIT_FIT={capped:0,examples:[]};
 function fitMatrix(p,proto,rule,out){const r=fitMatrixRaw(p,proto,rule,out);const k=rule&&rule.k;const cap=k?kitMaxH(k):Infinity;
   if(cap<Infinity&&proto.size){const pos=new V3(),q=new THREE.Quaternion(),sc=new V3();r.decompose(pos,q,sc);const h=proto.size.y*sc.y;if(h>cap){const f=cap/h;sc.multiplyScalar(f);r.compose(pos,q,sc)}}
+  // footprint guard: a fixed-size kit (a 9 m mine, a 6 m rock) standing in for a small SWG prop must not spill far past the
+  // prop's own footprint, or it swallows the street, spawn points and its neighbours (a 2 m mineral crate drawn 8 m wide)
+  if(proto.size&&p.k==='buildout'&&p.w&&(rule.fit==='uni'&&!(rule.len<3)||rule.fit==='h')){const pos=new V3(),q=new THREE.Quaternion(),sc=new V3();r.decompose(pos,q,sc);
+    const ext=Math.max(proto.size.x*sc.x,proto.size.z*sc.z),allow=Math.max(p.w,p.d||p.w)*(rule.fit==='h'?2.5:1.6)+2;
+    if(ext>allow){sc.multiplyScalar(allow/ext);r.compose(pos,q,sc);KIT_FIT.capped++;if(KIT_FIT.examples.length<12)KIT_FIT.examples.push(k+' on '+p.t.replace(/^object\/[a-z]+\/|shared_|\.iff$/g,'')+': '+ext.toFixed(1)+' m -> '+allow.toFixed(1)+' m')}}
   return r}
 function fitMatrixRaw(p,proto,rule,out){const s0=proto.size,w=p.w||Math.max(4,p.r*2),d=p.d||w;let sx,sy,sz;
   if(rule.fit==='fp'){sx=w/s0.x;sz=d/s0.z;const s=Math.sqrt(sx*sz);sx=Math.min(s*1.5,Math.max(s/1.5,sx));sz=Math.min(s*1.5,Math.max(s/1.5,sz));sy=s*(rule.hmul||1)}
@@ -2367,9 +2373,10 @@ function tickPeers(dt){if(!room)return;presT-=dt;const playing=CH&&level==='grou
   const v=new V3();for(const [,pm] of peerModels){v.set(pm.x,groundH(groundWorld,pm.x,pm.z)+2.4,-pm.z).project(cam);const on=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;pm.el.hidden=!on;if(on){pm.el.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}}}
 const EMOTES={dance:'dances',sit:'sits down',taunt:'lets out a battle cry',wave:'waves',point:'points',flex:'flexes',strut:'struts',look:'looks around',cheer:'cheers',spin:'spins'};
 function chatSend(text){text=text.trim();if(!text)return;if(text[0]==='/'){const [cmd,...rest]=text.slice(1).split(/\s+/);const c=cmd.toLowerCase();
-    if(c==='help')return mmLog('Emotes: /'+Object.keys(EMOTES).join(' /')+' /stand · /walk <style> · Space jump · Shift+M planet map and waypoints · L codex · 1-0 abilities · Tab target · B command mode · right-click mouselook · O missions','sys');
+    if(c==='help')return mmLog('Emotes: /'+Object.keys(EMOTES).join(' /')+' /stand · /unstuck · /walk <style> · Space jump · Shift+M planet map and waypoints · L codex · 1-0 abilities · Tab target · B command mode · right-click mouselook · O missions','sys');
     if(EMOTES[c]){if(play.model)toonOneShot(play.model,c);mmLog(`${CH.name} ${EMOTES[c]}.`,'chat');room&&room.emit('emote',{e:c}).catch(()=>{});return}
     if(c==='stand'){if(play.model&&play.model.userData.mixer){play.model.userData.once=0}return}
+    if(c==='unstuck'){const s=window.GG_PHYSICS&&window.GG_PHYSICS.unstickNow&&window.GG_PHYSICS.unstickNow();return mmLog(s?(s.moved?`Moved you ${s.moved.toFixed(1)} m to open ground.`:'You are already standing in the open.'):'No open ground found nearby; try travelling.','sys')}
     return mmLog(`Unknown command /${c}. Try /help.`,'sys')}
   mmLog(text,'chat',CH?CH.name:'You');if(room)room.emit('chat',{n:CH?CH.name:'Traveler',m:text.slice(0,200)}).catch(e=>{if(e&&e.code==='not_permitted')mmLog('Only people with edit access can chat in this galaxy.','sys')})}
 $('#mmChatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){chatSend(e.target.value);e.target.value='';e.target.blur();e.preventDefault()}else if(e.key==='Escape'){e.target.blur()}e.stopPropagation()});

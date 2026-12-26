@@ -65,3 +65,31 @@ Industry standard (Unity, Unreal and Godot all build on Recast/Detour), MIT, via
    standard checked at intake (fixes the 100× creatures), LOD and impostors for props as already done for trees.
 7. **Move systems out of `game.js`** as they are touched: combat, inventory and crafting next, each behind the bridge
    with tests, so the World DB catalogs (factions, weapons, recipes, resources) feed typed systems.
+
+## 4. Spawn safety (26 Dec)
+
+**What happened:** arriving at Dathomir's Trade Outpost starport put the player inside 21 overlapping solids. Two causes,
+both game-wide:
+
+1. **Blind offsets.** Every way into the world drops the player at a fixed offset from a point: starports and
+   shuttleports (+10 m east, +6 m north), city starts (+8, +8), shuttles (+6, +6), house respawn (+9), a saved
+   position. Nothing checked what stands there. On Tatooine, 7 of 13 arrival points were inside 1 to 7 solids.
+2. **Oversized kits.** Kit models with a fixed size were drawn without regard to the SWG footprint they replace.
+   `item_container_inorganic_minerals` matched the mine rule ("minerals" contains "mine") and drew a 2 m crate as a
+   7.7 x 8.4 m mine; Tatooine alone had 72 props drawn far past their footprints (7 m dishes on 3 m antennas, 9 m
+   rocks on 5 m wrecks).
+
+**Fixes:**
+
+- The mine rule only matches a real `mine`/`mining`/`drill`/`ore_` token.
+- Footprint guard in `fitMatrix`: a fixed-size kit standing in for an SWG prop is held to 1.6x the prop's footprint
+  + 2 m (2.5x for height-fitted kits). The count and examples are in `KIT_FIT`.
+- **Physics spawn guard** (`src/physics/world.ts`): `overlaps(x, z)` tests a standing capsule against every solid;
+  `enclosed(x, z)` rejects spots shut in by a roof and walls (sealed kit shells); `safeSpot(x, z)` searches outward in
+  1.5 m rings for open ground (no overlap, not shut in, not deep water). A watchdog checks every 0.2 s in real time:
+  overlapping for 0.6 s moves the player to the nearest safe spot, and an arrival is checked on the next frame. This
+  covers login, travel, cloning, house respawn, carts, and kits that finish loading around the player.
+- `/unstuck` in chat moves the player to open ground on demand. `GG_PHYSICS.unstuck` keeps the count and the last move.
+
+**Checked:** your Dathomir spot (moved 1.5 m, 0 overlaps); all 13 Tatooine arrival points end with 0 overlaps;
+`verify_play` spawn-safety check.
