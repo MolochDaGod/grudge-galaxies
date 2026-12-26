@@ -38,15 +38,34 @@ export interface Colony {
   rate: Stock; // last hour's net change, for the panel
 }
 
+/** game-loop rules (data/world/catalog/loops.json `colony`); defaults are the values the sim shipped with */
+export const RULES = {
+  residentsPerNpc: 4, raidRadius: 2600, catchUpHours: 72,
+  shifts: { morning: 6, market: 12, afternoon: 14, evening: 18, night: 22 },
+  produce: { laborerFood: 1.4, villagerFood: 0.5, artisanMaterials: 1.1, merchantCredits: 2.2, nobleCredits: 1.5 },
+  eat: { city: 0.25, camp: 0.2 },
+  raidHour: 2, raidSuccess: 0.9, raidLootFood: 6, raidLootMaterials: 3, darkPower: 1.6,
+  growthHour: 6, growthChance: 0.35, securityPerGuard: 420,
+};
+export type ColonyRules = typeof RULES;
+const DEFAULT_RULES: ColonyRules = JSON.parse(JSON.stringify(RULES));
+/** replace the rules (deep merge over the shipped defaults); `setRules()` restores the defaults */
+export function setRules(over?: any): void {
+  const merge = (a: any, b: any): any => { if (!b) return a; const o: any = { ...a }; for (const k of Object.keys(b)) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] ? merge(a[k], b[k]) : b[k]; return o; };
+  const next = merge(JSON.parse(JSON.stringify(DEFAULT_RULES)), over);
+  for (const k of Object.keys(RULES)) delete (RULES as any)[k];
+  Object.assign(RULES, next);
+}
 export const RESIDENTS_PER_NPC = 4;
 const LOG_MAX = 24;
 
 export function shiftAt(hourOfDay: number): Shift {
   const h = ((hourOfDay % 24) + 24) % 24;
-  if (h >= 22 || h < 6) return 'night';
-  if (h < 12) return 'morning';
-  if (h < 14) return 'market';
-  if (h < 18) return 'afternoon';
+  const S = RULES.shifts;
+  if (h >= S.night || h < S.morning) return 'night';
+  if (h < S.market) return 'morning';
+  if (h < S.afternoon) return 'market';
+  if (h < S.evening) return 'afternoon';
   return 'evening';
 }
 export const SHIFT_LABEL: Record<Shift, string> = { night: 'Night: resting', morning: 'Morning shift', market: 'Market hour', afternoon: 'Afternoon shift', evening: 'Evening at the tavern' };
@@ -78,7 +97,7 @@ function say(c: Colony, hour: number, text: string, out?: string[]) {
 export function neededRole(c: Colony): Role {
   const p = Math.max(1, population(c));
   if (c.kind === 'camp') return c.camp === 'dark' ? 'Adept' : c.camp === 'research' ? 'Researcher' : 'Raider';
-  const foodPerHour = n(c, 'Laborer') * 1.4 + n(c, 'Villager') * 0.5;
+  const foodPerHour = n(c, 'Laborer') * RULES.produce.laborerFood + n(c, 'Villager') * RULES.produce.villagerFood;
   if (foodPerHour < p * 0.3) return 'Laborer';
   if (c.security < c.threat + 10 || n(c, 'Guard') < p * 0.08) return 'Guard';
   if (c.morale < 45) return n(c, 'Innkeeper') <= n(c, 'Bard') ? 'Innkeeper' : 'Bard';
@@ -90,7 +109,7 @@ export function neededRole(c: Colony): Role {
 /** security from guards against the population they protect */
 function computeSecurity(c: Colony): number {
   const p = Math.max(1, population(c));
-  return clamp(((n(c, 'Guard') + n(c, 'Captain') * 3) / p) * 420, 0, 100);
+  return clamp(((n(c, 'Guard') + n(c, 'Captain') * 3) / p) * RULES.securityPerGuard, 0, 100);
 }
 
 export interface StepEnv {
@@ -109,9 +128,10 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
   if (c.kind === 'city') {
     // work
     if (shift === 'morning' || shift === 'afternoon') {
-      c.stock.food += n(c, 'Laborer') * 1.4 + n(c, 'Villager') * 0.5;
-      c.stock.materials += n(c, 'Artisan') * 1.1;
-      c.stock.credits += n(c, 'Merchant') * 2.2 + n(c, 'Noble') * 1.5;
+      const P = RULES.produce;
+      c.stock.food += n(c, 'Laborer') * P.laborerFood + n(c, 'Villager') * P.villagerFood;
+      c.stock.materials += n(c, 'Artisan') * P.artisanMaterials;
+      c.stock.credits += n(c, 'Merchant') * P.merchantCredits + n(c, 'Noble') * P.nobleCredits;
     }
     // market: surplus materials sell; a hungry town buys food with credits
     if (shift === 'market') {
@@ -121,7 +141,7 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
       if (want > 0 && c.stock.credits > 0) { const buy = Math.min(want, c.stock.credits / 2); c.stock.food += buy; c.stock.credits -= buy * 2; }
     }
     // everyone eats
-    c.stock.food -= p * 0.25;
+    c.stock.food -= p * RULES.eat.city;
     // morale: tavern, temple and healers lift it; hunger and fear sink it; it drifts back toward 55
     let dm = (55 - c.morale) * 0.02;
     if (shift === 'evening') dm += (n(c, 'Innkeeper') * 1.5 + n(c, 'Bard') * 2) / Math.max(1, p) * 40;
@@ -132,12 +152,12 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
     c.security = computeSecurity(c);
     // threat: the strongest camps nearby
     const raiders = env.raiders || [];
-    c.threat = clamp(raiders.reduce((t, r) => t + population(r) * (r.camp === 'dark' ? 1.6 : 1), 0) * 1.2, 0, 100);
+    c.threat = clamp(raiders.reduce((t, r) => t + population(r) * (r.camp === 'dark' ? RULES.darkPower : 1), 0) * 1.2, 0, 100);
     // raids happen at night: the strongest camp tries its luck once a night
-    if (shift === 'night' && h === 2 && raiders.length) {
-      const R = raiders[0], power = population(R) * (R.camp === 'dark' ? 1.6 : 1) * (0.6 + roll(R.id, absHour, 7) * 0.8);
-      if (power > c.security * 0.9) {
-        const food = Math.min(c.stock.food, power * 6), mat = Math.min(c.stock.materials, power * 3);
+    if (h === RULES.raidHour && raiders.length) {
+      const R = raiders[0], power = population(R) * (R.camp === 'dark' ? RULES.darkPower : 1) * (0.6 + roll(R.id, absHour, 7) * 0.8);
+      if (power > c.security * RULES.raidSuccess) {
+        const food = Math.min(c.stock.food, power * RULES.raidLootFood), mat = Math.min(c.stock.materials, power * RULES.raidLootMaterials);
         c.stock.food -= food; c.stock.materials -= mat; R.stock.food += food; R.stock.materials += mat;
         c.morale = clamp(c.morale - 8, 0, 100);
         if (n(c, 'Guard') > 0 && roll(c.id, absHour, 3) < 0.5) c.pop.Guard = n(c, 'Guard') - 1;
@@ -153,12 +173,12 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
       }
     }
     // dawn: growth or hunger
-    if (h === 6) {
+    if (h === RULES.growthHour) {
       if (c.stock.food <= 0) {
         const r = (['Villager', 'Traveler', 'Laborer', 'Artisan'] as Role[]).find((k) => n(c, k) > 0);
         if (r && p > 4) { c.pop[r] = n(c, r) - 1; say(c, absHour, `a ${r.toLowerCase()} family left: no food`, out); }
         c.stock.food = 0;
-      } else if (c.stock.food > p * 6 && c.morale > 50 && roll(c.id, absHour, 1) < 0.35 + c.morale / 400) {
+      } else if (c.stock.food > p * 6 && c.morale > 50 && roll(c.id, absHour, 1) < RULES.growthChance + c.morale / 400) {
         const r = neededRole(c);
         c.pop[r] = n(c, r) + 1;
         say(c, absHour, `a new ${r.toLowerCase()} settled here (population ${p + 1})`, out);
@@ -168,8 +188,8 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
     // camps: raiders forage, adepts hold rites, researchers gather data (credits); they eat too
     if (shift !== 'night') c.stock.food += n(c, 'Raider') * 0.35;
     if (c.camp === 'research' && (shift === 'morning' || shift === 'afternoon')) c.stock.credits += n(c, 'Researcher') * 1.5;
-    c.stock.food -= p * 0.2;
-    if (h === 6) {
+    c.stock.food -= p * RULES.eat.camp;
+    if (h === RULES.growthHour) {
       if (c.stock.food > p * 4 && roll(c.id, absHour, 1) < 0.3) { const r = neededRole(c); c.pop[r] = n(c, r) + 1; say(c, absHour, `recruited another ${r.toLowerCase()}`); }
       else if (c.stock.food <= 0 && p > 2) { const r = (['Raider', 'Adept', 'Researcher'] as Role[]).find((k) => n(c, k) > 0)!; c.pop[r] = n(c, r) - 1; say(c, absHour, 'a hungry member deserted'); }
     }
@@ -185,7 +205,7 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
 }
 
 /** Bring a set of colonies up to `toHour`, at most `cap` hours of catch-up (older history is skipped, not simulated). */
-export function catchUp(cols: Colony[], toHour: number, raidersOf: (c: Colony) => Colony[], cap = 72): string[] {
+export function catchUp(cols: Colony[], toHour: number, raidersOf: (c: Colony) => Colony[], cap = RULES.catchUpHours): string[] {
   const out: string[] = [];
   if (!cols.length) return out;
   let from = Math.min(...cols.map((c) => c.hour));

@@ -6,14 +6,16 @@
   "description": "Grudge Galaxies browser MMO: three.js r185 + Rapier client, built with Vite.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node tools/world.mjs build && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prefabs:bake": "node tools/prefab_bake.mjs",
     "prefabs:verify": "node tools/prefab_bake.mjs --verify",
-    "check": "npm run typecheck && npm test",
-    "verify:play": "node tools/verify_play.cjs 8796"
+    "check": "node tools/world.mjs check && npm run typecheck && npm test",
+    "verify:play": "node tools/verify_play.cjs 8796",
+    "world": "node tools/world.mjs",
+    "world:export": "node tools/world_export.cjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.2",

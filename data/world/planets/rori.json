@@ -1,0 +1,474 @@
+{
+ "schema": 1,
+ "id": "rori",
+ "name": "Rhosmire",
+ "towns": [
+  {
+   "id": "rori.restavel",
+   "name": "Restavel",
+   "ref": "Restavel",
+   "x": 5318,
+   "z": 5680,
+   "r": 700,
+   "src": "core3"
+  },
+  {
+   "id": "rori.narmoor",
+   "name": "Narmoor",
+   "ref": "Narmoor",
+   "x": -5200,
+   "z": -2288,
+   "r": 392,
+   "src": "core3"
+  },
+  {
+   "id": "rori.hidden-insurgent-outpost",
+   "name": "Hidden Insurgent Outpost",
+   "ref": "Hidden Insurgent Outpost",
+   "x": 3677,
+   "z": -6447,
+   "r": 150,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "rori.gorrans-swamp-town",
+   "name": "Gorrans Swamp Town",
+   "ref": "Gorrans Swamp Town",
+   "archetype": "wild",
+   "x": -2072.7,
+   "z": 3305.3,
+   "r": 113.1,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "rori.coval-hideout",
+   "name": "Coval Hideout",
+   "ref": "Coval Hideout",
+   "archetype": "bandit",
+   "x": 5445.8,
+   "z": 5035,
+   "r": 50.3,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "rori.legion-camp",
+   "name": "Legion Camp",
+   "ref": "Legion Camp",
+   "archetype": "bandit",
+   "x": -5633,
+   "z": -5661,
+   "r": 40,
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5635.83,
+     "z": -5664.58,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5637.14,
+     "z": -5677.21,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5641.04,
+     "z": -5658.64,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5654.12,
+     "z": -5676.68,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5641.52,
+     "z": -5682.2,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -5610.93,
+     "z": -5656.5,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5636.04,
+     "z": -5653.53,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5633.33,
+     "z": -5651.97,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5608.8,
+     "z": -5673.08,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5635.53,
+     "z": -5655.47,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5631.32,
+     "z": -5674.05,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5651.29,
+     "z": -5671.85,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5626.02,
+     "z": -5650.94,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5651.76,
+     "z": -5659.01,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_gundark_desperado.iff",
+     "k": "npc",
+     "x": -5621.75,
+     "z": -5656.6,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_gundark_crook.iff",
+     "k": "npc",
+     "x": -5631.93,
+     "z": -5646.58,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_neo_cobral_thug.iff",
+     "k": "npc",
+     "x": -5639.69,
+     "z": -5657.75,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_gundark_crook.iff",
+     "k": "npc",
+     "x": -5638.39,
+     "z": -5667.86,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_neo_cobral_thug.iff",
+     "k": "npc",
+     "x": -5629.83,
+     "z": -5668.75,
+     "r": 1
+    }
+   ],
+   "src": "core3"
+  },
+  {
+   "id": "rori.the-black-altar",
+   "name": "The Black Altar",
+   "archetype": "dark",
+   "x": -3027.27,
+   "z": -299.48,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3002.52,
+     "z": -299.48,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3014.9,
+     "z": -278.04,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3039.65,
+     "z": -278.04,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3052.02,
+     "z": -299.48,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3039.65,
+     "z": -320.91,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -3014.9,
+     "z": -320.91,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -3033.84,
+     "z": -328.33,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": -3024.37,
+     "z": -310.51,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -3012.32,
+     "z": -296.5,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -3031.77,
+     "z": -284.94,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": -3036.41,
+     "z": -300.84,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -3021.44,
+     "z": -314.46,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "rori.specimen-station",
+   "name": "Specimen Station",
+   "archetype": "research",
+   "x": -4690.68,
+   "z": 2206.01,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4684.43,
+     "z": 2196.75,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4686.48,
+     "z": 2192.44,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4684.63,
+     "z": 2208.32,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": -4709.27,
+     "z": 2206.08,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -4715.78,
+     "z": 2211.41,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -4684.85,
+     "z": 2204.64,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4668.8,
+     "z": 2211.63,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4695.92,
+     "z": 2198.08,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4685.85,
+     "z": 2189.74,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": -4673.25,
+     "z": 2206.41,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -4691.56,
+     "z": 2216.96,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": -4702.59,
+     "z": 2202.53,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -4688.74,
+     "z": 2188.84,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "rori.garran-raiders-bunker",
+   "name": "Garran Raiders Bunker",
+   "ref": "Garran Raiders Bunker",
+   "cat": "military",
+   "x": -5979.9,
+   "z": -1832,
+   "r": 95.4,
+   "src": "core3"
+  },
+  {
+   "id": "rori.legion-encampment",
+   "name": "Legion Encampment",
+   "ref": "Legion Encampment",
+   "cat": "military",
+   "x": -5561.8,
+   "z": -5774.2,
+   "r": 44.3,
+   "src": "core3"
+  },
+  {
+   "id": "rori.mudflats",
+   "name": "Mudflats",
+   "ref": "Mudflats",
+   "cat": "landmark",
+   "x": -3408,
+   "z": -6928,
+   "r": 290,
+   "src": "core3"
+  },
+  {
+   "id": "rori.legion-drive-works",
+   "name": "Legion Drive Works",
+   "ref": "Legion Drive Works",
+   "cat": "landmark",
+   "x": -1130,
+   "z": 4544,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "rori.kobra-ore-mine",
+   "name": "Kobra Ore Mine",
+   "ref": "Kobra Ore Mine",
+   "cat": "landmark",
+   "x": 7304,
+   "z": 63,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "rori.the-gods-temple",
+   "name": "The Gods Temple",
+   "ref": "The Gods Temple",
+   "cat": "lore",
+   "x": 5200,
+   "z": -3600,
+   "r": 30,
+   "sub": "The gods",
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

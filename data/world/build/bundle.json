@@ -1,0 +1,8678 @@
+{
+ "schema": 1,
+ "rev": "eb5665267204d986",
+ "seq": 1,
+ "built": "2026-12-26T20:43:55.583Z",
+ "catalog": {
+  "camps": {
+   "bandit": {
+    "label": "Bandit camp",
+    "colony": "bandit",
+    "names": [
+     "Cutthroat Hollow",
+     "Brigand Ridge",
+     "Raiders' Den",
+     "Smugglers' Rest",
+     "Blackwater Stockade",
+     "Outlaw Gulch"
+    ],
+    "mobs": {
+     "tatooine": [
+      "desert_swooper",
+      "valarian_thug",
+      "tusken_raider"
+     ],
+     "naboo": [
+      "skaak_tipper_bandit",
+      "skaak_tipper_mugger",
+      "naboo_pirate_crewman"
+     ],
+     "corellia": [
+      "ragtag_thug",
+      "swooper_leader",
+      "corsec_deserter"
+     ],
+     "talus": [
+      "chunker_nitwit",
+      "scavenger",
+      "chunker_bully"
+     ],
+     "rori": [
+      "neo_cobral_thug",
+      "gundark_crook",
+      "gundark_desperado"
+     ],
+     "dantooine": [
+      "dantari_raider",
+      "mokk_hunter",
+      "dantari_battlelord"
+     ],
+     "lok": [
+      "blood_razor_weak_pirate",
+      "canyon_corsair_scout",
+      "blood_razor_strong_pirate"
+     ],
+     "yavin4": [
+      "bandit_thug",
+      "bandit_raider",
+      "bandit_leader"
+     ],
+     "endor": [
+      "marauder",
+      "feral_marauder",
+      "jinda_warrior"
+     ],
+     "dathomir": [
+      "thug",
+      "bandit_raider",
+      "bandit_leader"
+     ],
+     "kashyyyk": [
+      "trandoshan_poacher",
+      "poacher_thug",
+      "trandoshan_slaver"
+     ],
+     "mustafar": [
+      "bandit_raider",
+      "bandit_thug",
+      "bandit_leader"
+     ],
+     "hoth": [
+      "raider_band",
+      "bandit_raider",
+      "bandit_leader"
+     ]
+    },
+    "build": [
+     [
+      "object/static/structure/general/shared_camp_tent_s01.iff",
+      4,
+      5
+     ],
+     [
+      "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+      1.5,
+      1
+     ],
+     [
+      "object/static/structure/general/shared_crate_stack_s01.iff",
+      2,
+      4
+     ],
+     [
+      "object/static/structure/military/shared_barricade_wood_s01.iff",
+      6,
+      4
+     ]
+    ],
+    "garrison": 5,
+    "radius": 45,
+    "tier": 2,
+    "respawnS": 600
+   },
+   "dark": {
+    "label": "Dark mage circle",
+    "colony": "dark",
+    "names": [
+     "Shadow Circle",
+     "Ashen Coven",
+     "Hollow Shrine",
+     "Witchfire Ring",
+     "The Black Altar"
+    ],
+    "mobs": {
+     "default": [
+      "dark_adept",
+      "dark_side_savage",
+      "dark_acolyte"
+     ],
+     "dathomir": [
+      "nightsister_spell_weaver",
+      "nightsister_initiate",
+      "nightsister_elder"
+     ],
+     "rori": [
+      "dark_adept",
+      "dark_acolyte",
+      "dark_side_savage"
+     ]
+    },
+    "build": [
+     [
+      "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+      3,
+      6
+     ],
+     [
+      "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+      1.5,
+      1
+     ],
+     [
+      "object/static/structure/general/shared_monolith_ancient_s01.iff",
+      6,
+      1
+     ]
+    ],
+    "garrison": 4,
+    "radius": 45,
+    "tier": 4,
+    "respawnS": 900
+   },
+   "research": {
+    "label": "Rogue research post",
+    "colony": "research",
+    "names": [
+     "Rogue Research Post",
+     "Specimen Station",
+     "Abandoned Lab",
+     "Xenobiology Outpost"
+    ],
+    "mobs": {
+     "default": [
+      "rogue_researcher",
+      "rogue_researcher_guard",
+      "rogue_probe_droid"
+     ]
+    },
+    "build": [
+     [
+      "object/static/structure/general/shared_camp_tent_s01.iff",
+      4,
+      3
+     ],
+     [
+      "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+      1,
+      1
+     ],
+     [
+      "object/static/structure/general/shared_generator_s01.iff",
+      2,
+      2
+     ],
+     [
+      "object/static/structure/general/shared_crate_stack_s01.iff",
+      2,
+      3
+     ]
+    ],
+    "garrison": 4,
+    "radius": 38,
+    "tier": 3,
+    "respawnS": 900
+   },
+   "wild": {
+    "label": "Creature lair",
+    "colony": "wild",
+    "names": [
+     "Lair"
+    ],
+    "mobs": {
+     "default": [
+      "kreetle"
+     ]
+    },
+    "build": [],
+    "garrison": 0,
+    "radius": 60,
+    "tier": 1,
+    "respawnS": 300
+   }
+  },
+  "buildings": {
+   "cantina": {
+    "label": "Cantina",
+    "min": [
+     14,
+     12
+    ],
+    "max": [
+     24,
+     20
+    ],
+    "services": [
+     "bar",
+     "innkeeper",
+     "bard stage",
+     "back room"
+    ]
+   },
+   "hospital": {
+    "label": "Medical center",
+    "min": [
+     14,
+     12
+    ],
+    "max": [
+     24,
+     18
+    ],
+    "services": [
+     "healer",
+     "ward beds",
+     "surgery",
+     "cloning terminal"
+    ]
+   },
+   "armoury": {
+    "label": "Armoury",
+    "min": [
+     11,
+     10
+    ],
+    "max": [
+     18,
+     15
+    ],
+    "services": [
+     "weapon vendor",
+     "weapon racks",
+     "workshop"
+    ]
+   },
+   "market": {
+    "label": "Market hall",
+    "min": [
+     14,
+     11
+    ],
+    "max": [
+     24,
+     18
+    ],
+    "services": [
+     "merchant stalls",
+     "trade terminal"
+    ]
+   },
+   "temple": {
+    "label": "Temple",
+    "min": [
+     12,
+     14
+    ],
+    "max": [
+     20,
+     24
+    ],
+    "services": [
+     "priest",
+     "altar",
+     "sanctum"
+    ]
+   },
+   "guild": {
+    "label": "Guild hall",
+    "min": [
+     12,
+     11
+    ],
+    "max": [
+     20,
+     16
+    ],
+    "services": [
+     "trainers",
+     "mission terminal",
+     "archive"
+    ]
+   },
+   "bank": {
+    "label": "Bank",
+    "min": [
+     11,
+     10
+    ],
+    "max": [
+     18,
+     14
+    ],
+    "services": [
+     "banker",
+     "vault"
+    ]
+   },
+   "house": {
+    "label": "House",
+    "min": [
+     8,
+     8
+    ],
+    "max": [
+     13,
+     12
+    ],
+    "services": [
+     "beds",
+     "storage"
+    ]
+   }
+  },
+  "loops": {
+   "clock": {
+    "daySeconds": 2400
+   },
+   "colony": {
+    "residentsPerNpc": 4,
+    "raidRadius": 2600,
+    "catchUpHours": 72,
+    "shifts": {
+     "morning": 6,
+     "market": 12,
+     "afternoon": 14,
+     "evening": 18,
+     "night": 22
+    },
+    "produce": {
+     "laborerFood": 1.4,
+     "villagerFood": 0.5,
+     "artisanMaterials": 1.1,
+     "merchantCredits": 2.2,
+     "nobleCredits": 1.5
+    },
+    "eat": {
+     "city": 0.25,
+     "camp": 0.2
+    },
+    "raidHour": 2,
+    "raidSuccess": 0.9,
+    "raidLootFood": 6,
+    "raidLootMaterials": 3,
+    "darkPower": 1.6,
+    "growthHour": 6,
+    "growthChance": 0.35,
+    "securityPerGuard": 420
+   },
+   "camps": {
+    "want": {
+     "bandit": 2,
+     "dark": 1,
+     "research": 1
+    },
+    "minDistFromSites": 700
+   }
+  }
+ },
+ "planets": {
+  "corellia": {
+   "schema": 1,
+   "id": "corellia",
+   "name": "Coraxis",
+   "towns": [
+    {
+     "id": "corellia.sorrowmere",
+     "name": "Sorrowmere",
+     "ref": "Sorrowmere",
+     "x": -3512,
+     "z": 3184,
+     "r": 758,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.vesk-isle",
+     "name": "Vesk Isle",
+     "ref": "Vesk Isle",
+     "x": -5472,
+     "z": -6272,
+     "r": 690,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.dorvan-gulch",
+     "name": "Dorvan Gulch",
+     "ref": "Dorvan Gulch",
+     "x": 3272,
+     "z": 5456,
+     "r": 632,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.tyveth",
+     "name": "Tyveth",
+     "ref": "Tyveth",
+     "x": -5282,
+     "z": -2526,
+     "r": 622,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.crownhaven",
+     "name": "Crownhaven",
+     "ref": "Crownhaven",
+     "x": -178,
+     "z": -4504,
+     "r": 581,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.brightvale",
+     "name": "Brightvale",
+     "ref": "Brightvale",
+     "x": 6788,
+     "z": -5654,
+     "r": 480,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "corellia.cutthroat-hollow",
+     "name": "Cutthroat Hollow",
+     "archetype": "bandit",
+     "x": -6184.83,
+     "z": 1094.94,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6171,
+       "z": 1072.63,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6166.84,
+       "z": 1100.17,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6173.48,
+       "z": 1077.07,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6179.32,
+       "z": 1096.56,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6182.72,
+       "z": 1106.15,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -6182.48,
+       "z": 1108.12,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6208.82,
+       "z": 1083.66,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6204.2,
+       "z": 1082.53,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6198.22,
+       "z": 1100.9,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6171.79,
+       "z": 1095.41,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6210.58,
+       "z": 1096.66,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6178.3,
+       "z": 1067.21,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6180.18,
+       "z": 1064.72,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6190.73,
+       "z": 1088.11,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_corsec_deserter.iff",
+       "k": "npc",
+       "x": -6167.77,
+       "z": 1097.5,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_swooper_leader.iff",
+       "k": "npc",
+       "x": -6183.98,
+       "z": 1110.57,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_ragtag_thug.iff",
+       "k": "npc",
+       "x": -6197.16,
+       "z": 1102.85,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_swooper_leader.iff",
+       "k": "npc",
+       "x": -6192.75,
+       "z": 1088.53,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_ragtag_thug.iff",
+       "k": "npc",
+       "x": -6180.76,
+       "z": 1084.16,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "corellia.outlaw-gulch",
+     "name": "Outlaw Gulch",
+     "archetype": "bandit",
+     "x": -3181.35,
+     "z": 374.98,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3168.13,
+       "z": 363.39,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3192.5,
+       "z": 402.78,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3193.62,
+       "z": 402.21,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3159.66,
+       "z": 357.74,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3170.39,
+       "z": 370.19,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -3167.86,
+       "z": 363.47,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3171.81,
+       "z": 383.61,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3152.45,
+       "z": 380.87,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3173.89,
+       "z": 388.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3158.87,
+       "z": 359.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3201.75,
+       "z": 382.97,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3198.97,
+       "z": 396.03,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3184.65,
+       "z": 383.31,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3182.22,
+       "z": 369.84,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_corsec_deserter.iff",
+       "k": "npc",
+       "x": -3166.55,
+       "z": 379.7,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_swooper_leader.iff",
+       "k": "npc",
+       "x": -3181.16,
+       "z": 384.17,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_ragtag_thug.iff",
+       "k": "npc",
+       "x": -3196.25,
+       "z": 384.11,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_swooper_leader.iff",
+       "k": "npc",
+       "x": -3189.45,
+       "z": 368.76,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_ragtag_thug.iff",
+       "k": "npc",
+       "x": -3174.95,
+       "z": 358.44,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "corellia.hollow-shrine",
+     "name": "Hollow Shrine",
+     "archetype": "dark",
+     "x": 2146.47,
+     "z": 3915.35,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2171.22,
+       "z": 3915.35,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2158.84,
+       "z": 3936.78,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2134.09,
+       "z": 3936.78,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2121.72,
+       "z": 3915.35,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2134.09,
+       "z": 3893.91,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 2158.84,
+       "z": 3893.91,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 2131.34,
+       "z": 3911.13,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": 2127.6,
+       "z": 3893.61,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": 2161.72,
+       "z": 3916.01,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 2143.78,
+       "z": 3926.25,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": 2138.57,
+       "z": 3915.26,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 2147.55,
+       "z": 3905.92,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "corellia.abandoned-lab",
+     "name": "Abandoned Lab",
+     "archetype": "research",
+     "x": -4895.08,
+     "z": 851.74,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4907.48,
+       "z": 838.11,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4886.26,
+       "z": 847.12,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4891.39,
+       "z": 845.3,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -4915.56,
+       "z": 855.26,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4878.85,
+       "z": 843.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4897.85,
+       "z": 856.52,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4910.56,
+       "z": 838.16,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4888.78,
+       "z": 862.35,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4884.04,
+       "z": 847.99,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -4885.44,
+       "z": 852.82,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4897.02,
+       "z": 868.17,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -4908.06,
+       "z": 850.54,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4891.05,
+       "z": 841.49,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "corellia.insurgent-hideout",
+     "name": "Insurgent Hideout",
+     "ref": "Insurgent Hideout",
+     "cat": "military",
+     "x": -6514.6,
+     "z": 5974.7,
+     "r": 129.7,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.rogue-guard-base",
+     "name": "Rogue Guard Base",
+     "ref": "Rogue Guard Base",
+     "cat": "military",
+     "x": 5223.2,
+     "z": 1568,
+     "r": 81,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.dendrel-valley-north-west",
+     "name": "Dendrel Valley (north-west)",
+     "ref": "Dendrel Valley (north-west)",
+     "cat": "landmark",
+     "x": -3120,
+     "z": 6896,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "corellia.agrin-marsh",
+     "name": "Agrin Marsh",
+     "ref": "Agrin Marsh",
+     "cat": "landmark",
+     "x": 1387,
+     "z": 3749,
+     "r": 60,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "dantooine": {
+   "schema": 1,
+   "id": "dantooine",
+   "name": "Dawnreach",
+   "towns": [
+    {
+     "id": "dantooine.dawnreach-mining-outpost",
+     "name": "Dawnreach Mining Outpost",
+     "ref": "Dawnreach Mining Outpost",
+     "x": -622,
+     "z": 2488,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.dawnreach-pirate-outpost",
+     "name": "Dawnreach Pirate Outpost",
+     "ref": "Dawnreach Pirate Outpost",
+     "x": 1588,
+     "z": -6390,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.legion-outpost",
+     "name": "Legion Outpost",
+     "ref": "Legion Outpost",
+     "x": -4224,
+     "z": -2400,
+     "r": 350,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "dantooine.dunari-village-south-west",
+     "name": "Dunari Village (south-west)",
+     "ref": "Dunari Village (south-west)",
+     "archetype": "wild",
+     "x": -3148.3,
+     "z": -2666.8,
+     "r": 500,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.dunari-village-west",
+     "name": "Dunari Village (west)",
+     "ref": "Dunari Village (west)",
+     "archetype": "wild",
+     "x": -7185,
+     "z": -883,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.outlaw-gulch",
+     "name": "Outlaw Gulch",
+     "archetype": "bandit",
+     "x": -5327.95,
+     "z": -6386.97,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5308.7,
+       "z": -6406.08,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5322.42,
+       "z": -6380.99,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5320.16,
+       "z": -6404.62,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5352.22,
+       "z": -6383.11,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5321.33,
+       "z": -6387.55,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -5329.9,
+       "z": -6414.46,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5341.61,
+       "z": -6393.09,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5326.22,
+       "z": -6392.3,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5329.58,
+       "z": -6356.45,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5321.5,
+       "z": -6396.85,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5331.28,
+       "z": -6389.85,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5329.44,
+       "z": -6396.51,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5309.18,
+       "z": -6387.67,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5354.77,
+       "z": -6398.75,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dantari_battlelord.iff",
+       "k": "npc",
+       "x": -5311.44,
+       "z": -6384.35,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_mokk_hunter.iff",
+       "k": "npc",
+       "x": -5326.33,
+       "z": -6380.8,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dantari_raider.iff",
+       "k": "npc",
+       "x": -5344.18,
+       "z": -6379.95,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_mokk_hunter.iff",
+       "k": "npc",
+       "x": -5336.98,
+       "z": -6394.53,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dantari_raider.iff",
+       "k": "npc",
+       "x": -5321.64,
+       "z": -6398.5,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "dantooine.smugglers-rest",
+     "name": "Smugglers' Rest",
+     "archetype": "bandit",
+     "x": 2868.17,
+     "z": 4707.1,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2856.14,
+       "z": 4695.14,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2863.62,
+       "z": 4689.83,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2866.79,
+       "z": 4700.24,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2881.21,
+       "z": 4728.41,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2874.2,
+       "z": 4686.14,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 2875.73,
+       "z": 4727.03,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2871.96,
+       "z": 4708.83,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2849.47,
+       "z": 4698.95,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2872.59,
+       "z": 4717.72,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2866.06,
+       "z": 4692.84,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2858.59,
+       "z": 4710.15,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2862.4,
+       "z": 4700.09,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2872.37,
+       "z": 4707.1,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2875.77,
+       "z": 4705.9,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dantari_battlelord.iff",
+       "k": "npc",
+       "x": 2878.23,
+       "z": 4709.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_mokk_hunter.iff",
+       "k": "npc",
+       "x": 2871.17,
+       "z": 4717.12,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dantari_raider.iff",
+       "k": "npc",
+       "x": 2862.72,
+       "z": 4710.78,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_mokk_hunter.iff",
+       "k": "npc",
+       "x": 2864.07,
+       "z": 4702.69,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dantari_raider.iff",
+       "k": "npc",
+       "x": 2871.88,
+       "z": 4697.04,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "dantooine.shadow-circle",
+     "name": "Shadow Circle",
+     "archetype": "dark",
+     "x": 68.22,
+     "z": 841.43,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 92.97,
+       "z": 841.43,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 80.6,
+       "z": 862.87,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 55.85,
+       "z": 862.87,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 43.47,
+       "z": 841.43,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 55.85,
+       "z": 820,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 80.6,
+       "z": 820,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 71.89,
+       "z": 849.26,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": 79.8,
+       "z": 825.28,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": 85.22,
+       "z": 843.26,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 67.96,
+       "z": 854.3,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": 60.25,
+       "z": 840.12,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 70.53,
+       "z": 832.81,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "dantooine.abandoned-lab",
+     "name": "Abandoned Lab",
+     "archetype": "research",
+     "x": -5833.92,
+     "z": 5513.14,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5811.37,
+       "z": 5506.67,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5859.37,
+       "z": 5511.03,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5852.45,
+       "z": 5510.5,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -5845.77,
+       "z": 5503.43,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -5830.41,
+       "z": 5508.16,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -5845.1,
+       "z": 5498.29,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5849.28,
+       "z": 5517.85,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5841.67,
+       "z": 5497.24,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5832.93,
+       "z": 5498.22,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -5818.92,
+       "z": 5518.54,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -5836.44,
+       "z": 5519.3,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -5839.75,
+       "z": 5510.94,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -5833.43,
+       "z": 5505.1,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "dantooine.morrok-stronghold",
+     "name": "Morrok Stronghold",
+     "ref": "Morrok Stronghold",
+     "cat": "military",
+     "x": -7047.1,
+     "z": -3326.7,
+     "r": 64.3,
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.warden-temple",
+     "name": "Warden Temple",
+     "ref": "Warden Temple",
+     "cat": "ruin",
+     "x": 4195,
+     "z": 5203,
+     "r": 60,
+     "src": "core3"
+    },
+    {
+     "id": "dantooine.insurgent-base",
+     "name": "Insurgent Base",
+     "ref": "Insurgent Base",
+     "cat": "military",
+     "x": -6836,
+     "z": 5520,
+     "r": 60,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "dathomir": {
+   "schema": 1,
+   "id": "dathomir",
+   "name": "Crimsona",
+   "towns": [
+    {
+     "id": "dathomir.crimsona-survey-outpost",
+     "name": "Crimsona Survey Outpost",
+     "ref": "Crimsona Survey Outpost",
+     "x": -85,
+     "z": -1600,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.crimsona-trade-outpost",
+     "name": "Crimsona Trade Outpost",
+     "ref": "Crimsona Trade Outpost",
+     "x": 599,
+     "z": 3071,
+     "r": 400,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "dathomir.chanting-peak-clan",
+     "name": "Chanting Peak Clan",
+     "ref": "Chanting Peak Clan",
+     "archetype": "wild",
+     "x": 443.5,
+     "z": 4432.2,
+     "r": 443.6,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.duskwitch-labor-camp",
+     "name": "Duskwitch Labor Camp",
+     "ref": "Duskwitch Labor Camp",
+     "archetype": "wild",
+     "x": 2523.9,
+     "z": -1645.6,
+     "r": 127.3,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.blackwater-stockade",
+     "name": "Blackwater Stockade",
+     "archetype": "bandit",
+     "x": 1635.54,
+     "z": 2319.85,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 1641.98,
+       "z": 2326.99,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 1628.58,
+       "z": 2307.73,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 1639.09,
+       "z": 2315.85,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 1662.63,
+       "z": 2314.53,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 1639.45,
+       "z": 2299.96,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 1625.97,
+       "z": 2323.42,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 1638.25,
+       "z": 2328.9,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 1618.07,
+       "z": 2321.8,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 1624.55,
+       "z": 2313.85,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 1617.6,
+       "z": 2326.33,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 1638.74,
+       "z": 2311.93,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 1644.62,
+       "z": 2314.86,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 1627.11,
+       "z": 2307.93,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 1651.73,
+       "z": 2319.92,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": 1642.65,
+       "z": 2320,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": 1636.31,
+       "z": 2332.44,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_thug.iff",
+       "k": "npc",
+       "x": 1623.67,
+       "z": 2328.03,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": 1627.86,
+       "z": 2312.27,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_thug.iff",
+       "k": "npc",
+       "x": 1643.94,
+       "z": 2304.88,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "dathomir.raiders-den",
+     "name": "Raiders' Den",
+     "archetype": "bandit",
+     "x": -3222.44,
+     "z": 2560.57,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3211.96,
+       "z": 2557.69,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3227.56,
+       "z": 2556.05,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3193.22,
+       "z": 2562.77,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3214.89,
+       "z": 2572.86,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3246.28,
+       "z": 2566.38,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -3209.87,
+       "z": 2562.03,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3199.48,
+       "z": 2560.35,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3234.96,
+       "z": 2574.17,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3234.14,
+       "z": 2546.88,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3239.28,
+       "z": 2577.11,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3218.24,
+       "z": 2551.33,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3224.18,
+       "z": 2581.04,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3231.26,
+       "z": 2561.16,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3241.12,
+       "z": 2580.52,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": -3209.45,
+       "z": 2565,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -3222.1,
+       "z": 2569.63,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_thug.iff",
+       "k": "npc",
+       "x": -3229.7,
+       "z": 2562.53,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -3230.05,
+       "z": 2553.1,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_thug.iff",
+       "k": "npc",
+       "x": -3218.04,
+       "z": 2551.52,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "dathomir.rogue-research-post",
+     "name": "Rogue Research Post",
+     "archetype": "research",
+     "x": 97.26,
+     "z": -3625.13,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 103.87,
+       "z": -3646.62,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 84.73,
+       "z": -3608.9,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 116.08,
+       "z": -3615.38,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": 89.37,
+       "z": -3648.09,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 78.11,
+       "z": -3625.38,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 102.99,
+       "z": -3619.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 99.44,
+       "z": -3607.35,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 115.19,
+       "z": -3612.69,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 82.36,
+       "z": -3609.01,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": 110.8,
+       "z": -3622.67,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 97.12,
+       "z": -3615.7,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": 91.3,
+       "z": -3626.76,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 99.21,
+       "z": -3638.62,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "dathomir.legion-prison",
+     "name": "Legion Prison",
+     "ref": "Legion Prison",
+     "cat": "military",
+     "x": -6339.1,
+     "z": 924,
+     "r": 435,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.great-maw",
+     "name": "Great Maw",
+     "ref": "Great Maw",
+     "cat": "landmark",
+     "x": -2055.5,
+     "z": 3148.3,
+     "r": 206.4,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.duskwitch-stronghold",
+     "name": "Duskwitch Stronghold",
+     "ref": "Duskwitch Stronghold",
+     "cat": "military",
+     "x": -4070.2,
+     "z": -149.5,
+     "r": 160.9,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.crash-site",
+     "name": "Crash Site",
+     "ref": "Crash Site",
+     "cat": "crash",
+     "x": 5691,
+     "z": 1923.3,
+     "r": 113.2,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.duskwitch-vs-chanting-peak",
+     "name": "Duskwitch vs Chanting Peak",
+     "ref": "Duskwitch vs Chanting Peak",
+     "cat": "landmark",
+     "x": -2520.8,
+     "z": 1534.2,
+     "r": 77.7,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.chanting-peak-fortress",
+     "name": "Chanting Peak Fortress",
+     "ref": "Chanting Peak Fortress",
+     "cat": "military",
+     "x": 150,
+     "z": 4575,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.rhoan-ford",
+     "name": "Rhoan Ford",
+     "ref": "Rhoan Ford",
+     "cat": "landmark",
+     "x": -1472,
+     "z": 2528,
+     "r": 320,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.escape-pod",
+     "name": "Escape Pod",
+     "ref": "Escape Pod",
+     "cat": "crash",
+     "x": -4427,
+     "z": 586,
+     "r": 60,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.misty-falls",
+     "name": "Misty Falls",
+     "ref": "Misty Falls",
+     "cat": "landmark",
+     "x": 3558,
+     "z": 1554,
+     "r": 60,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.tarpit",
+     "name": "Tarpit",
+     "ref": "Tarpit",
+     "cat": "landmark",
+     "x": 652,
+     "z": -4888,
+     "r": 60,
+     "src": "core3"
+    },
+    {
+     "id": "dathomir.the-powers-temple",
+     "name": "The Powers Temple",
+     "ref": "The Powers Temple",
+     "cat": "lore",
+     "x": -4800,
+     "z": 3900,
+     "r": 30,
+     "sub": "Place of power",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "endor": {
+   "schema": 1,
+   "id": "endor",
+   "name": "Eldermoon",
+   "towns": [
+    {
+     "id": "endor.eldermoon-smuggler-outpost",
+     "name": "Eldermoon Smuggler Outpost",
+     "ref": "Eldermoon Smuggler Outpost",
+     "x": -898,
+     "z": 1587,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "endor.eldermoon-neutral-outpost",
+     "name": "Eldermoon Neutral Outpost",
+     "ref": "Eldermoon Neutral Outpost",
+     "x": 3222,
+     "z": -3467,
+     "r": 400,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "endor.furrow-lake-village-south",
+     "name": "Furrow Lake Village (south)",
+     "ref": "Furrow Lake Village (south)",
+     "archetype": "wild",
+     "x": -583.3,
+     "z": -5052.6,
+     "r": 175,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.furrow-lake-village-south-east",
+     "name": "Furrow Lake Village (south-east)",
+     "ref": "Furrow Lake Village (south-east)",
+     "archetype": "wild",
+     "x": 1459.4,
+     "z": -3251.8,
+     "r": 150,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.furrow-village-tree-south-east",
+     "name": "Furrow Village Tree (south-east)",
+     "ref": "Furrow Village Tree (south-east)",
+     "archetype": "wild",
+     "x": 4545,
+     "z": -2395,
+     "r": 128,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.dunnok-village-north",
+     "name": "Dunnok Village (north)",
+     "ref": "Dunnok Village (north)",
+     "archetype": "wild",
+     "x": -1211,
+     "z": 2952,
+     "r": 128,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.dunnok-village-east",
+     "name": "Dunnok Village (east)",
+     "ref": "Dunnok Village (east)",
+     "archetype": "wild",
+     "x": 6068,
+     "z": -2475,
+     "r": 182.09,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.furrow-village-tree-north-east",
+     "name": "Furrow Village Tree (north-east)",
+     "ref": "Furrow Village Tree (north-east)",
+     "archetype": "wild",
+     "x": 84,
+     "z": 39,
+     "r": 80,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "endor.brigand-ridge",
+     "name": "Brigand Ridge",
+     "archetype": "bandit",
+     "x": -2180.95,
+     "z": -1628.64,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2192.71,
+       "z": -1642.1,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2182.53,
+       "z": -1604.74,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2173.48,
+       "z": -1610.37,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2185.75,
+       "z": -1629.41,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2181.96,
+       "z": -1622.56,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2189.24,
+       "z": -1619.07,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2174.24,
+       "z": -1625.56,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2172.91,
+       "z": -1634.22,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2205.17,
+       "z": -1615.34,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2198.21,
+       "z": -1613.97,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2171.79,
+       "z": -1636.57,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2169.5,
+       "z": -1629.56,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2180.67,
+       "z": -1640.54,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2194.91,
+       "z": -1615.76,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_jinda_warrior.iff",
+       "k": "npc",
+       "x": -2166.24,
+       "z": -1623.65,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_feral_marauder.iff",
+       "k": "npc",
+       "x": -2180.94,
+       "z": -1620.69,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_marauder.iff",
+       "k": "npc",
+       "x": -2188.71,
+       "z": -1624.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_feral_marauder.iff",
+       "k": "npc",
+       "x": -2188.31,
+       "z": -1638.65,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_marauder.iff",
+       "k": "npc",
+       "x": -2176.55,
+       "z": -1637.44,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "endor.blackwater-stockade",
+     "name": "Blackwater Stockade",
+     "archetype": "bandit",
+     "x": -6666.36,
+     "z": 3843.16,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6682.1,
+       "z": 3867.17,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6660.19,
+       "z": 3844.74,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6669.69,
+       "z": 3851.02,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6676.7,
+       "z": 3856.3,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6666.42,
+       "z": 3847.49,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -6665.71,
+       "z": 3838.94,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6668.78,
+       "z": 3854.18,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6663.75,
+       "z": 3839.04,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6662.4,
+       "z": 3835.88,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6654.29,
+       "z": 3850.07,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6674.18,
+       "z": 3830.99,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6653.39,
+       "z": 3854.83,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6666.7,
+       "z": 3861.08,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6681.82,
+       "z": 3844.52,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_jinda_warrior.iff",
+       "k": "npc",
+       "x": -6660.21,
+       "z": 3844,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_feral_marauder.iff",
+       "k": "npc",
+       "x": -6664.83,
+       "z": 3854.47,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_marauder.iff",
+       "k": "npc",
+       "x": -6673.79,
+       "z": 3846.96,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_feral_marauder.iff",
+       "k": "npc",
+       "x": -6671.87,
+       "z": 3835.35,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_marauder.iff",
+       "k": "npc",
+       "x": -6659.54,
+       "z": 3832.38,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "endor.witchfire-ring",
+     "name": "Witchfire Ring",
+     "archetype": "dark",
+     "x": -4120.96,
+     "z": -3389.87,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4096.21,
+       "z": -3389.87,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4108.58,
+       "z": -3368.44,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4133.33,
+       "z": -3368.44,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4145.71,
+       "z": -3389.87,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4133.33,
+       "z": -3411.31,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -4108.58,
+       "z": -3411.31,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -4130.52,
+       "z": -3370.08,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -4097.05,
+       "z": -3372.06,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -4104.61,
+       "z": -3388.78,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -4124.18,
+       "z": -3378.06,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -4131.38,
+       "z": -3390.87,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -4117.53,
+       "z": -3403.33,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "endor.xenobiology-outpost",
+     "name": "Xenobiology Outpost",
+     "archetype": "research",
+     "x": 5166.57,
+     "z": 4710.27,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5166.13,
+       "z": 4719.3,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5185.34,
+       "z": 4719.68,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5161.78,
+       "z": 4710.36,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": 5161.88,
+       "z": 4698.72,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 5177,
+       "z": 4698.8,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 5168.23,
+       "z": 4717.83,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5150.7,
+       "z": 4720.9,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5172.99,
+       "z": 4701.1,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5162.53,
+       "z": 4735.71,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": 5182.98,
+       "z": 4714.7,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 5162.52,
+       "z": 4721.68,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": 5158.22,
+       "z": 4707.78,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 5167.38,
+       "z": 4698.06,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "endor.marauder-stronghold",
+     "name": "Marauder Stronghold",
+     "ref": "Marauder Stronghold",
+     "cat": "military",
+     "x": -4653.3,
+     "z": -2275.2,
+     "r": 87.1,
+     "src": "core3"
+    },
+    {
+     "id": "endor.yawen-cliffs-north",
+     "name": "Yawen Cliffs (north)",
+     "ref": "Yawen Cliffs (north)",
+     "cat": "landmark",
+     "x": 624,
+     "z": 3120,
+     "r": 240,
+     "src": "core3"
+    },
+    {
+     "id": "endor.yawen-cliffs-north-east",
+     "name": "Yawen Cliffs (north-east)",
+     "ref": "Yawen Cliffs (north-east)",
+     "cat": "landmark",
+     "x": 2688,
+     "z": 3776,
+     "r": 192,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "hoth": {
+   "schema": 1,
+   "id": "hoth",
+   "name": "Rimehold",
+   "towns": [
+    {
+     "id": "hoth.frosthold-base",
+     "name": "Frosthold Base",
+     "ref": "Frosthold Base",
+     "x": 1856.96,
+     "z": -555.44,
+     "r": 330,
+     "sub": "Insurgent Outpost · Ice Fields",
+     "src": "realm"
+    },
+    {
+     "id": "hoth.frosthold-base-outpost",
+     "name": "Frosthold Base Outpost",
+     "ref": "Frosthold Base Outpost",
+     "x": -5701.29,
+     "z": 1032.9,
+     "r": 170,
+     "sub": "Frontier outpost",
+     "src": "realm"
+    }
+   ],
+   "camps": [
+    {
+     "id": "hoth.rime-troll-camp-south-east",
+     "name": "Rime Troll camp (south-east)",
+     "ref": "Rime Troll camp (south-east)",
+     "archetype": "wild",
+     "x": 2560.48,
+     "z": -5065.92,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.ice-golem-camp-south",
+     "name": "Ice Golem camp (south)",
+     "ref": "Ice Golem camp (south)",
+     "archetype": "wild",
+     "x": 1007.52,
+     "z": -3735.29,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.raider-band-camp-north-east",
+     "name": "Raider Band camp (north-east)",
+     "ref": "Raider Band camp (north-east)",
+     "archetype": "bandit",
+     "x": 4247.41,
+     "z": 4168.72,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.rime-troll-camp-south",
+     "name": "Rime Troll camp (south)",
+     "ref": "Rime Troll camp (south)",
+     "archetype": "wild",
+     "x": -1305.29,
+     "z": -5596.8,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.ice-golem-camp-north-west",
+     "name": "Ice Golem camp (north-west)",
+     "ref": "Ice Golem camp (north-west)",
+     "archetype": "wild",
+     "x": -1255.19,
+     "z": 1238.77,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.raider-band-camp-east",
+     "name": "Raider Band camp (east)",
+     "ref": "Raider Band camp (east)",
+     "archetype": "bandit",
+     "x": 5146.83,
+     "z": -1675.05,
+     "r": 60,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "hoth.hollow-shrine",
+     "name": "Hollow Shrine",
+     "archetype": "dark",
+     "x": -5335.36,
+     "z": 3333.33,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5310.61,
+       "z": 3333.33,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5322.99,
+       "z": 3354.77,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5347.74,
+       "z": 3354.77,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5360.11,
+       "z": 3333.33,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5347.74,
+       "z": 3311.9,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -5322.99,
+       "z": 3311.9,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -5337.23,
+       "z": 3317.55,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -5337.72,
+       "z": 3318.77,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -5327.81,
+       "z": 3334.12,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -5336.99,
+       "z": 3350.51,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -5349.59,
+       "z": 3327.68,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -5332.07,
+       "z": 3325.38,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "hoth.specimen-station",
+     "name": "Specimen Station",
+     "archetype": "research",
+     "x": 6470.53,
+     "z": -2496.28,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 6466.14,
+       "z": -2487.15,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 6465.33,
+       "z": -2508.38,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 6453.87,
+       "z": -2481.18,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": 6489.15,
+       "z": -2489.47,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 6480.11,
+       "z": -2489.82,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 6463.1,
+       "z": -2501.78,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 6474.05,
+       "z": -2507.92,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 6466.98,
+       "z": -2505.84,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 6457.38,
+       "z": -2513.55,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": 6477.33,
+       "z": -2495.67,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 6467.99,
+       "z": -2479.92,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": 6464.74,
+       "z": -2498.47,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 6476.54,
+       "z": -2510.74,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "hoth.frost-ape-caves",
+     "name": "Frost Ape Caves",
+     "ref": "Frost Ape Caves",
+     "cat": "ruin",
+     "x": -1407.5,
+     "z": -2886.43,
+     "r": 150,
+     "src": "realm"
+    },
+    {
+     "id": "hoth.shattered-lance-crater",
+     "name": "Shattered Lance Crater",
+     "ref": "Shattered Lance Crater",
+     "cat": "landmark",
+     "x": -1601.51,
+     "z": 3960.91,
+     "r": 50,
+     "src": "realm"
+    },
+    {
+     "id": "hoth.whisper-ridge",
+     "name": "Whisper Ridge",
+     "ref": "Whisper Ridge",
+     "cat": "landmark",
+     "x": -635.99,
+     "z": 5636.16,
+     "r": 50,
+     "src": "realm"
+    },
+    {
+     "id": "hoth.the-frozen-choir",
+     "name": "The Frozen Choir",
+     "ref": "The Frozen Choir",
+     "cat": "lore",
+     "x": -4100,
+     "z": -3900,
+     "r": 40,
+     "sub": "Ancient Machine",
+     "src": "realm"
+    }
+   ],
+   "structures": []
+  },
+  "kashyyyk": {
+   "schema": 1,
+   "id": "kashyyyk",
+   "name": "Vashtar",
+   "towns": [
+    {
+     "id": "kashyyyk.rootfall-hollow",
+     "name": "Rootfall Hollow",
+     "ref": "Rootfall Hollow",
+     "x": -513.28,
+     "z": -81.53,
+     "r": 1200,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "kashyyyk.brigand-ridge",
+     "name": "Brigand Ridge",
+     "archetype": "bandit",
+     "x": 5878.3,
+     "z": 4449.02,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5903.76,
+       "z": 4451.6,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5862.78,
+       "z": 4454.56,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5889.78,
+       "z": 4449.69,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5883.02,
+       "z": 4432.74,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5898.79,
+       "z": 4463.57,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 5894.75,
+       "z": 4462.21,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5861.55,
+       "z": 4431.18,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5882.8,
+       "z": 4452.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5879.78,
+       "z": 4435.04,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5893.38,
+       "z": 4449.68,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5866.12,
+       "z": 4448.68,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5895.75,
+       "z": 4442.43,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5871.34,
+       "z": 4442.06,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5876.85,
+       "z": 4438.87,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_trandoshan_slaver.iff",
+       "k": "npc",
+       "x": 5888.73,
+       "z": 4451.51,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_poacher_thug.iff",
+       "k": "npc",
+       "x": 5877.79,
+       "z": 4462.83,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_trandoshan_poacher.iff",
+       "k": "npc",
+       "x": 5863.41,
+       "z": 4454.87,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_poacher_thug.iff",
+       "k": "npc",
+       "x": 5870.46,
+       "z": 4438.49,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_trandoshan_poacher.iff",
+       "k": "npc",
+       "x": 5882.38,
+       "z": 4437.35,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "kashyyyk.raiders-den",
+     "name": "Raiders' Den",
+     "archetype": "bandit",
+     "x": -1861.85,
+     "z": 2573.49,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1859.91,
+       "z": 2578.34,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1878.82,
+       "z": 2550.49,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1836.66,
+       "z": 2582.37,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1854.44,
+       "z": 2575.93,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1863.32,
+       "z": 2543.89,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -1866.47,
+       "z": 2570.57,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1856.87,
+       "z": 2597.61,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1843.03,
+       "z": 2586.52,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1855.36,
+       "z": 2595.35,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1841.03,
+       "z": 2572.56,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1871.56,
+       "z": 2564.43,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1878.1,
+       "z": 2576.6,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1873.28,
+       "z": 2582.34,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1868.97,
+       "z": 2547.58,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_trandoshan_slaver.iff",
+       "k": "npc",
+       "x": -1849.06,
+       "z": 2577.34,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_poacher_thug.iff",
+       "k": "npc",
+       "x": -1859.58,
+       "z": 2588.53,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_trandoshan_poacher.iff",
+       "k": "npc",
+       "x": -1873.04,
+       "z": 2579.2,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_poacher_thug.iff",
+       "k": "npc",
+       "x": -1866.9,
+       "z": 2568.14,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_trandoshan_poacher.iff",
+       "k": "npc",
+       "x": -1855.16,
+       "z": 2562.94,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "kashyyyk.shadow-circle",
+     "name": "Shadow Circle",
+     "archetype": "dark",
+     "x": 1830.77,
+     "z": 4355.62,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1855.52,
+       "z": 4355.62,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1843.14,
+       "z": 4377.06,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1818.39,
+       "z": 4377.06,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1806.02,
+       "z": 4355.62,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1818.39,
+       "z": 4334.19,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 1843.14,
+       "z": 4334.19,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 1846.66,
+       "z": 4347.33,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": 1830.6,
+       "z": 4339.24,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": 1841.32,
+       "z": 4357.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 1828.54,
+       "z": 4365.07,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": 1815.79,
+       "z": 4351.05,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 1831.67,
+       "z": 4346.64,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "kashyyyk.specimen-station",
+     "name": "Specimen Station",
+     "archetype": "research",
+     "x": 2599.12,
+     "z": 480.68,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2613.08,
+       "z": 473.26,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2584.79,
+       "z": 487.7,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2583.69,
+       "z": 497.23,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": 2601.42,
+       "z": 467.22,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 2589.76,
+       "z": 482.71,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": 2610.44,
+       "z": 491.93,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2615.69,
+       "z": 480.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2607.99,
+       "z": 475,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2586.6,
+       "z": 469.12,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": 2609.76,
+       "z": 480.73,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 2595.87,
+       "z": 497.65,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": 2590.88,
+       "z": 480.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": 2600.03,
+       "z": 471.03,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "kashyyyk.the-drowned-hand",
+     "name": "The Drowned Hand",
+     "ref": "The Drowned Hand",
+     "cat": "lore",
+     "x": -5200,
+     "z": 4300,
+     "r": 40,
+     "sub": "Ancient Machine",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.the-root",
+     "name": "The Root",
+     "ref": "The Root",
+     "cat": "lore",
+     "x": 3200,
+     "z": -2600,
+     "r": 35,
+     "sub": "Origin of a race",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.the-swallowed-city",
+     "name": "The Swallowed City",
+     "ref": "The Swallowed City",
+     "cat": "lore",
+     "x": 1800,
+     "z": 2400,
+     "r": 35,
+     "sub": "Event",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.tidelight-shrine",
+     "name": "Tidelight Shrine",
+     "ref": "Tidelight Shrine",
+     "cat": "lore",
+     "x": -3900,
+     "z": 1600,
+     "r": 30,
+     "sub": "The gods",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.the-hollow-bough",
+     "name": "The Hollow Bough",
+     "ref": "The Hollow Bough",
+     "cat": "lore",
+     "x": -1500,
+     "z": -3300,
+     "r": 30,
+     "sub": "Origin of a culture",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.the-shadowlands-pit",
+     "name": "The Shadowlands Pit",
+     "ref": "The Shadowlands Pit",
+     "cat": "lore",
+     "x": 4800,
+     "z": 4100,
+     "r": 35,
+     "sub": "Place of struggle",
+     "src": "core3"
+    },
+    {
+     "id": "kashyyyk.spore-choir-glade",
+     "name": "Spore Choir Glade",
+     "ref": "Spore Choir Glade",
+     "cat": "lore",
+     "x": -600,
+     "z": 5600,
+     "r": 30,
+     "sub": "Place of power",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "lok": {
+   "schema": 1,
+   "id": "lok",
+   "name": "Scoria",
+   "towns": [
+    {
+     "id": "lok.scoria-nyx-stronghold",
+     "name": "Scoria Nyx Stronghold",
+     "ref": "Scoria Nyx Stronghold",
+     "x": 436,
+     "z": 5120,
+     "r": 429,
+     "src": "core3"
+    },
+    {
+     "id": "lok.scoria-legion-outpost",
+     "name": "Scoria Legion Outpost",
+     "ref": "Scoria Legion Outpost",
+     "x": -1920,
+     "z": -3084,
+     "r": 201,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "lok.kragmaw-town",
+     "name": "Kragmaw Town",
+     "ref": "Kragmaw Town",
+     "archetype": "wild",
+     "x": -72,
+     "z": 2700.3,
+     "r": 90.7,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "lok.cutthroat-hollow",
+     "name": "Cutthroat Hollow",
+     "archetype": "bandit",
+     "x": 2643.57,
+     "z": -1946.53,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2637.88,
+       "z": -1947.94,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2645.09,
+       "z": -1960.24,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2659.47,
+       "z": -1922.81,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2636.41,
+       "z": -1926.66,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 2623.39,
+       "z": -1931.2,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 2644.67,
+       "z": -1939.13,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2615.42,
+       "z": -1950.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2625.56,
+       "z": -1957.56,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2652.19,
+       "z": -1949.77,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 2631.74,
+       "z": -1963.76,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2645.65,
+       "z": -1941.4,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2667.9,
+       "z": -1947.33,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2618.34,
+       "z": -1957.8,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 2616.71,
+       "z": -1951.57,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_blood_razor_strong_pirate.iff",
+       "k": "npc",
+       "x": 2651.02,
+       "z": -1944.59,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_canyon_corsair_scout.iff",
+       "k": "npc",
+       "x": 2645.46,
+       "z": -1937.97,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+       "k": "npc",
+       "x": 2631.33,
+       "z": -1939.97,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_canyon_corsair_scout.iff",
+       "k": "npc",
+       "x": 2637.3,
+       "z": -1954.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+       "k": "npc",
+       "x": 2646.21,
+       "z": -1952.98,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "lok.smugglers-rest",
+     "name": "Smugglers' Rest",
+     "archetype": "bandit",
+     "x": -2065.94,
+     "z": -6655.4,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2070.74,
+       "z": -6668.39,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2043.54,
+       "z": -6659.93,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2059.27,
+       "z": -6646.26,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2062.62,
+       "z": -6637.93,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2085.36,
+       "z": -6649.6,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2079.54,
+       "z": -6648.26,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2085.98,
+       "z": -6671.96,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2072.33,
+       "z": -6631.42,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2078.86,
+       "z": -6648.86,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2065.69,
+       "z": -6650.32,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2066.67,
+       "z": -6668.44,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2047.38,
+       "z": -6676.55,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2052.86,
+       "z": -6675.07,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2058.35,
+       "z": -6659.68,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_blood_razor_strong_pirate.iff",
+       "k": "npc",
+       "x": -2055.39,
+       "z": -6653.09,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_canyon_corsair_scout.iff",
+       "k": "npc",
+       "x": -2064.15,
+       "z": -6648.75,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+       "k": "npc",
+       "x": -2078.4,
+       "z": -6649.86,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_canyon_corsair_scout.iff",
+       "k": "npc",
+       "x": -2077.19,
+       "z": -6667.39,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+       "k": "npc",
+       "x": -2059.94,
+       "z": -6667.34,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "lok.witchfire-ring",
+     "name": "Witchfire Ring",
+     "archetype": "dark",
+     "x": -2106.25,
+     "z": -4268.93,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2081.5,
+       "z": -4268.93,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2093.87,
+       "z": -4247.5,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2118.62,
+       "z": -4247.5,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2131,
+       "z": -4268.93,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2118.62,
+       "z": -4290.37,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2093.87,
+       "z": -4290.37,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2135.74,
+       "z": -4266.08,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -2082.08,
+       "z": -4284.92,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -2089.1,
+       "z": -4267.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2107.83,
+       "z": -4252.21,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -2117.1,
+       "z": -4271.87,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2103.91,
+       "z": -4278.85,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "lok.specimen-station",
+     "name": "Specimen Station",
+     "archetype": "research",
+     "x": -4207.83,
+     "z": -4939.27,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4210.78,
+       "z": -4963.82,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4202.93,
+       "z": -4918.6,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4209.04,
+       "z": -4920.01,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -4232.52,
+       "z": -4934.49,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4206.23,
+       "z": -4944.53,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4203.18,
+       "z": -4923.71,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4222.51,
+       "z": -4940.29,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4230.67,
+       "z": -4939.2,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4198.13,
+       "z": -4956.65,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -4200.46,
+       "z": -4937.64,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4208.25,
+       "z": -4930.03,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -4214.74,
+       "z": -4939.78,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4206.04,
+       "z": -4947.81,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "lok.downed-blood-reaver-transport",
+     "name": "Downed Blood Reaver Transport",
+     "ref": "Downed Blood Reaver Transport",
+     "cat": "crash",
+     "x": 3633,
+     "z": 2191.7,
+     "r": 229.1,
+     "src": "core3"
+    },
+    {
+     "id": "lok.canyon-corsairs-stronghold",
+     "name": "Canyon Corsairs Stronghold",
+     "ref": "Canyon Corsairs Stronghold",
+     "cat": "military",
+     "x": -3836.6,
+     "z": -3873.3,
+     "r": 144.8,
+     "src": "core3"
+    },
+    {
+     "id": "lok.kragmaw-skeleton",
+     "name": "Kragmaw Skeleton",
+     "ref": "Kragmaw Skeleton",
+     "cat": "ruin",
+     "x": 4562,
+     "z": -1156,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "lok.the-ember-throat",
+     "name": "The Ember Throat",
+     "ref": "The Ember Throat",
+     "cat": "landmark",
+     "x": 3091,
+     "z": -4638,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "lok.the-kneeling-giant",
+     "name": "The Kneeling Giant",
+     "ref": "The Kneeling Giant",
+     "cat": "lore",
+     "x": 3600,
+     "z": 2800,
+     "r": 40,
+     "sub": "Ancient Machine",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "mustafar": {
+   "schema": 1,
+   "id": "mustafar",
+   "name": "Pyraxis",
+   "towns": [
+    {
+     "id": "mustafar.cinderhold",
+     "name": "Cinderhold",
+     "ref": "Cinderhold",
+     "x": 260.51,
+     "z": 4169.37,
+     "r": 316.87,
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.slagwatch",
+     "name": "Slagwatch",
+     "ref": "Slagwatch",
+     "x": -5375.25,
+     "z": 6099.74,
+     "r": 201.11,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "mustafar.ash-walkers-camp",
+     "name": "Ash Walkers' Camp",
+     "ref": "Ash Walkers' Camp",
+     "archetype": "bandit",
+     "x": -5401.95,
+     "z": 1769.91,
+     "r": 45.85,
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5394.26,
+       "z": 1776.55,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5377.45,
+       "z": 1767.31,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5408.53,
+       "z": 1773.63,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5384.77,
+       "z": 1765.84,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5397.14,
+       "z": 1766.08,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -5423.58,
+       "z": 1758.69,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5421.22,
+       "z": 1757.17,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5401.64,
+       "z": 1758.16,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5405.55,
+       "z": 1788.29,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5395.87,
+       "z": 1779.18,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5405.95,
+       "z": 1769.37,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5397.34,
+       "z": 1741.12,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5417.2,
+       "z": 1780.79,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5424.01,
+       "z": 1784.33,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": -5394.59,
+       "z": 1770.88,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -5400.68,
+       "z": 1777.76,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -5413.09,
+       "z": 1775.76,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -5412.18,
+       "z": 1755.14,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -5394.27,
+       "z": 1760.21,
+       "r": 1
+      }
+     ],
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.cutthroat-hollow",
+     "name": "Cutthroat Hollow",
+     "archetype": "bandit",
+     "x": 3739.69,
+     "z": 2698.71,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 3729.11,
+       "z": 2676.44,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 3733.58,
+       "z": 2687.3,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 3736.28,
+       "z": 2690.79,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 3748.66,
+       "z": 2711.65,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 3751.13,
+       "z": 2673.57,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 3753.59,
+       "z": 2695.59,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 3734.36,
+       "z": 2714.58,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 3751.04,
+       "z": 2695.88,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 3747.09,
+       "z": 2690.41,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 3729.66,
+       "z": 2697.22,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 3759.45,
+       "z": 2675.07,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 3746.26,
+       "z": 2696.83,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 3751.43,
+       "z": 2702.19,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 3746.1,
+       "z": 2710.11,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": 3755.88,
+       "z": 2704.9,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": 3744.39,
+       "z": 2714.14,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": 3733.27,
+       "z": 2703,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": 3727.82,
+       "z": 2685.91,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": 3746.8,
+       "z": 2687.44,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "mustafar.the-black-altar",
+     "name": "The Black Altar",
+     "archetype": "dark",
+     "x": 5411.59,
+     "z": 5243.8,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5436.34,
+       "z": 5243.8,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5423.97,
+       "z": 5265.23,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5399.22,
+       "z": 5265.23,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5386.84,
+       "z": 5243.8,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5399.22,
+       "z": 5222.36,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": 5423.97,
+       "z": 5222.36,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 5418.07,
+       "z": 5249.02,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": 5406.14,
+       "z": 5264.27,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": 5426.8,
+       "z": 5244.26,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 5409.05,
+       "z": 5254.45,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": 5403.4,
+       "z": 5242.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": 5412.02,
+       "z": 5228.47,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "mustafar.abandoned-lab",
+     "name": "Abandoned Lab",
+     "archetype": "research",
+     "x": -4650.71,
+     "z": -4579.77,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4652.64,
+       "z": -4589.22,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4643.94,
+       "z": -4569.82,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4654.1,
+       "z": -4573.47,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -4651.41,
+       "z": -4562.37,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4646.49,
+       "z": -4597.87,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4656.6,
+       "z": -4564.55,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4643.57,
+       "z": -4578.03,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4638.86,
+       "z": -4582.46,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4646.13,
+       "z": -4581.89,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -4642.89,
+       "z": -4579.07,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4656.35,
+       "z": -4566.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -4659.81,
+       "z": -4582.68,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4648.36,
+       "z": -4596.15,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "mustafar.wall-of-the-first-oath",
+     "name": "Wall of the First Oath",
+     "ref": "Wall of the First Oath",
+     "cat": "ruin",
+     "x": -1215.54,
+     "z": 4833.13,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.escape-pod",
+     "name": "Escape Pod",
+     "ref": "Escape Pod",
+     "cat": "crash",
+     "x": 493.54,
+     "z": 5762.9,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.the-rusted-engine",
+     "name": "The Rusted Engine",
+     "ref": "The Rusted Engine",
+     "cat": "landmark",
+     "x": -3483.4,
+     "z": 710.06,
+     "r": 921.16,
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.the-sleeper-under-glass",
+     "name": "The Sleeper Under Glass",
+     "ref": "The Sleeper Under Glass",
+     "cat": "lore",
+     "x": 4300,
+     "z": -4700,
+     "r": 40,
+     "sub": "Ancient Machine",
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.caldera-of-madra",
+     "name": "Caldera of Madra",
+     "ref": "Caldera of Madra",
+     "cat": "lore",
+     "x": 600,
+     "z": 5200,
+     "r": 40,
+     "sub": "The gods",
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.the-tithe-stones",
+     "name": "The Tithe Stones",
+     "ref": "The Tithe Stones",
+     "cat": "lore",
+     "x": -3400,
+     "z": 3600,
+     "r": 30,
+     "sub": "Origin of a culture",
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.the-slag-choir",
+     "name": "The Slag Choir",
+     "ref": "The Slag Choir",
+     "cat": "lore",
+     "x": 5600,
+     "z": 600,
+     "r": 30,
+     "sub": "Place of power",
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.cradle-of-the-ashborn",
+     "name": "Cradle of the Ashborn",
+     "ref": "Cradle of the Ashborn",
+     "cat": "lore",
+     "x": -5600,
+     "z": -2400,
+     "r": 35,
+     "sub": "Origin of a race",
+     "src": "core3"
+    },
+    {
+     "id": "mustafar.the-glass-graves",
+     "name": "The Glass Graves",
+     "ref": "The Glass Graves",
+     "cat": "lore",
+     "x": -1200,
+     "z": -5400,
+     "r": 30,
+     "sub": "Event",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "naboo": {
+   "schema": 1,
+   "id": "naboo",
+   "name": "Veylara",
+   "towns": [
+    {
+     "id": "naboo.kestrel",
+     "name": "Kestrel",
+     "ref": "Kestrel",
+     "x": 1424,
+     "z": 2702,
+     "r": 1224.6,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.theran",
+     "name": "Theran",
+     "ref": "Theran",
+     "x": -5320,
+     "z": 4368,
+     "r": 952,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.deyla-peak",
+     "name": "Deyla Peak",
+     "ref": "Deyla Peak",
+     "x": 5048,
+     "z": -1528,
+     "r": 616,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.moranth",
+     "name": "Moranth",
+     "ref": "Moranth",
+     "x": 4800,
+     "z": -4784,
+     "r": 336,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.kadorra",
+     "name": "Kadorra",
+     "ref": "Kadorra",
+     "x": 5168,
+     "z": 6704,
+     "r": 320,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.lake-retreat",
+     "name": "Lake Retreat",
+     "ref": "Lake Retreat",
+     "x": -5568,
+     "z": 0,
+     "r": 176,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "naboo.mordhal",
+     "name": "Mordhal",
+     "ref": "Mordhal",
+     "archetype": "wild",
+     "x": -1966.6,
+     "z": -5295.8,
+     "r": 40,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "naboo.cutthroat-hollow",
+     "name": "Cutthroat Hollow",
+     "archetype": "bandit",
+     "x": -2703.36,
+     "z": 106.71,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2697.85,
+       "z": 127.64,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2707.93,
+       "z": 121.42,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2687.38,
+       "z": 127.25,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2689.63,
+       "z": 101.23,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2711.21,
+       "z": 134.58,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2728.76,
+       "z": 101.99,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2723.29,
+       "z": 124.4,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2686.53,
+       "z": 108.35,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2705.88,
+       "z": 97.26,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2732.21,
+       "z": 97.56,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2698.16,
+       "z": 83.75,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2703.68,
+       "z": 81.27,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2705.83,
+       "z": 97.51,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -2697.37,
+       "z": 101.32,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_naboo_pirate_crewman.iff",
+       "k": "npc",
+       "x": -2690.67,
+       "z": 110.83,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+       "k": "npc",
+       "x": -2700.8,
+       "z": 123.69,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+       "k": "npc",
+       "x": -2719.89,
+       "z": 111.29,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+       "k": "npc",
+       "x": -2709.71,
+       "z": 96.25,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+       "k": "npc",
+       "x": -2698.69,
+       "z": 96.96,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "naboo.raiders-den",
+     "name": "Raiders' Den",
+     "archetype": "bandit",
+     "x": 946.41,
+     "z": -433.53,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 939.06,
+       "z": -440.05,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 941.53,
+       "z": -436.52,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 934.43,
+       "z": -406.97,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 951.85,
+       "z": -441.85,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 951.06,
+       "z": -437.09,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 921.13,
+       "z": -429,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 941.05,
+       "z": -422.72,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 958.82,
+       "z": -441.03,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 953.09,
+       "z": -430.22,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 970.1,
+       "z": -416.29,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 953.7,
+       "z": -441.95,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 953.79,
+       "z": -447.97,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 922.55,
+       "z": -420.42,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 942.47,
+       "z": -438.41,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_naboo_pirate_crewman.iff",
+       "k": "npc",
+       "x": 960.38,
+       "z": -433.32,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+       "k": "npc",
+       "x": 947.39,
+       "z": -426.37,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+       "k": "npc",
+       "x": 938.67,
+       "z": -430.17,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+       "k": "npc",
+       "x": 941,
+       "z": -439.15,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+       "k": "npc",
+       "x": 955.38,
+       "z": -444.73,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "naboo.rogue-research-post",
+     "name": "Rogue Research Post",
+     "archetype": "research",
+     "x": -3164.6,
+     "z": 1702.79,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3162.52,
+       "z": 1713.05,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3159.84,
+       "z": 1680.68,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3165.37,
+       "z": 1715.17,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -3162.13,
+       "z": 1726.24,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -3165.09,
+       "z": 1725.59,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -3158.85,
+       "z": 1696.05,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3164.2,
+       "z": 1707.3,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3169.46,
+       "z": 1692.8,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3175.75,
+       "z": 1702.71,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -3147.73,
+       "z": 1704.28,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -3168,
+       "z": 1717.04,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -3176.69,
+       "z": 1697.69,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -3161.85,
+       "z": 1695.92,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "naboo.mauler-stronghold",
+     "name": "Mauler Stronghold",
+     "ref": "Mauler Stronghold",
+     "cat": "military",
+     "x": 2905.8,
+     "z": 1118.1,
+     "r": 142,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.gorran-temple",
+     "name": "Gorran Temple",
+     "ref": "Gorran Temple",
+     "cat": "ruin",
+     "x": -259.6,
+     "z": 2830.5,
+     "r": 101.7,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.gorran-sacred-place",
+     "name": "Gorran Sacred Place",
+     "ref": "Gorran Sacred Place",
+     "cat": "ruin",
+     "x": -1982.6,
+     "z": -5424.6,
+     "r": 100.9,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.abandoned-legion-outpost",
+     "name": "Abandoned Legion Outpost",
+     "ref": "Abandoned Legion Outpost",
+     "cat": "military",
+     "x": 972.3,
+     "z": -1341.8,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.moonsand-strand",
+     "name": "Moonsand Strand",
+     "ref": "Moonsand Strand",
+     "cat": "landmark",
+     "x": -5828,
+     "z": -93,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "naboo.theran-falls",
+     "name": "Theran Falls",
+     "ref": "Theran Falls",
+     "cat": "landmark",
+     "x": -4614,
+     "z": 4261,
+     "r": 40,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "rori": {
+   "schema": 1,
+   "id": "rori",
+   "name": "Rhosmire",
+   "towns": [
+    {
+     "id": "rori.restavel",
+     "name": "Restavel",
+     "ref": "Restavel",
+     "x": 5318,
+     "z": 5680,
+     "r": 700,
+     "src": "core3"
+    },
+    {
+     "id": "rori.narmoor",
+     "name": "Narmoor",
+     "ref": "Narmoor",
+     "x": -5200,
+     "z": -2288,
+     "r": 392,
+     "src": "core3"
+    },
+    {
+     "id": "rori.hidden-insurgent-outpost",
+     "name": "Hidden Insurgent Outpost",
+     "ref": "Hidden Insurgent Outpost",
+     "x": 3677,
+     "z": -6447,
+     "r": 150,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "rori.gorrans-swamp-town",
+     "name": "Gorrans Swamp Town",
+     "ref": "Gorrans Swamp Town",
+     "archetype": "wild",
+     "x": -2072.7,
+     "z": 3305.3,
+     "r": 113.1,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "rori.coval-hideout",
+     "name": "Coval Hideout",
+     "ref": "Coval Hideout",
+     "archetype": "bandit",
+     "x": 5445.8,
+     "z": 5035,
+     "r": 50.3,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "rori.legion-camp",
+     "name": "Legion Camp",
+     "ref": "Legion Camp",
+     "archetype": "bandit",
+     "x": -5633,
+     "z": -5661,
+     "r": 40,
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5635.83,
+       "z": -5664.58,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5637.14,
+       "z": -5677.21,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5641.04,
+       "z": -5658.64,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5654.12,
+       "z": -5676.68,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5641.52,
+       "z": -5682.2,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -5610.93,
+       "z": -5656.5,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5636.04,
+       "z": -5653.53,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5633.33,
+       "z": -5651.97,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5608.8,
+       "z": -5673.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5635.53,
+       "z": -5655.47,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5631.32,
+       "z": -5674.05,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5651.29,
+       "z": -5671.85,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5626.02,
+       "z": -5650.94,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -5651.76,
+       "z": -5659.01,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_gundark_desperado.iff",
+       "k": "npc",
+       "x": -5621.75,
+       "z": -5656.6,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_gundark_crook.iff",
+       "k": "npc",
+       "x": -5631.93,
+       "z": -5646.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_neo_cobral_thug.iff",
+       "k": "npc",
+       "x": -5639.69,
+       "z": -5657.75,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_gundark_crook.iff",
+       "k": "npc",
+       "x": -5638.39,
+       "z": -5667.86,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_neo_cobral_thug.iff",
+       "k": "npc",
+       "x": -5629.83,
+       "z": -5668.75,
+       "r": 1
+      }
+     ],
+     "src": "core3"
+    },
+    {
+     "id": "rori.the-black-altar",
+     "name": "The Black Altar",
+     "archetype": "dark",
+     "x": -3027.27,
+     "z": -299.48,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3002.52,
+       "z": -299.48,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3014.9,
+       "z": -278.04,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3039.65,
+       "z": -278.04,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3052.02,
+       "z": -299.48,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3039.65,
+       "z": -320.91,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -3014.9,
+       "z": -320.91,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -3033.84,
+       "z": -328.33,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -3024.37,
+       "z": -310.51,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -3012.32,
+       "z": -296.5,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -3031.77,
+       "z": -284.94,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -3036.41,
+       "z": -300.84,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -3021.44,
+       "z": -314.46,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "rori.specimen-station",
+     "name": "Specimen Station",
+     "archetype": "research",
+     "x": -4690.68,
+     "z": 2206.01,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4684.43,
+       "z": 2196.75,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4686.48,
+       "z": 2192.44,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4684.63,
+       "z": 2208.32,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -4709.27,
+       "z": 2206.08,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4715.78,
+       "z": 2211.41,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4684.85,
+       "z": 2204.64,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4668.8,
+       "z": 2211.63,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4695.92,
+       "z": 2198.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4685.85,
+       "z": 2189.74,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -4673.25,
+       "z": 2206.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4691.56,
+       "z": 2216.96,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -4702.59,
+       "z": 2202.53,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4688.74,
+       "z": 2188.84,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "rori.garran-raiders-bunker",
+     "name": "Garran Raiders Bunker",
+     "ref": "Garran Raiders Bunker",
+     "cat": "military",
+     "x": -5979.9,
+     "z": -1832,
+     "r": 95.4,
+     "src": "core3"
+    },
+    {
+     "id": "rori.legion-encampment",
+     "name": "Legion Encampment",
+     "ref": "Legion Encampment",
+     "cat": "military",
+     "x": -5561.8,
+     "z": -5774.2,
+     "r": 44.3,
+     "src": "core3"
+    },
+    {
+     "id": "rori.mudflats",
+     "name": "Mudflats",
+     "ref": "Mudflats",
+     "cat": "landmark",
+     "x": -3408,
+     "z": -6928,
+     "r": 290,
+     "src": "core3"
+    },
+    {
+     "id": "rori.legion-drive-works",
+     "name": "Legion Drive Works",
+     "ref": "Legion Drive Works",
+     "cat": "landmark",
+     "x": -1130,
+     "z": 4544,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "rori.kobra-ore-mine",
+     "name": "Kobra Ore Mine",
+     "ref": "Kobra Ore Mine",
+     "cat": "landmark",
+     "x": 7304,
+     "z": 63,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "rori.the-gods-temple",
+     "name": "The Gods Temple",
+     "ref": "The Gods Temple",
+     "cat": "lore",
+     "x": 5200,
+     "z": -3600,
+     "r": 30,
+     "sub": "The gods",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "talus": {
+   "schema": 1,
+   "id": "talus",
+   "name": "Talvern",
+   "towns": [
+    {
+     "id": "talus.derrimoor",
+     "name": "Derrimoor",
+     "ref": "Derrimoor",
+     "x": 425,
+     "z": -3000,
+     "r": 400,
+     "src": "core3"
+    },
+    {
+     "id": "talus.nashel-bay",
+     "name": "Nashel Bay",
+     "ref": "Nashel Bay",
+     "x": 4360,
+     "z": 5251,
+     "r": 350,
+     "src": "core3"
+    },
+    {
+     "id": "talus.talvern-legion-outpost",
+     "name": "Talvern Legion Outpost",
+     "ref": "Talvern Legion Outpost",
+     "x": -2171.2,
+     "z": 2296.3,
+     "r": 240,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "talus.lost-village-of-durvin",
+     "name": "Lost Village of Durvin",
+     "ref": "Lost Village of Durvin",
+     "archetype": "wild",
+     "x": 4217.9,
+     "z": 997.6,
+     "r": 162.6,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "talus.brigand-ridge",
+     "name": "Brigand Ridge",
+     "archetype": "bandit",
+     "x": 5654.83,
+     "z": -2555.06,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5656.38,
+       "z": -2562.44,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5668.75,
+       "z": -2574.57,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5660.98,
+       "z": -2571.82,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5631.54,
+       "z": -2557.15,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5636.88,
+       "z": -2562.24,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 5643.99,
+       "z": -2567.74,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5647.98,
+       "z": -2563,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5664.05,
+       "z": -2561.57,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5634.93,
+       "z": -2570.32,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5649.5,
+       "z": -2537.29,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5681.81,
+       "z": -2545.95,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5662.76,
+       "z": -2525.76,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5656.14,
+       "z": -2571.99,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5662.38,
+       "z": -2540.91,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_chunker_bully.iff",
+       "k": "npc",
+       "x": 5661.93,
+       "z": -2553.19,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_scavenger.iff",
+       "k": "npc",
+       "x": 5659.51,
+       "z": -2538.1,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_chunker_nitwit.iff",
+       "k": "npc",
+       "x": 5643.95,
+       "z": -2547.68,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_scavenger.iff",
+       "k": "npc",
+       "x": 5644.61,
+       "z": -2565.95,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_chunker_nitwit.iff",
+       "k": "npc",
+       "x": 5662.52,
+       "z": -2566.74,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "talus.blackwater-stockade",
+     "name": "Blackwater Stockade",
+     "archetype": "bandit",
+     "x": 5485.61,
+     "z": 3504.57,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5471.58,
+       "z": 3511.96,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5476.24,
+       "z": 3496.67,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5487.28,
+       "z": 3511.5,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5480.97,
+       "z": 3499.17,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": 5501.78,
+       "z": 3497.19,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": 5504.19,
+       "z": 3503.63,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5473.15,
+       "z": 3531.43,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5497.32,
+       "z": 3530.42,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5485.1,
+       "z": 3493.85,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": 5461.77,
+       "z": 3512.06,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5469.67,
+       "z": 3513.38,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5480.4,
+       "z": 3509.56,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5480.43,
+       "z": 3518.03,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": 5470.74,
+       "z": 3523.59,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_chunker_bully.iff",
+       "k": "npc",
+       "x": 5494.26,
+       "z": 3507.14,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_scavenger.iff",
+       "k": "npc",
+       "x": 5484.96,
+       "z": 3520.79,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_chunker_nitwit.iff",
+       "k": "npc",
+       "x": 5478.29,
+       "z": 3507.47,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_scavenger.iff",
+       "k": "npc",
+       "x": 5478.9,
+       "z": 3496.84,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_chunker_nitwit.iff",
+       "k": "npc",
+       "x": 5491.58,
+       "z": 3493.82,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "talus.ashen-coven",
+     "name": "Ashen Coven",
+     "archetype": "dark",
+     "x": -2377.45,
+     "z": -3826.03,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2352.7,
+       "z": -3826.03,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2365.07,
+       "z": -3804.6,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2389.82,
+       "z": -3804.6,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2402.2,
+       "z": -3826.03,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2389.82,
+       "z": -3847.47,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2365.07,
+       "z": -3847.47,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2386.07,
+       "z": -3833.97,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -2393.89,
+       "z": -3839.17,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -2369.29,
+       "z": -3823.55,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2381.86,
+       "z": -3810.41,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -2394.46,
+       "z": -3831.55,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2373.41,
+       "z": -3837.72,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "talus.specimen-station",
+     "name": "Specimen Station",
+     "archetype": "research",
+     "x": -4546.36,
+     "z": -232.8,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4562.35,
+       "z": -224.29,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4552.14,
+       "z": -241.9,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -4544.19,
+       "z": -226.89,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -4559.77,
+       "z": -230.67,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4564.34,
+       "z": -234.57,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -4541.7,
+       "z": -236.31,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4525.07,
+       "z": -228.06,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4531.01,
+       "z": -225.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -4535.69,
+       "z": -252.63,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -4531.89,
+       "z": -229.38,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4548.57,
+       "z": -220.7,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -4553.97,
+       "z": -235.84,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -4545.82,
+       "z": -249.72,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "talus.legion-vs-insurgent-battle",
+     "name": "Legion vs Insurgent Battle",
+     "ref": "Legion vs Insurgent Battle",
+     "cat": "military",
+     "x": -2488.1,
+     "z": 3730.8,
+     "r": 165.2,
+     "src": "core3"
+    },
+    {
+     "id": "talus.guard-vs-flail-battle",
+     "name": "Guard vs Flail Battle",
+     "ref": "Guard vs Flail Battle",
+     "cat": "military",
+     "x": 3060,
+     "z": 6119.9,
+     "r": 65.7,
+     "src": "core3"
+    },
+    {
+     "id": "talus.aquari-cave",
+     "name": "Aquari Cave",
+     "ref": "Aquari Cave",
+     "cat": "landmark",
+     "x": -4425,
+     "z": -1414,
+     "r": 60,
+     "src": "core3"
+    },
+    {
+     "id": "talus.the-barrow-hills",
+     "name": "The Barrow Hills",
+     "ref": "The Barrow Hills",
+     "cat": "lore",
+     "x": -2600,
+     "z": 3400,
+     "r": 40,
+     "sub": "Ancient Machine",
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "tatooine": {
+   "schema": 1,
+   "id": "tatooine",
+   "name": "Sarrak",
+   "towns": [
+    {
+     "id": "tatooine.espa-hollow",
+     "name": "Espa Hollow",
+     "ref": "Espa Hollow",
+     "x": -2940,
+     "z": 2190,
+     "r": 533,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ashport",
+     "name": "Ashport",
+     "ref": "Ashport",
+     "x": 3460,
+     "z": -4768,
+     "r": 456,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.enthara",
+     "name": "Enthara",
+     "ref": "Enthara",
+     "x": 1488,
+     "z": 3256,
+     "r": 424,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.bestrel",
+     "name": "Bestrel",
+     "ref": "Bestrel",
+     "x": -1218,
+     "z": -3688,
+     "r": 336,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.taikor",
+     "name": "Taikor",
+     "ref": "Taikor",
+     "x": 3832,
+     "z": 2360,
+     "r": 264,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wayfarer-s-rest",
+     "name": "Wayfarer's Rest",
+     "ref": "Wayfarer's Rest",
+     "x": -5174,
+     "z": -6582,
+     "r": 230,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.anchorstead",
+     "name": "Anchorstead",
+     "ref": "Anchorstead",
+     "x": 102,
+     "z": -5360,
+     "r": 125,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "tatooine.scav-traders",
+     "name": "Scav Traders",
+     "ref": "Scav Traders",
+     "archetype": "wild",
+     "x": -6125.1,
+     "z": 1869.7,
+     "r": 93.8,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.darkwater-estate",
+     "name": "Darkwater Estate",
+     "ref": "Darkwater Estate",
+     "archetype": "wild",
+     "x": -694,
+     "z": -6732.5,
+     "r": 40,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.rock-camp",
+     "name": "Rock Camp",
+     "ref": "Rock Camp",
+     "archetype": "bandit",
+     "x": -6711,
+     "z": -5668,
+     "r": 150,
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6725.29,
+       "z": -5707.28,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6644.34,
+       "z": -5642.37,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6691.39,
+       "z": -5654.87,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6718.68,
+       "z": -5732.46,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -6686.16,
+       "z": -5740.26,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -6738.95,
+       "z": -5663.74,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6714.81,
+       "z": -5662.46,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6649.17,
+       "z": -5598.75,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6676.22,
+       "z": -5660.83,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -6715.64,
+       "z": -5658.19,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6660.13,
+       "z": -5669.86,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6704.15,
+       "z": -5656.56,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6721.75,
+       "z": -5667.77,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -6738.74,
+       "z": -5618.07,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_tusken_raider.iff",
+       "k": "npc",
+       "x": -6703.14,
+       "z": -5666.29,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -6711.9,
+       "z": -5653.66,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -6728.01,
+       "z": -5662.46,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -6718.67,
+       "z": -5677.81,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -6707.27,
+       "z": -5672.78,
+       "r": 1
+      }
+     ],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.courtyard-homestead",
+     "name": "Courtyard Homestead",
+     "ref": "Courtyard Homestead",
+     "archetype": "wild",
+     "x": 4993,
+     "z": -4682,
+     "r": 150,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.camp-on-tower",
+     "name": "Camp On Tower",
+     "ref": "Camp On Tower",
+     "archetype": "wild",
+     "x": -6450,
+     "z": 2618,
+     "r": 30,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.photo-bio-camp",
+     "name": "Photo Bio Camp",
+     "ref": "Photo Bio Camp",
+     "archetype": "wild",
+     "x": -3170,
+     "z": 3642,
+     "r": 30,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.small-camp-south-west",
+     "name": "Small Camp (south-west)",
+     "ref": "Small Camp (south-west)",
+     "archetype": "bandit",
+     "x": -3321,
+     "z": -3717,
+     "r": 20,
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3320.28,
+       "z": -3708.6,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3321.01,
+       "z": -3705.14,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3329.98,
+       "z": -3714.07,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3320.17,
+       "z": -3728.19,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3325.49,
+       "z": -3709.16,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -3319.98,
+       "z": -3725.34,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3311.05,
+       "z": -3723.7,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3328.28,
+       "z": -3703.31,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3320.22,
+       "z": -3709.85,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3325.43,
+       "z": -3707.53,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3319.41,
+       "z": -3713.1,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3326.89,
+       "z": -3716.13,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3334.38,
+       "z": -3724.78,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3324.26,
+       "z": -3720.17,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_tusken_raider.iff",
+       "k": "npc",
+       "x": -3303.52,
+       "z": -3713.84,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -3320.89,
+       "z": -3709.08,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -3330.67,
+       "z": -3714.6,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -3325.71,
+       "z": -3724.43,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -3314.85,
+       "z": -3731.59,
+       "r": 1
+      }
+     ],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.small-camp-south",
+     "name": "Small Camp (south)",
+     "ref": "Small Camp (south)",
+     "archetype": "bandit",
+     "x": -530,
+     "z": -5686,
+     "r": 20,
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -522.18,
+       "z": -5693.31,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -532.67,
+       "z": -5678.09,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -518.27,
+       "z": -5687.08,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -522.73,
+       "z": -5686.57,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -539.99,
+       "z": -5680.34,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -539.87,
+       "z": -5689.92,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -519.34,
+       "z": -5678.26,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -532.25,
+       "z": -5697.23,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -544.98,
+       "z": -5685.52,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -539.2,
+       "z": -5684.27,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -526.03,
+       "z": -5683.75,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -536.85,
+       "z": -5685.7,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -538.2,
+       "z": -5685.39,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -518.01,
+       "z": -5677.78,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_tusken_raider.iff",
+       "k": "npc",
+       "x": -514.49,
+       "z": -5679.92,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -530.59,
+       "z": -5672.72,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -542.98,
+       "z": -5677.01,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_valarian_thug.iff",
+       "k": "npc",
+       "x": -537.21,
+       "z": -5696.83,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_desert_swooper.iff",
+       "k": "npc",
+       "x": -525.63,
+       "z": -5692.23,
+       "r": 1
+      }
+     ],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.camp-with-two-tents",
+     "name": "Camp With Two Tents",
+     "ref": "Camp With Two Tents",
+     "archetype": "wild",
+     "x": -1262,
+     "z": 5461,
+     "r": 20,
+     "props": [],
+     "garrison": [],
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.the-black-altar",
+     "name": "The Black Altar",
+     "archetype": "dark",
+     "x": -2181.63,
+     "z": -1256.83,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2156.88,
+       "z": -1256.83,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2169.26,
+       "z": -1235.39,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2194.01,
+       "z": -1235.39,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2206.38,
+       "z": -1256.83,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2194.01,
+       "z": -1278.26,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -2169.26,
+       "z": -1278.26,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -2193.84,
+       "z": -1266.26,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -2186.3,
+       "z": -1256.29,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -2168.7,
+       "z": -1254.86,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2187.28,
+       "z": -1241.03,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -2190.72,
+       "z": -1259.74,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -2180.4,
+       "z": -1272.08,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "tatooine.abandoned-lab",
+     "name": "Abandoned Lab",
+     "archetype": "research",
+     "x": -5287.66,
+     "z": 4174.65,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5295.3,
+       "z": 4152.21,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5303.49,
+       "z": 4158.84,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -5306.78,
+       "z": 4184.72,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -5300.14,
+       "z": 4151.44,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -5294.41,
+       "z": 4158.08,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -5291.09,
+       "z": 4181.65,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5297.16,
+       "z": 4171.38,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5283.52,
+       "z": 4180.97,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -5288.18,
+       "z": 4197.87,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -5274.66,
+       "z": 4175.54,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -5291.56,
+       "z": 4188.58,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -5300.8,
+       "z": 4173.05,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -5285.2,
+       "z": 4163.47,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "tatooine.wyrm-graveyard",
+     "name": "Wyrm Graveyard",
+     "ref": "Wyrm Graveyard",
+     "cat": "ruin",
+     "x": 7215.9,
+     "z": 4422.6,
+     "r": 410.9,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ancient-sand-wyrm-skeleton",
+     "name": "Ancient Sand Wyrm Skeleton",
+     "ref": "Ancient Sand Wyrm Skeleton",
+     "cat": "ruin",
+     "x": -4622.5,
+     "z": -4375.1,
+     "r": 159.2,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.village-ruins",
+     "name": "Village Ruins",
+     "ref": "Village Ruins",
+     "cat": "ruin",
+     "x": 5674.1,
+     "z": 1893.2,
+     "r": 103.5,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.legion-oasis-base",
+     "name": "Legion Oasis Base",
+     "ref": "Legion Oasis Base",
+     "cat": "military",
+     "x": -5314.1,
+     "z": 2700.7,
+     "r": 91.7,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.dune-crawler-hulk",
+     "name": "Dune Crawler Hulk",
+     "ref": "Dune Crawler Hulk",
+     "cat": "crash",
+     "x": 5775.3,
+     "z": 3987.1,
+     "r": 67.5,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.fort-dune-raider",
+     "name": "Fort Dune Raider",
+     "ref": "Fort Dune Raider",
+     "cat": "military",
+     "x": -3979.1,
+     "z": 6267.6,
+     "r": 61.7,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.legion-detachment-hq",
+     "name": "Legion Detachment HQ",
+     "ref": "Legion Detachment HQ",
+     "cat": "military",
+     "x": -2578.5,
+     "z": 2105.4,
+     "r": 60.5,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.silk-baron-s-palace",
+     "name": "Silk Baron's Palace",
+     "ref": "Silk Baron's Palace",
+     "cat": "landmark",
+     "x": -5868.4,
+     "z": -6199.5,
+     "r": 40,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.escape-pod",
+     "name": "Escape Pod",
+     "ref": "Escape Pod",
+     "cat": "crash",
+     "x": -3931,
+     "z": -4420,
+     "r": 500,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.mossrock-homestead",
+     "name": "Mossrock Homestead",
+     "ref": "Mossrock Homestead",
+     "cat": "landmark",
+     "x": -2582,
+     "z": -5509,
+     "r": 500,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.old-hermit-s-hut",
+     "name": "Old Hermit's Hut",
+     "ref": "Old Hermit's Hut",
+     "cat": "landmark",
+     "x": -4490,
+     "z": -2274,
+     "r": 500,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.great-maw-pit",
+     "name": "Great Maw Pit",
+     "ref": "Great Maw Pit",
+     "cat": "landmark",
+     "x": -6161,
+     "z": -3375,
+     "r": 500,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.southwest-caves",
+     "name": "Southwest Caves",
+     "ref": "Southwest Caves",
+     "cat": "landmark",
+     "x": 6551,
+     "z": -1212,
+     "r": 300,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.west-caves",
+     "name": "West Caves",
+     "ref": "West Caves",
+     "cat": "landmark",
+     "x": 5144,
+     "z": 622,
+     "r": 300,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.central-caves",
+     "name": "Central Caves",
+     "ref": "Central Caves",
+     "cat": "landmark",
+     "x": 0,
+     "z": 0,
+     "r": 300,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.huge-cliff-fortress",
+     "name": "Huge Cliff Fortress",
+     "ref": "Huge Cliff Fortress",
+     "cat": "military",
+     "x": 574,
+     "z": 362,
+     "r": 250,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.maze",
+     "name": "Maze",
+     "ref": "Maze",
+     "cat": "landmark",
+     "x": -3043,
+     "z": -5127,
+     "r": 175,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.the-broken-dais",
+     "name": "The Broken Dais",
+     "ref": "The Broken Dais",
+     "cat": "landmark",
+     "x": 7059,
+     "z": 7065,
+     "r": 150,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.stone-druid-circle",
+     "name": "Stone Druid Circle",
+     "ref": "Stone Druid Circle",
+     "cat": "landmark",
+     "x": -3675,
+     "z": -1649,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ruined-hangar",
+     "name": "Ruined Hangar",
+     "ref": "Ruined Hangar",
+     "cat": "landmark",
+     "x": 359,
+     "z": 6568,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.leaning-pillar-dais",
+     "name": "Leaning Pillar Dais",
+     "ref": "Leaning Pillar Dais",
+     "cat": "ruin",
+     "x": 6399,
+     "z": 208,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.lone-dais",
+     "name": "Lone Dais",
+     "ref": "Lone Dais",
+     "cat": "landmark",
+     "x": 2330,
+     "z": 3256,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.twin-homesteads",
+     "name": "Twin Homesteads",
+     "ref": "Twin Homesteads",
+     "cat": "landmark",
+     "x": 3546,
+     "z": -2508,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.the-arch-road",
+     "name": "The Arch Road",
+     "ref": "The Arch Road",
+     "cat": "landmark",
+     "x": -845,
+     "z": 2701,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.long-destroyed-wall",
+     "name": "Long Destroyed Wall",
+     "ref": "Long Destroyed Wall",
+     "cat": "landmark",
+     "x": 2992,
+     "z": -480,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.twin-arch-dais",
+     "name": "Twin Arch Dais",
+     "ref": "Twin Arch Dais",
+     "cat": "landmark",
+     "x": 3657,
+     "z": -3375,
+     "r": 100,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.hidden-fighter",
+     "name": "Hidden Fighter",
+     "ref": "Hidden Fighter",
+     "cat": "landmark",
+     "x": -4986,
+     "z": -4357,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.broken-water-tanks",
+     "name": "Broken Water Tanks",
+     "ref": "Broken Water Tanks",
+     "cat": "landmark",
+     "x": -4324,
+     "z": -5019,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.long-bone-spine",
+     "name": "Long Bone Spine",
+     "ref": "Long Bone Spine",
+     "cat": "landmark",
+     "x": -4943,
+     "z": -5544,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.bridge-and-ruins",
+     "name": "Bridge and Ruins",
+     "ref": "Bridge and Ruins",
+     "cat": "ruin",
+     "x": -3980,
+     "z": -3042,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.stone-monument",
+     "name": "Stone Monument",
+     "ref": "Stone Monument",
+     "cat": "landmark",
+     "x": -2667,
+     "z": -411,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.dune-crawler-wreckage",
+     "name": "Dune Crawler Wreckage",
+     "ref": "Dune Crawler Wreckage",
+     "cat": "landmark",
+     "x": 5664,
+     "z": -5760,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.four-pillar-gate",
+     "name": "Four Pillar Gate",
+     "ref": "Four Pillar Gate",
+     "cat": "ruin",
+     "x": 6526,
+     "z": 5524,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.grand-archways",
+     "name": "Grand Archways",
+     "ref": "Grand Archways",
+     "cat": "landmark",
+     "x": 3491,
+     "z": 4127,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.grand-archway",
+     "name": "Grand Archway",
+     "ref": "Grand Archway",
+     "cat": "landmark",
+     "x": 5460,
+     "z": 2137,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.destroyed-platform",
+     "name": "Destroyed Platform",
+     "ref": "Destroyed Platform",
+     "cat": "landmark",
+     "x": 2977,
+     "z": 6472,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ruins-on-a-wall",
+     "name": "Ruins On a Wall",
+     "ref": "Ruins On a Wall",
+     "cat": "ruin",
+     "x": 3280,
+     "z": -3680,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wyrm-skeleton-on-a-hill",
+     "name": "Wyrm Skeleton On a Hill",
+     "ref": "Wyrm Skeleton On a Hill",
+     "cat": "ruin",
+     "x": -2834,
+     "z": 6061,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.three-arch-way",
+     "name": "Three Arch Way",
+     "ref": "Three Arch Way",
+     "cat": "landmark",
+     "x": 1856,
+     "z": 1472,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.tall-arch-dais",
+     "name": "Tall Arch Dais",
+     "ref": "Tall Arch Dais",
+     "cat": "landmark",
+     "x": 496,
+     "z": -3264,
+     "r": 75,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.burning-bone-altar",
+     "name": "Burning Bone Altar",
+     "ref": "Burning Bone Altar",
+     "cat": "landmark",
+     "x": -6114,
+     "z": 3966,
+     "r": 50,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wind-harvest-complex",
+     "name": "Wind Harvest Complex",
+     "ref": "Wind Harvest Complex",
+     "cat": "landmark",
+     "x": -7166,
+     "z": -2399,
+     "r": 50,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.life-pod-and-debris",
+     "name": "Life Pod and Debris",
+     "ref": "Life Pod and Debris",
+     "cat": "landmark",
+     "x": -860,
+     "z": -1227,
+     "r": 50,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wyrm-remains",
+     "name": "Wyrm Remains",
+     "ref": "Wyrm Remains",
+     "cat": "landmark",
+     "x": 3387,
+     "z": -6593,
+     "r": 50,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.broken-ruins",
+     "name": "Broken Ruins",
+     "ref": "Broken Ruins",
+     "cat": "ruin",
+     "x": -5722,
+     "z": 6479,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ancient-skeleton",
+     "name": "Ancient Skeleton",
+     "ref": "Ancient Skeleton",
+     "cat": "ruin",
+     "x": -5802,
+     "z": 5408,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wyrm-skeleton",
+     "name": "Wyrm Skeleton",
+     "ref": "Wyrm Skeleton",
+     "cat": "ruin",
+     "x": -6205,
+     "z": 5056,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wyrm-buried-alive",
+     "name": "Wyrm Buried Alive",
+     "ref": "Wyrm Buried Alive",
+     "cat": "landmark",
+     "x": -6741,
+     "z": 3572,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.destroyed-wall",
+     "name": "Destroyed Wall",
+     "ref": "Destroyed Wall",
+     "cat": "landmark",
+     "x": -4878,
+     "z": 2947,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ship-debris",
+     "name": "Ship Debris",
+     "ref": "Ship Debris",
+     "cat": "landmark",
+     "x": -4928,
+     "z": 1258,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.stone-teepee",
+     "name": "Stone Teepee",
+     "ref": "Stone Teepee",
+     "cat": "landmark",
+     "x": -5743,
+     "z": -1941,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.the-odd-brick",
+     "name": "The Odd Brick",
+     "ref": "The Odd Brick",
+     "cat": "landmark",
+     "x": -5115,
+     "z": -3357,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.wind-harvest-unit",
+     "name": "Wind Harvest Unit",
+     "ref": "Wind Harvest Unit",
+     "cat": "landmark",
+     "x": -2910,
+     "z": -3248,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.broken-building-with-ruins",
+     "name": "Broken Building With Ruins",
+     "ref": "Broken Building With Ruins",
+     "cat": "ruin",
+     "x": -1630,
+     "z": -5584,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.trifecta-of-stones",
+     "name": "Trifecta of Stones",
+     "ref": "Trifecta of Stones",
+     "cat": "landmark",
+     "x": -3735,
+     "z": -6811,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.gas-harvest-bank",
+     "name": "Gas Harvest Bank",
+     "ref": "Gas Harvest Bank",
+     "cat": "landmark",
+     "x": 2215,
+     "z": -4479,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ruins",
+     "name": "Ruins",
+     "ref": "Ruins",
+     "cat": "ruin",
+     "x": 6471,
+     "z": -2234,
+     "r": 30,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.hung-skeleton",
+     "name": "Hung Skeleton",
+     "ref": "Hung Skeleton",
+     "cat": "ruin",
+     "x": -4824,
+     "z": 6530,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.rolling-stones",
+     "name": "Rolling Stones",
+     "ref": "Rolling Stones",
+     "cat": "landmark",
+     "x": -5233,
+     "z": 6237,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.crashed-lifepod",
+     "name": "Crashed Lifepod",
+     "ref": "Crashed Lifepod",
+     "cat": "crash",
+     "x": -6173,
+     "z": 5887,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.sand-swept-tanks",
+     "name": "Sand Swept Tanks",
+     "ref": "Sand Swept Tanks",
+     "cat": "landmark",
+     "x": -4696,
+     "z": 5455,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.crash-debris-camp",
+     "name": "Crash Debris Camp",
+     "ref": "Crash Debris Camp",
+     "cat": "crash",
+     "x": -4463,
+     "z": 5782,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.hovel-in-the-hill",
+     "name": "Hovel In the Hill",
+     "ref": "Hovel In the Hill",
+     "cat": "landmark",
+     "x": -6353,
+     "z": 4653,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.radar-dish",
+     "name": "Radar Dish",
+     "ref": "Radar Dish",
+     "cat": "landmark",
+     "x": -5467,
+     "z": 2134,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.storage-tent",
+     "name": "Storage Tent",
+     "ref": "Storage Tent",
+     "cat": "landmark",
+     "x": -6890,
+     "z": 1508,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ore-harvesters",
+     "name": "Ore Harvesters",
+     "ref": "Ore Harvesters",
+     "cat": "landmark",
+     "x": -5784,
+     "z": -560,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.ruins-of-old-building",
+     "name": "Ruins of Old Building",
+     "ref": "Ruins of Old Building",
+     "cat": "ruin",
+     "x": -5549,
+     "z": -2425,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.elegant-tent",
+     "name": "Elegant Tent",
+     "ref": "Elegant Tent",
+     "cat": "landmark",
+     "x": -2598,
+     "z": -2294,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.junk-heap",
+     "name": "Junk Heap",
+     "ref": "Junk Heap",
+     "cat": "landmark",
+     "x": -2127,
+     "z": 683,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.listening-post",
+     "name": "Listening Post",
+     "ref": "Listening Post",
+     "cat": "landmark",
+     "x": 5943,
+     "z": -3828,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.small-grave-marker",
+     "name": "Small Grave Marker",
+     "ref": "Small Grave Marker",
+     "cat": "landmark",
+     "x": 1877,
+     "z": -3029,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.the-cairn",
+     "name": "The Cairn",
+     "ref": "The Cairn",
+     "cat": "landmark",
+     "x": 871,
+     "z": -1057,
+     "r": 20,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.arch-mesa",
+     "name": "Arch Mesa",
+     "ref": "Arch Mesa",
+     "cat": "landmark",
+     "x": -289,
+     "z": 3851,
+     "r": 300,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.mushroom-mesa",
+     "name": "Mushroom Mesa",
+     "ref": "Mushroom Mesa",
+     "cat": "landmark",
+     "x": 900,
+     "z": 5567,
+     "r": 250,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.eastern-oasis",
+     "name": "Eastern Oasis",
+     "ref": "Eastern Oasis",
+     "cat": "landmark",
+     "x": 6244,
+     "z": -400,
+     "r": 150,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.oasis-northeast",
+     "name": "Oasis Northeast",
+     "ref": "Oasis Northeast",
+     "cat": "landmark",
+     "x": 6665,
+     "z": 5457,
+     "r": 150,
+     "src": "core3"
+    },
+    {
+     "id": "tatooine.oasis-south",
+     "name": "Oasis South",
+     "ref": "Oasis South",
+     "cat": "landmark",
+     "x": 1828,
+     "z": -6053,
+     "r": 150,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  },
+  "yavin4": {
+   "schema": 1,
+   "id": "yavin4",
+   "name": "Verdance IV",
+   "towns": [
+    {
+     "id": "yavin4.verdance-iv-labor-outpost",
+     "name": "Verdance IV Labor Outpost",
+     "ref": "Verdance IV Labor Outpost",
+     "x": -6925,
+     "z": -5707,
+     "r": 200,
+     "src": "core3"
+    },
+    {
+     "id": "yavin4.verdance-iv-mining-outpost",
+     "name": "Verdance IV Mining Outpost",
+     "ref": "Verdance IV Mining Outpost",
+     "x": -307,
+     "z": 4861,
+     "r": 200,
+     "src": "core3"
+    },
+    {
+     "id": "yavin4.legion-fort",
+     "name": "Legion Fort",
+     "ref": "Legion Fort",
+     "x": 4030,
+     "z": -6230,
+     "r": 200,
+     "src": "core3"
+    }
+   ],
+   "camps": [
+    {
+     "id": "yavin4.blackwater-stockade",
+     "name": "Blackwater Stockade",
+     "archetype": "bandit",
+     "x": -1713.85,
+     "z": 5322.89,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1734.21,
+       "z": 5339.43,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1718.64,
+       "z": 5352.2,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1728.14,
+       "z": 5307.6,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1709.88,
+       "z": 5316.55,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -1737.16,
+       "z": 5320.39,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -1735.43,
+       "z": 5333.2,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1701.69,
+       "z": 5304.14,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1695.17,
+       "z": 5301.46,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1725.63,
+       "z": 5296.53,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -1695.44,
+       "z": 5336.43,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1729.02,
+       "z": 5305.11,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1720.37,
+       "z": 5325.18,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1709.31,
+       "z": 5342.61,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -1704.74,
+       "z": 5318,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": -1703.05,
+       "z": 5324.2,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -1712.05,
+       "z": 5337.23,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -1729.59,
+       "z": 5330.63,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -1723.86,
+       "z": 5309.93,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -1706.25,
+       "z": 5313.06,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "yavin4.cutthroat-hollow",
+     "name": "Cutthroat Hollow",
+     "archetype": "bandit",
+     "x": -3416.14,
+     "z": -383.49,
+     "r": 45,
+     "sub": "Bandit camp",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3415.14,
+       "z": -370.01,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3420.8,
+       "z": -371.23,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3440.97,
+       "z": -399.89,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3401.33,
+       "z": -391.45,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -3411.54,
+       "z": -382.33,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -3426.09,
+       "z": -372.83,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3412.02,
+       "z": -387.2,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3414.9,
+       "z": -370.43,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3408.6,
+       "z": -386.02,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -3399.58,
+       "z": -385.09,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3407.79,
+       "z": -411.87,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3412.17,
+       "z": -398.88,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3421.5,
+       "z": -395.42,
+       "y": 0,
+       "r": 6
+      },
+      {
+       "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+       "x": -3404.52,
+       "z": -367.5,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_bandit_leader.iff",
+       "k": "npc",
+       "x": -3402.57,
+       "z": -383.44,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -3416.83,
+       "z": -367.43,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -3427.35,
+       "z": -379.32,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_raider.iff",
+       "k": "npc",
+       "x": -3425.87,
+       "z": -396.15,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_bandit_thug.iff",
+       "k": "npc",
+       "x": -3410.68,
+       "z": -390.46,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "yavin4.the-black-altar",
+     "name": "The Black Altar",
+     "archetype": "dark",
+     "x": -1340.72,
+     "z": 865.07,
+     "r": 45,
+     "sub": "Dark mage circle",
+     "props": [
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1315.97,
+       "z": 865.07,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1328.34,
+       "z": 886.51,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1353.09,
+       "z": 886.51,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1365.47,
+       "z": 865.07,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1353.09,
+       "z": 843.64,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+       "x": -1328.34,
+       "z": 843.64,
+       "y": 0,
+       "r": 3
+      },
+      {
+       "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+       "x": -1324.24,
+       "z": 888.18,
+       "y": 0,
+       "r": 1.5
+      },
+      {
+       "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+       "x": -1332.93,
+       "z": 867.23,
+       "y": 0,
+       "r": 6
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_dark_acolyte.iff",
+       "k": "npc",
+       "x": -1326.15,
+       "z": 866.85,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -1342.84,
+       "z": 874.89,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_adept.iff",
+       "k": "npc",
+       "x": -1354.81,
+       "z": 864.63,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_dark_side_savage.iff",
+       "k": "npc",
+       "x": -1338.22,
+       "z": 849.62,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    },
+    {
+     "id": "yavin4.abandoned-lab",
+     "name": "Abandoned Lab",
+     "archetype": "research",
+     "x": -2786.22,
+     "z": -1690.55,
+     "r": 38,
+     "sub": "Rogue research post",
+     "props": [
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2792.34,
+       "z": -1689.72,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2791.64,
+       "z": -1685.12,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+       "x": -2802.44,
+       "z": -1671.05,
+       "y": 0,
+       "r": 4
+      },
+      {
+       "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+       "x": -2790.88,
+       "z": -1678.78,
+       "y": 0,
+       "r": 1
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -2770.23,
+       "z": -1709.74,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_generator_s01.iff",
+       "x": -2771.76,
+       "z": -1700.11,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2800.53,
+       "z": -1676.04,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2789.25,
+       "z": -1685.79,
+       "y": 0,
+       "r": 2
+      },
+      {
+       "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+       "x": -2788.01,
+       "z": -1685.44,
+       "y": 0,
+       "r": 2
+      }
+     ],
+     "garrison": [
+      {
+       "t": "object/mobile/shared_rogue_probe_droid.iff",
+       "k": "npc",
+       "x": -2769.1,
+       "z": -1687.21,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -2790.33,
+       "z": -1679.89,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher.iff",
+       "k": "npc",
+       "x": -2801.86,
+       "z": -1691.2,
+       "r": 1
+      },
+      {
+       "t": "object/mobile/shared_rogue_researcher_guard.iff",
+       "k": "npc",
+       "x": -2783.31,
+       "z": -1700.08,
+       "r": 1
+      }
+     ],
+     "src": "deployed"
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "yavin4.mandril-temple",
+     "name": "Mandril Temple",
+     "ref": "Mandril Temple",
+     "cat": "ruin",
+     "x": 492.6,
+     "z": -665.8,
+     "r": 89,
+     "src": "core3"
+    },
+    {
+     "id": "yavin4.blueleaf-temple",
+     "name": "Blueleaf Temple",
+     "ref": "Blueleaf Temple",
+     "cat": "ruin",
+     "x": -890.9,
+     "z": -2044,
+     "r": 45.8,
+     "src": "core3"
+    },
+    {
+     "id": "yavin4.great-elder-temple",
+     "name": "Great Elder Temple",
+     "ref": "Great Elder Temple",
+     "cat": "ruin",
+     "x": -3038,
+     "z": -2960,
+     "r": 150,
+     "src": "core3"
+    },
+    {
+     "id": "yavin4.temple-of-the-fallen-lord",
+     "name": "Temple of the Fallen Lord",
+     "ref": "Temple of the Fallen Lord",
+     "cat": "ruin",
+     "x": 5056,
+     "z": 5537,
+     "r": 100,
+     "src": "core3"
+    }
+   ],
+   "structures": []
+  }
+ }
+}

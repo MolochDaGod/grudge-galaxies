@@ -4114,7 +4114,7 @@ WORLDS=ORDER.filter(id=>BO.worlds[id]||CORE3.worlds.some(w=>w.id===id)).map(id=>
   const pl=buildoutPlacements(id).concat(c3?c3.placements:[]);const w=finalizeWorld(id,pl,true,c3?c3.pois:null);addTrainers(w);return w});
 // the nine realms are the 3x3 sector layout (LOD and server interest), not worlds on the galaxy map
 WORLDS.push(buildRealmWorld(HOTH));
-WORLDS.forEach(w=>{curatePois(w);deployCamps(w)});
+WORLDS.forEach(w=>{curatePois(w);if(!(window.GG_WORLDDB&&window.GG_WORLDDB.apply(w)))deployCamps(w)}); // src/world/registry.ts: the World DB deploys a planet it has; else procedural
 WORLDS.forEach(w=>{if(PLANET_NAMES[w.id])w.name=PLANET_NAMES[w.id]}); // display names; ids stay as data keys
 buildGalaxy();spawnGalaxyWhales();applyQuality();resize();setLevel('galaxy');ctl.target.set(0,0,0);ctl.dist=620;ctl.phi=.95;ctl.theta=.4;applyOrbit();
 requestAnimationFrame(frame);/* ================= Guns: sci-fi pistols and rifles from the Grudge ObjectStore, KayKit + UAL ranged animations =================

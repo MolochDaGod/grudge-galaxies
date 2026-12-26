@@ -7,8 +7,13 @@ src/       Vite + TypeScript modules (three r185 compat, Rapier physics, mount r
 public/    runtime files copied as-is into dist/: legacy/game.js, kits/, anim.js, config.js
 dist/      the built game (npm run build), a static site for any host
 server/    Node backend for Railway: character saves, Grudge ID check and the multiplayer lobby
-tools/     build and check scripts (asset intake, clip packing, prefab bake, verify_play)
+tools/     build and check scripts (asset intake, clip packing, prefab bake, verify_play, world DB CLI)
+data/world World DB: towns, camps, structures and game-loop rules per planet (docs/WORLD_DB.md)
 ```
+
+**World DB.** What each planet deploys (towns, camps and garrisons, extra buildings, colony and raid rules) is data in
+`data/world/`, edited and checked with `npm run world -- <command>` and published live to the backend. See
+[docs/WORLD_DB.md](docs/WORLD_DB.md).
 
 Licensed store packs (Asset Store, CraftPix, Toon RTS, Quaternius Fantasy Races) live in `public/kits/store/`, which is
 git-ignored. A build from a fresh clone runs without them: store mounts and animals fall back to the owned stand-ins.
@@ -59,7 +64,10 @@ that step is skipped, so use one method or the other. The workflow also syntax-c
 | `GET/PUT/DELETE /api/docs?path=data/users/<id>/chars&id=<char>` | character saves; a player can only touch their own folder |
 | `WS /ws` | lobby: presence 4×/s (positions only for players on the same planet), chat and emotes |
 
-Every `/api` call sends `Authorization: Bearer <token>` (32–4096 chars of `A-Za-z0-9_.-`); calls without one get 401.
+World DB revisions: `GET /api/world/manifest`, `/api/world/bundle`, `/api/world/revisions` are public; `PUT /api/world/bundle`
+and `POST /api/world/rollback` need `Authorization: Bearer <WORLD_ADMIN_KEY>` (see docs/WORLD_DB.md).
+
+Every other `/api` call sends `Authorization: Bearer <token>` (32–4096 chars of `A-Za-z0-9_.-`); calls without one get 401.
 CORS allows `GET, PUT, DELETE, OPTIONS` from `CORS_ORIGIN` (default `*`); the socket refuses other origins.
 
 | Variable | Default | Use |
@@ -70,6 +78,8 @@ CORS allows `GET, PUT, DELETE, OPTIONS` from `CORS_ORIGIN` (default `*`); the so
 | `CORS_ORIGIN` | `*` | allowed site addresses, comma separated |
 | `GRUDGE_ID_URL` | `https://id.grudge-studio.com` | Grudge ID service that checks account tokens |
 | `SAVE_FILE` | `./saves.json` | file store path when there is no database |
+| `WORLD_ADMIN_KEY` | none | 24+ character secret that allows publishing World DB revisions; publishing is off without it |
+| `WORLD_FILE` | `./world.json` | World DB revisions when there is no database |
 
 Limits: 256 KB per save, 64 saves per folder, 20 writes per 10 s per player, 40 socket messages per second,
 chat lines up to 240 characters. Dead sockets are dropped after 30 s without a pong.

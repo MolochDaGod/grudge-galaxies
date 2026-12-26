@@ -12,12 +12,11 @@
  */
 import { bridge, type Bridge } from '../bridge';
 import {
-  catchUp, directive, newColony, population, RESIDENTS_PER_NPC, SHIFT_LABEL, shiftAt, stepColony,
+  catchUp, directive, newColony, population, RULES, SHIFT_LABEL, shiftAt, stepColony,
   type CampKind, type Colony, type Role,
 } from './sim';
 
 const HOUR_S = 100; // DAY_SECONDS (2400) / 24, as public/legacy/game.js gameHour()
-const RAID_R = 2600; // camps within this many metres can raid a city
 const SAVE_KEY = (w: any) => 'gg_colonies_v1:' + w.id;
 const absHour = () => Math.floor(Date.now() / 1000 / HOUR_S);
 const ROLES: Role[] = ['Laborer', 'Artisan', 'Merchant', 'Guard', 'Captain', 'Innkeeper', 'Bard', 'Priest', 'Healer', 'Noble', 'Traveler', 'Villager', 'Trainer'];
@@ -38,8 +37,10 @@ export function buildColonies(w: any, hour: number): Colony[] {
         if (p.k !== 'npc' || !p.g || p.g.kind !== 'friendly') continue;
         if (Math.hypot(p.x - q.x, p.z - q.z) > q.r * 1.05) continue;
         const role = (ROLES.includes(p.g.role) ? p.g.role : 'Villager') as Role;
-        pop[role] = (pop[role] || 0) + RESIDENTS_PER_NPC;
+        pop[role] = (pop[role] || 0) + RULES.residentsPerNpc;
       }
+      // a town seeded in the World DB (data/world/planets/*.json towns[].colony.pop) starts from that population
+      if (q.colonySeed) for (const [k, v] of Object.entries(q.colonySeed)) pop[k as Role] = v as number;
       if (!Object.keys(pop).length) continue;
       // every town needs someone growing food: buildout townsfolk are mostly merchants and guards
       if (!pop.Laborer) pop.Laborer = Math.max(4, Math.round(Object.values(pop).reduce((a, b) => a + (b || 0), 0) * 0.25));
@@ -47,7 +48,8 @@ export function buildColonies(w: any, hour: number): Colony[] {
     } else if (q.cat === 'camp') {
       const members = (q.members || []).map((i: number) => P[i]).filter((p: any) => p && p.k === 'npc' && p.g && p.g.kind !== 'friendly');
       if (!members.length) continue;
-      const camp: CampKind = q.deployed === 'dark' || q.deployed === 'research' || q.deployed === 'bandit' ? q.deployed
+      const ck = q.colony || q.deployed; // World DB archetype behaviour, else the legacy deployment kind
+      const camp: CampKind = ck === 'dark' || ck === 'research' || ck === 'bandit' || ck === 'wild' ? ck
         : members.some((p: any) => p.g.cat === 'undead') ? 'dark' : members.some((p: any) => p.g.cat === 'orcs') ? 'bandit' : 'wild';
       const role: Role = camp === 'dark' ? 'Adept' : camp === 'research' ? 'Researcher' : 'Raider';
       out.push(newColony({ id: `${w.id}:${q.id}`, name: q.name || 'Camp', kind: 'camp', camp, x: q.x, z: q.z, r: q.r, pop: { [role]: members.length * 2 }, hour }));
@@ -59,7 +61,7 @@ export function buildColonies(w: any, hour: number): Colony[] {
 function raidersFor(c: Colony, list: Colony[]): Colony[] {
   if (c.kind !== 'city') return [];
   return list
-    .filter((k) => k.kind === 'camp' && k.camp !== 'wild' && k.camp !== 'research' && population(k) > 0 && Math.hypot(k.x - c.x, k.z - c.z) < RAID_R)
+    .filter((k) => k.kind === 'camp' && k.camp !== 'wild' && k.camp !== 'research' && population(k) > 0 && Math.hypot(k.x - c.x, k.z - c.z) < RULES.raidRadius)
     .sort((a, b) => population(b) - population(a));
 }
 

@@ -1,0 +1,10 @@
+{
+ "cantina": { "label": "Cantina", "min": [14, 12], "max": [24, 20], "services": ["bar", "innkeeper", "bard stage", "back room"] },
+ "hospital": { "label": "Medical center", "min": [14, 12], "max": [24, 18], "services": ["healer", "ward beds", "surgery", "cloning terminal"] },
+ "armoury": { "label": "Armoury", "min": [11, 10], "max": [18, 15], "services": ["weapon vendor", "weapon racks", "workshop"] },
+ "market": { "label": "Market hall", "min": [14, 11], "max": [24, 18], "services": ["merchant stalls", "trade terminal"] },
+ "temple": { "label": "Temple", "min": [12, 14], "max": [20, 24], "services": ["priest", "altar", "sanctum"] },
+ "guild": { "label": "Guild hall", "min": [12, 11], "max": [20, 16], "services": ["trainers", "mission terminal", "archive"] },
+ "bank": { "label": "Bank", "min": [11, 10], "max": [18, 14], "services": ["banker", "vault"] },
+ "house": { "label": "House", "min": [8, 8], "max": [13, 12], "services": ["beds", "storage"] }
+}

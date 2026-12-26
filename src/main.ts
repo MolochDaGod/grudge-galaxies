@@ -8,6 +8,8 @@
 import './three-compat';
 import './combat/runtime';
 import './lore/registry';
+// World DB (data/world): towns, camps, structures and game-loop rules; the legacy boot deploys each planet from it
+import './world/registry';
 
 function loadClassic(src: string): Promise<void> {
   return new Promise((resolve, reject) => {

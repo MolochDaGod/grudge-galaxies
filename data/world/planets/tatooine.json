@@ -1,0 +1,1561 @@
+{
+ "schema": 1,
+ "id": "tatooine",
+ "name": "Sarrak",
+ "towns": [
+  {
+   "id": "tatooine.espa-hollow",
+   "name": "Espa Hollow",
+   "ref": "Espa Hollow",
+   "x": -2940,
+   "z": 2190,
+   "r": 533,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ashport",
+   "name": "Ashport",
+   "ref": "Ashport",
+   "x": 3460,
+   "z": -4768,
+   "r": 456,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.enthara",
+   "name": "Enthara",
+   "ref": "Enthara",
+   "x": 1488,
+   "z": 3256,
+   "r": 424,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.bestrel",
+   "name": "Bestrel",
+   "ref": "Bestrel",
+   "x": -1218,
+   "z": -3688,
+   "r": 336,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.taikor",
+   "name": "Taikor",
+   "ref": "Taikor",
+   "x": 3832,
+   "z": 2360,
+   "r": 264,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wayfarer-s-rest",
+   "name": "Wayfarer's Rest",
+   "ref": "Wayfarer's Rest",
+   "x": -5174,
+   "z": -6582,
+   "r": 230,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.anchorstead",
+   "name": "Anchorstead",
+   "ref": "Anchorstead",
+   "x": 102,
+   "z": -5360,
+   "r": 125,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "tatooine.scav-traders",
+   "name": "Scav Traders",
+   "ref": "Scav Traders",
+   "archetype": "wild",
+   "x": -6125.1,
+   "z": 1869.7,
+   "r": 93.8,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.darkwater-estate",
+   "name": "Darkwater Estate",
+   "ref": "Darkwater Estate",
+   "archetype": "wild",
+   "x": -694,
+   "z": -6732.5,
+   "r": 40,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.rock-camp",
+   "name": "Rock Camp",
+   "ref": "Rock Camp",
+   "archetype": "bandit",
+   "x": -6711,
+   "z": -5668,
+   "r": 150,
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6725.29,
+     "z": -5707.28,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6644.34,
+     "z": -5642.37,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6691.39,
+     "z": -5654.87,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6718.68,
+     "z": -5732.46,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6686.16,
+     "z": -5740.26,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -6738.95,
+     "z": -5663.74,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6714.81,
+     "z": -5662.46,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6649.17,
+     "z": -5598.75,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6676.22,
+     "z": -5660.83,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6715.64,
+     "z": -5658.19,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6660.13,
+     "z": -5669.86,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6704.15,
+     "z": -5656.56,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6721.75,
+     "z": -5667.77,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6738.74,
+     "z": -5618.07,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_tusken_raider.iff",
+     "k": "npc",
+     "x": -6703.14,
+     "z": -5666.29,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -6711.9,
+     "z": -5653.66,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -6728.01,
+     "z": -5662.46,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -6718.67,
+     "z": -5677.81,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -6707.27,
+     "z": -5672.78,
+     "r": 1
+    }
+   ],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.courtyard-homestead",
+   "name": "Courtyard Homestead",
+   "ref": "Courtyard Homestead",
+   "archetype": "wild",
+   "x": 4993,
+   "z": -4682,
+   "r": 150,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.camp-on-tower",
+   "name": "Camp On Tower",
+   "ref": "Camp On Tower",
+   "archetype": "wild",
+   "x": -6450,
+   "z": 2618,
+   "r": 30,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.photo-bio-camp",
+   "name": "Photo Bio Camp",
+   "ref": "Photo Bio Camp",
+   "archetype": "wild",
+   "x": -3170,
+   "z": 3642,
+   "r": 30,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.small-camp-south-west",
+   "name": "Small Camp (south-west)",
+   "ref": "Small Camp (south-west)",
+   "archetype": "bandit",
+   "x": -3321,
+   "z": -3717,
+   "r": 20,
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3320.28,
+     "z": -3708.6,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3321.01,
+     "z": -3705.14,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3329.98,
+     "z": -3714.07,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3320.17,
+     "z": -3728.19,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3325.49,
+     "z": -3709.16,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -3319.98,
+     "z": -3725.34,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3311.05,
+     "z": -3723.7,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3328.28,
+     "z": -3703.31,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3320.22,
+     "z": -3709.85,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3325.43,
+     "z": -3707.53,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -3319.41,
+     "z": -3713.1,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -3326.89,
+     "z": -3716.13,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -3334.38,
+     "z": -3724.78,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -3324.26,
+     "z": -3720.17,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_tusken_raider.iff",
+     "k": "npc",
+     "x": -3303.52,
+     "z": -3713.84,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -3320.89,
+     "z": -3709.08,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -3330.67,
+     "z": -3714.6,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -3325.71,
+     "z": -3724.43,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -3314.85,
+     "z": -3731.59,
+     "r": 1
+    }
+   ],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.small-camp-south",
+   "name": "Small Camp (south)",
+   "ref": "Small Camp (south)",
+   "archetype": "bandit",
+   "x": -530,
+   "z": -5686,
+   "r": 20,
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -522.18,
+     "z": -5693.31,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -532.67,
+     "z": -5678.09,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -518.27,
+     "z": -5687.08,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -522.73,
+     "z": -5686.57,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -539.99,
+     "z": -5680.34,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -539.87,
+     "z": -5689.92,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -519.34,
+     "z": -5678.26,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -532.25,
+     "z": -5697.23,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -544.98,
+     "z": -5685.52,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -539.2,
+     "z": -5684.27,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -526.03,
+     "z": -5683.75,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -536.85,
+     "z": -5685.7,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -538.2,
+     "z": -5685.39,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -518.01,
+     "z": -5677.78,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_tusken_raider.iff",
+     "k": "npc",
+     "x": -514.49,
+     "z": -5679.92,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -530.59,
+     "z": -5672.72,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -542.98,
+     "z": -5677.01,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_valarian_thug.iff",
+     "k": "npc",
+     "x": -537.21,
+     "z": -5696.83,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_desert_swooper.iff",
+     "k": "npc",
+     "x": -525.63,
+     "z": -5692.23,
+     "r": 1
+    }
+   ],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.camp-with-two-tents",
+   "name": "Camp With Two Tents",
+   "ref": "Camp With Two Tents",
+   "archetype": "wild",
+   "x": -1262,
+   "z": 5461,
+   "r": 20,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.the-black-altar",
+   "name": "The Black Altar",
+   "archetype": "dark",
+   "x": -2181.63,
+   "z": -1256.83,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2156.88,
+     "z": -1256.83,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2169.26,
+     "z": -1235.39,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2194.01,
+     "z": -1235.39,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2206.38,
+     "z": -1256.83,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2194.01,
+     "z": -1278.26,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2169.26,
+     "z": -1278.26,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -2193.84,
+     "z": -1266.26,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": -2186.3,
+     "z": -1256.29,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -2168.7,
+     "z": -1254.86,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -2187.28,
+     "z": -1241.03,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": -2190.72,
+     "z": -1259.74,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -2180.4,
+     "z": -1272.08,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "tatooine.abandoned-lab",
+   "name": "Abandoned Lab",
+   "archetype": "research",
+   "x": -5287.66,
+   "z": 4174.65,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5295.3,
+     "z": 4152.21,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5303.49,
+     "z": 4158.84,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5306.78,
+     "z": 4184.72,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": -5300.14,
+     "z": 4151.44,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -5294.41,
+     "z": 4158.08,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -5291.09,
+     "z": 4181.65,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5297.16,
+     "z": 4171.38,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5283.52,
+     "z": 4180.97,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5288.18,
+     "z": 4197.87,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": -5274.66,
+     "z": 4175.54,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -5291.56,
+     "z": 4188.58,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": -5300.8,
+     "z": 4173.05,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -5285.2,
+     "z": 4163.47,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "tatooine.wyrm-graveyard",
+   "name": "Wyrm Graveyard",
+   "ref": "Wyrm Graveyard",
+   "cat": "ruin",
+   "x": 7215.9,
+   "z": 4422.6,
+   "r": 410.9,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ancient-sand-wyrm-skeleton",
+   "name": "Ancient Sand Wyrm Skeleton",
+   "ref": "Ancient Sand Wyrm Skeleton",
+   "cat": "ruin",
+   "x": -4622.5,
+   "z": -4375.1,
+   "r": 159.2,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.village-ruins",
+   "name": "Village Ruins",
+   "ref": "Village Ruins",
+   "cat": "ruin",
+   "x": 5674.1,
+   "z": 1893.2,
+   "r": 103.5,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.legion-oasis-base",
+   "name": "Legion Oasis Base",
+   "ref": "Legion Oasis Base",
+   "cat": "military",
+   "x": -5314.1,
+   "z": 2700.7,
+   "r": 91.7,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.dune-crawler-hulk",
+   "name": "Dune Crawler Hulk",
+   "ref": "Dune Crawler Hulk",
+   "cat": "crash",
+   "x": 5775.3,
+   "z": 3987.1,
+   "r": 67.5,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.fort-dune-raider",
+   "name": "Fort Dune Raider",
+   "ref": "Fort Dune Raider",
+   "cat": "military",
+   "x": -3979.1,
+   "z": 6267.6,
+   "r": 61.7,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.legion-detachment-hq",
+   "name": "Legion Detachment HQ",
+   "ref": "Legion Detachment HQ",
+   "cat": "military",
+   "x": -2578.5,
+   "z": 2105.4,
+   "r": 60.5,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.silk-baron-s-palace",
+   "name": "Silk Baron's Palace",
+   "ref": "Silk Baron's Palace",
+   "cat": "landmark",
+   "x": -5868.4,
+   "z": -6199.5,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.escape-pod",
+   "name": "Escape Pod",
+   "ref": "Escape Pod",
+   "cat": "crash",
+   "x": -3931,
+   "z": -4420,
+   "r": 500,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.mossrock-homestead",
+   "name": "Mossrock Homestead",
+   "ref": "Mossrock Homestead",
+   "cat": "landmark",
+   "x": -2582,
+   "z": -5509,
+   "r": 500,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.old-hermit-s-hut",
+   "name": "Old Hermit's Hut",
+   "ref": "Old Hermit's Hut",
+   "cat": "landmark",
+   "x": -4490,
+   "z": -2274,
+   "r": 500,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.great-maw-pit",
+   "name": "Great Maw Pit",
+   "ref": "Great Maw Pit",
+   "cat": "landmark",
+   "x": -6161,
+   "z": -3375,
+   "r": 500,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.southwest-caves",
+   "name": "Southwest Caves",
+   "ref": "Southwest Caves",
+   "cat": "landmark",
+   "x": 6551,
+   "z": -1212,
+   "r": 300,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.west-caves",
+   "name": "West Caves",
+   "ref": "West Caves",
+   "cat": "landmark",
+   "x": 5144,
+   "z": 622,
+   "r": 300,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.central-caves",
+   "name": "Central Caves",
+   "ref": "Central Caves",
+   "cat": "landmark",
+   "x": 0,
+   "z": 0,
+   "r": 300,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.huge-cliff-fortress",
+   "name": "Huge Cliff Fortress",
+   "ref": "Huge Cliff Fortress",
+   "cat": "military",
+   "x": 574,
+   "z": 362,
+   "r": 250,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.maze",
+   "name": "Maze",
+   "ref": "Maze",
+   "cat": "landmark",
+   "x": -3043,
+   "z": -5127,
+   "r": 175,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.the-broken-dais",
+   "name": "The Broken Dais",
+   "ref": "The Broken Dais",
+   "cat": "landmark",
+   "x": 7059,
+   "z": 7065,
+   "r": 150,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.stone-druid-circle",
+   "name": "Stone Druid Circle",
+   "ref": "Stone Druid Circle",
+   "cat": "landmark",
+   "x": -3675,
+   "z": -1649,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ruined-hangar",
+   "name": "Ruined Hangar",
+   "ref": "Ruined Hangar",
+   "cat": "landmark",
+   "x": 359,
+   "z": 6568,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.leaning-pillar-dais",
+   "name": "Leaning Pillar Dais",
+   "ref": "Leaning Pillar Dais",
+   "cat": "ruin",
+   "x": 6399,
+   "z": 208,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.lone-dais",
+   "name": "Lone Dais",
+   "ref": "Lone Dais",
+   "cat": "landmark",
+   "x": 2330,
+   "z": 3256,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.twin-homesteads",
+   "name": "Twin Homesteads",
+   "ref": "Twin Homesteads",
+   "cat": "landmark",
+   "x": 3546,
+   "z": -2508,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.the-arch-road",
+   "name": "The Arch Road",
+   "ref": "The Arch Road",
+   "cat": "landmark",
+   "x": -845,
+   "z": 2701,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.long-destroyed-wall",
+   "name": "Long Destroyed Wall",
+   "ref": "Long Destroyed Wall",
+   "cat": "landmark",
+   "x": 2992,
+   "z": -480,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.twin-arch-dais",
+   "name": "Twin Arch Dais",
+   "ref": "Twin Arch Dais",
+   "cat": "landmark",
+   "x": 3657,
+   "z": -3375,
+   "r": 100,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.hidden-fighter",
+   "name": "Hidden Fighter",
+   "ref": "Hidden Fighter",
+   "cat": "landmark",
+   "x": -4986,
+   "z": -4357,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.broken-water-tanks",
+   "name": "Broken Water Tanks",
+   "ref": "Broken Water Tanks",
+   "cat": "landmark",
+   "x": -4324,
+   "z": -5019,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.long-bone-spine",
+   "name": "Long Bone Spine",
+   "ref": "Long Bone Spine",
+   "cat": "landmark",
+   "x": -4943,
+   "z": -5544,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.bridge-and-ruins",
+   "name": "Bridge and Ruins",
+   "ref": "Bridge and Ruins",
+   "cat": "ruin",
+   "x": -3980,
+   "z": -3042,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.stone-monument",
+   "name": "Stone Monument",
+   "ref": "Stone Monument",
+   "cat": "landmark",
+   "x": -2667,
+   "z": -411,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.dune-crawler-wreckage",
+   "name": "Dune Crawler Wreckage",
+   "ref": "Dune Crawler Wreckage",
+   "cat": "landmark",
+   "x": 5664,
+   "z": -5760,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.four-pillar-gate",
+   "name": "Four Pillar Gate",
+   "ref": "Four Pillar Gate",
+   "cat": "ruin",
+   "x": 6526,
+   "z": 5524,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.grand-archways",
+   "name": "Grand Archways",
+   "ref": "Grand Archways",
+   "cat": "landmark",
+   "x": 3491,
+   "z": 4127,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.grand-archway",
+   "name": "Grand Archway",
+   "ref": "Grand Archway",
+   "cat": "landmark",
+   "x": 5460,
+   "z": 2137,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.destroyed-platform",
+   "name": "Destroyed Platform",
+   "ref": "Destroyed Platform",
+   "cat": "landmark",
+   "x": 2977,
+   "z": 6472,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ruins-on-a-wall",
+   "name": "Ruins On a Wall",
+   "ref": "Ruins On a Wall",
+   "cat": "ruin",
+   "x": 3280,
+   "z": -3680,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wyrm-skeleton-on-a-hill",
+   "name": "Wyrm Skeleton On a Hill",
+   "ref": "Wyrm Skeleton On a Hill",
+   "cat": "ruin",
+   "x": -2834,
+   "z": 6061,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.three-arch-way",
+   "name": "Three Arch Way",
+   "ref": "Three Arch Way",
+   "cat": "landmark",
+   "x": 1856,
+   "z": 1472,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.tall-arch-dais",
+   "name": "Tall Arch Dais",
+   "ref": "Tall Arch Dais",
+   "cat": "landmark",
+   "x": 496,
+   "z": -3264,
+   "r": 75,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.burning-bone-altar",
+   "name": "Burning Bone Altar",
+   "ref": "Burning Bone Altar",
+   "cat": "landmark",
+   "x": -6114,
+   "z": 3966,
+   "r": 50,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wind-harvest-complex",
+   "name": "Wind Harvest Complex",
+   "ref": "Wind Harvest Complex",
+   "cat": "landmark",
+   "x": -7166,
+   "z": -2399,
+   "r": 50,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.life-pod-and-debris",
+   "name": "Life Pod and Debris",
+   "ref": "Life Pod and Debris",
+   "cat": "landmark",
+   "x": -860,
+   "z": -1227,
+   "r": 50,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wyrm-remains",
+   "name": "Wyrm Remains",
+   "ref": "Wyrm Remains",
+   "cat": "landmark",
+   "x": 3387,
+   "z": -6593,
+   "r": 50,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.broken-ruins",
+   "name": "Broken Ruins",
+   "ref": "Broken Ruins",
+   "cat": "ruin",
+   "x": -5722,
+   "z": 6479,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ancient-skeleton",
+   "name": "Ancient Skeleton",
+   "ref": "Ancient Skeleton",
+   "cat": "ruin",
+   "x": -5802,
+   "z": 5408,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wyrm-skeleton",
+   "name": "Wyrm Skeleton",
+   "ref": "Wyrm Skeleton",
+   "cat": "ruin",
+   "x": -6205,
+   "z": 5056,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wyrm-buried-alive",
+   "name": "Wyrm Buried Alive",
+   "ref": "Wyrm Buried Alive",
+   "cat": "landmark",
+   "x": -6741,
+   "z": 3572,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.destroyed-wall",
+   "name": "Destroyed Wall",
+   "ref": "Destroyed Wall",
+   "cat": "landmark",
+   "x": -4878,
+   "z": 2947,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ship-debris",
+   "name": "Ship Debris",
+   "ref": "Ship Debris",
+   "cat": "landmark",
+   "x": -4928,
+   "z": 1258,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.stone-teepee",
+   "name": "Stone Teepee",
+   "ref": "Stone Teepee",
+   "cat": "landmark",
+   "x": -5743,
+   "z": -1941,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.the-odd-brick",
+   "name": "The Odd Brick",
+   "ref": "The Odd Brick",
+   "cat": "landmark",
+   "x": -5115,
+   "z": -3357,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.wind-harvest-unit",
+   "name": "Wind Harvest Unit",
+   "ref": "Wind Harvest Unit",
+   "cat": "landmark",
+   "x": -2910,
+   "z": -3248,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.broken-building-with-ruins",
+   "name": "Broken Building With Ruins",
+   "ref": "Broken Building With Ruins",
+   "cat": "ruin",
+   "x": -1630,
+   "z": -5584,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.trifecta-of-stones",
+   "name": "Trifecta of Stones",
+   "ref": "Trifecta of Stones",
+   "cat": "landmark",
+   "x": -3735,
+   "z": -6811,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.gas-harvest-bank",
+   "name": "Gas Harvest Bank",
+   "ref": "Gas Harvest Bank",
+   "cat": "landmark",
+   "x": 2215,
+   "z": -4479,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ruins",
+   "name": "Ruins",
+   "ref": "Ruins",
+   "cat": "ruin",
+   "x": 6471,
+   "z": -2234,
+   "r": 30,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.hung-skeleton",
+   "name": "Hung Skeleton",
+   "ref": "Hung Skeleton",
+   "cat": "ruin",
+   "x": -4824,
+   "z": 6530,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.rolling-stones",
+   "name": "Rolling Stones",
+   "ref": "Rolling Stones",
+   "cat": "landmark",
+   "x": -5233,
+   "z": 6237,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.crashed-lifepod",
+   "name": "Crashed Lifepod",
+   "ref": "Crashed Lifepod",
+   "cat": "crash",
+   "x": -6173,
+   "z": 5887,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.sand-swept-tanks",
+   "name": "Sand Swept Tanks",
+   "ref": "Sand Swept Tanks",
+   "cat": "landmark",
+   "x": -4696,
+   "z": 5455,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.crash-debris-camp",
+   "name": "Crash Debris Camp",
+   "ref": "Crash Debris Camp",
+   "cat": "crash",
+   "x": -4463,
+   "z": 5782,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.hovel-in-the-hill",
+   "name": "Hovel In the Hill",
+   "ref": "Hovel In the Hill",
+   "cat": "landmark",
+   "x": -6353,
+   "z": 4653,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.radar-dish",
+   "name": "Radar Dish",
+   "ref": "Radar Dish",
+   "cat": "landmark",
+   "x": -5467,
+   "z": 2134,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.storage-tent",
+   "name": "Storage Tent",
+   "ref": "Storage Tent",
+   "cat": "landmark",
+   "x": -6890,
+   "z": 1508,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ore-harvesters",
+   "name": "Ore Harvesters",
+   "ref": "Ore Harvesters",
+   "cat": "landmark",
+   "x": -5784,
+   "z": -560,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.ruins-of-old-building",
+   "name": "Ruins of Old Building",
+   "ref": "Ruins of Old Building",
+   "cat": "ruin",
+   "x": -5549,
+   "z": -2425,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.elegant-tent",
+   "name": "Elegant Tent",
+   "ref": "Elegant Tent",
+   "cat": "landmark",
+   "x": -2598,
+   "z": -2294,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.junk-heap",
+   "name": "Junk Heap",
+   "ref": "Junk Heap",
+   "cat": "landmark",
+   "x": -2127,
+   "z": 683,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.listening-post",
+   "name": "Listening Post",
+   "ref": "Listening Post",
+   "cat": "landmark",
+   "x": 5943,
+   "z": -3828,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.small-grave-marker",
+   "name": "Small Grave Marker",
+   "ref": "Small Grave Marker",
+   "cat": "landmark",
+   "x": 1877,
+   "z": -3029,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.the-cairn",
+   "name": "The Cairn",
+   "ref": "The Cairn",
+   "cat": "landmark",
+   "x": 871,
+   "z": -1057,
+   "r": 20,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.arch-mesa",
+   "name": "Arch Mesa",
+   "ref": "Arch Mesa",
+   "cat": "landmark",
+   "x": -289,
+   "z": 3851,
+   "r": 300,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.mushroom-mesa",
+   "name": "Mushroom Mesa",
+   "ref": "Mushroom Mesa",
+   "cat": "landmark",
+   "x": 900,
+   "z": 5567,
+   "r": 250,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.eastern-oasis",
+   "name": "Eastern Oasis",
+   "ref": "Eastern Oasis",
+   "cat": "landmark",
+   "x": 6244,
+   "z": -400,
+   "r": 150,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.oasis-northeast",
+   "name": "Oasis Northeast",
+   "ref": "Oasis Northeast",
+   "cat": "landmark",
+   "x": 6665,
+   "z": 5457,
+   "r": 150,
+   "src": "core3"
+  },
+  {
+   "id": "tatooine.oasis-south",
+   "name": "Oasis South",
+   "ref": "Oasis South",
+   "cat": "landmark",
+   "x": 1828,
+   "z": -6053,
+   "r": 150,
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

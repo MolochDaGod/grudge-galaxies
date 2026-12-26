@@ -1,0 +1,629 @@
+{
+ "schema": 1,
+ "id": "endor",
+ "name": "Eldermoon",
+ "towns": [
+  {
+   "id": "endor.eldermoon-smuggler-outpost",
+   "name": "Eldermoon Smuggler Outpost",
+   "ref": "Eldermoon Smuggler Outpost",
+   "x": -898,
+   "z": 1587,
+   "r": 400,
+   "src": "core3"
+  },
+  {
+   "id": "endor.eldermoon-neutral-outpost",
+   "name": "Eldermoon Neutral Outpost",
+   "ref": "Eldermoon Neutral Outpost",
+   "x": 3222,
+   "z": -3467,
+   "r": 400,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "endor.furrow-lake-village-south",
+   "name": "Furrow Lake Village (south)",
+   "ref": "Furrow Lake Village (south)",
+   "archetype": "wild",
+   "x": -583.3,
+   "z": -5052.6,
+   "r": 175,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.furrow-lake-village-south-east",
+   "name": "Furrow Lake Village (south-east)",
+   "ref": "Furrow Lake Village (south-east)",
+   "archetype": "wild",
+   "x": 1459.4,
+   "z": -3251.8,
+   "r": 150,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.furrow-village-tree-south-east",
+   "name": "Furrow Village Tree (south-east)",
+   "ref": "Furrow Village Tree (south-east)",
+   "archetype": "wild",
+   "x": 4545,
+   "z": -2395,
+   "r": 128,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.dunnok-village-north",
+   "name": "Dunnok Village (north)",
+   "ref": "Dunnok Village (north)",
+   "archetype": "wild",
+   "x": -1211,
+   "z": 2952,
+   "r": 128,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.dunnok-village-east",
+   "name": "Dunnok Village (east)",
+   "ref": "Dunnok Village (east)",
+   "archetype": "wild",
+   "x": 6068,
+   "z": -2475,
+   "r": 182.09,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.furrow-village-tree-north-east",
+   "name": "Furrow Village Tree (north-east)",
+   "ref": "Furrow Village Tree (north-east)",
+   "archetype": "wild",
+   "x": 84,
+   "z": 39,
+   "r": 80,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "endor.brigand-ridge",
+   "name": "Brigand Ridge",
+   "archetype": "bandit",
+   "x": -2180.95,
+   "z": -1628.64,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2192.71,
+     "z": -1642.1,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2182.53,
+     "z": -1604.74,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2173.48,
+     "z": -1610.37,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2185.75,
+     "z": -1629.41,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2181.96,
+     "z": -1622.56,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -2189.24,
+     "z": -1619.07,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2174.24,
+     "z": -1625.56,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2172.91,
+     "z": -1634.22,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2205.17,
+     "z": -1615.34,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2198.21,
+     "z": -1613.97,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2171.79,
+     "z": -1636.57,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2169.5,
+     "z": -1629.56,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2180.67,
+     "z": -1640.54,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2194.91,
+     "z": -1615.76,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_jinda_warrior.iff",
+     "k": "npc",
+     "x": -2166.24,
+     "z": -1623.65,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_feral_marauder.iff",
+     "k": "npc",
+     "x": -2180.94,
+     "z": -1620.69,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_marauder.iff",
+     "k": "npc",
+     "x": -2188.71,
+     "z": -1624.41,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_feral_marauder.iff",
+     "k": "npc",
+     "x": -2188.31,
+     "z": -1638.65,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_marauder.iff",
+     "k": "npc",
+     "x": -2176.55,
+     "z": -1637.44,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "endor.blackwater-stockade",
+   "name": "Blackwater Stockade",
+   "archetype": "bandit",
+   "x": -6666.36,
+   "z": 3843.16,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6682.1,
+     "z": 3867.17,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6660.19,
+     "z": 3844.74,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6669.69,
+     "z": 3851.02,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6676.7,
+     "z": 3856.3,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -6666.42,
+     "z": 3847.49,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -6665.71,
+     "z": 3838.94,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6668.78,
+     "z": 3854.18,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6663.75,
+     "z": 3839.04,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6662.4,
+     "z": 3835.88,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -6654.29,
+     "z": 3850.07,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6674.18,
+     "z": 3830.99,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6653.39,
+     "z": 3854.83,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6666.7,
+     "z": 3861.08,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -6681.82,
+     "z": 3844.52,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_jinda_warrior.iff",
+     "k": "npc",
+     "x": -6660.21,
+     "z": 3844,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_feral_marauder.iff",
+     "k": "npc",
+     "x": -6664.83,
+     "z": 3854.47,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_marauder.iff",
+     "k": "npc",
+     "x": -6673.79,
+     "z": 3846.96,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_feral_marauder.iff",
+     "k": "npc",
+     "x": -6671.87,
+     "z": 3835.35,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_marauder.iff",
+     "k": "npc",
+     "x": -6659.54,
+     "z": 3832.38,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "endor.witchfire-ring",
+   "name": "Witchfire Ring",
+   "archetype": "dark",
+   "x": -4120.96,
+   "z": -3389.87,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4096.21,
+     "z": -3389.87,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4108.58,
+     "z": -3368.44,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4133.33,
+     "z": -3368.44,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4145.71,
+     "z": -3389.87,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4133.33,
+     "z": -3411.31,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -4108.58,
+     "z": -3411.31,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -4130.52,
+     "z": -3370.08,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": -4097.05,
+     "z": -3372.06,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -4104.61,
+     "z": -3388.78,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -4124.18,
+     "z": -3378.06,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": -4131.38,
+     "z": -3390.87,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -4117.53,
+     "z": -3403.33,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "endor.xenobiology-outpost",
+   "name": "Xenobiology Outpost",
+   "archetype": "research",
+   "x": 5166.57,
+   "z": 4710.27,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 5166.13,
+     "z": 4719.3,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 5185.34,
+     "z": 4719.68,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 5161.78,
+     "z": 4710.36,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": 5161.88,
+     "z": 4698.72,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": 5177,
+     "z": 4698.8,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": 5168.23,
+     "z": 4717.83,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 5150.7,
+     "z": 4720.9,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 5172.99,
+     "z": 4701.1,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 5162.53,
+     "z": 4735.71,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": 5182.98,
+     "z": 4714.7,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": 5162.52,
+     "z": 4721.68,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": 5158.22,
+     "z": 4707.78,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": 5167.38,
+     "z": 4698.06,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "endor.marauder-stronghold",
+   "name": "Marauder Stronghold",
+   "ref": "Marauder Stronghold",
+   "cat": "military",
+   "x": -4653.3,
+   "z": -2275.2,
+   "r": 87.1,
+   "src": "core3"
+  },
+  {
+   "id": "endor.yawen-cliffs-north",
+   "name": "Yawen Cliffs (north)",
+   "ref": "Yawen Cliffs (north)",
+   "cat": "landmark",
+   "x": 624,
+   "z": 3120,
+   "r": 240,
+   "src": "core3"
+  },
+  {
+   "id": "endor.yawen-cliffs-north-east",
+   "name": "Yawen Cliffs (north-east)",
+   "ref": "Yawen Cliffs (north-east)",
+   "cat": "landmark",
+   "x": 2688,
+   "z": 3776,
+   "r": 192,
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

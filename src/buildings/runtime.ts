@@ -108,7 +108,9 @@ export function planBuildings(B: Bridge, w: any): { placed: Placed[]; rejected: 
     if (!kind) return;
     cands.push({ pi, kind, d: Math.hypot(p.x - q.x, p.z - q.z) });
   });
-  cands.sort((a, b) => SERVICE_FIRST.indexOf(a.kind) - SERVICE_FIRST.indexOf(b.kind) || a.d - b.d);
+  // World DB structures first (placed on purpose), then services, then the nearest to the town centre
+  const db = (pi: number) => (w.placements[pi].dbId ? 0 : 1);
+  cands.sort((a, b) => db(a.pi) - db(b.pi) || SERVICE_FIRST.indexOf(a.kind) - SERVICE_FIRST.indexOf(b.kind) || a.d - b.d);
   const placed: Placed[] = [], rejected: { pi: number; why: string }[] = [];
   // one of each service per town is enough to be useful; houses fill the rest of the budget
   for (const c of cands) {

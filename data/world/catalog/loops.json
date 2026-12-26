@@ -1,0 +1,20 @@
+{
+ "clock": { "daySeconds": 2400 },
+ "colony": {
+  "residentsPerNpc": 4,
+  "raidRadius": 2600,
+  "catchUpHours": 72,
+  "shifts": { "morning": 6, "market": 12, "afternoon": 14, "evening": 18, "night": 22 },
+  "produce": { "laborerFood": 1.4, "villagerFood": 0.5, "artisanMaterials": 1.1, "merchantCredits": 2.2, "nobleCredits": 1.5 },
+  "eat": { "city": 0.25, "camp": 0.2 },
+  "raidHour": 2,
+  "raidSuccess": 0.9,
+  "raidLootFood": 6,
+  "raidLootMaterials": 3,
+  "darkPower": 1.6,
+  "growthHour": 6,
+  "growthChance": 0.35,
+  "securityPerGuard": 420
+ },
+ "camps": { "want": { "bandit": 2, "dark": 1, "research": 1 }, "minDistFromSites": 700 }
+}
