@@ -115,7 +115,13 @@ In the playtest build: **F8** files a report (screenshot, planet, position, anim
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
 
-## Changes in this update (28 Nov, merged to `main` 8 Dec)
+## Physics lag fix (8 Dec)
+
+The biggest city on Sarrak built 103,006 physics colliders. Kit colliders now stream in around the player, one instance at
+a time (about 4,400 at once); baked props are merged to 6 boxes or fewer; and NPC wall checks skip the terrain. The physics
+step there went from 57 ms to about 1 ms.
+
+## Changes of 28 Nov (merged to `main` 8 Dec)
 
 - **Trees:** every tree is a real species chosen by biome, 4–30 m tall (`TREE_H`), with baked impostors for distant trees and
   trunk colliders sized from the height; SWG tree and orchard placements are planted too.
@@ -168,7 +174,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
   night; farmers harvest and water; undead NPCs slump and claw. New emotes `/yes /no /foldarms /comlink /lean /eat /getup /chop /harvest`.
 - **Actions finally animated:** kneel and dig while sampling, tinker while crafting, pick up when skinning, eat or inject from
   the action bar, get up after cloning, swim in deep water, drive the horse cart.
-- **Ultimate Space Kit + Sci-fi Turrets** (Quaternius, CC0): alien trees on Dathomir, Lok, Mustafar and the jungles and swamps;
+- **Ultimate Space Kit + Sci-fi Turrets** (Quaternius, CC0): alien trees on Crimsona, Scoria, Pyraxis and the jungles and swamps;
   xeno brutes, wasps and mites and stray war droids as huntable wildlife; SWG turrets now vary between five turret models;
   starports get parked ships, a rover and two defence turrets.
 - **Space backdrops:** Kenney space skyboxes (CC0) behind the galaxy, system and planet views.
@@ -202,7 +208,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
 
 - **Sectors, not realms:** the nine realm worlds are gone from the galaxy map. The 3x3 layout is now an invisible
   sector split of every planet (about 5.5 km a side) that the server uses for interest: players get full positions
-  only from their own and bordering sectors on the same planet. Characters saved on a realm move to Tatooine.
+  only from their own and bordering sectors on the same planet. Characters saved on a realm move to Sarrak.
 - **Waypoints and planet map:** Shift+M (or the map button) opens the planet map with towns, roads, travel points,
   a coordinate grid and your position. Click to drop a waypoint, click a town or port to mark it, right-click to delete,
   wheel to zoom, drag to pan. Each character keeps up to 40 named, coloured waypoints across planets. Active ones show
@@ -210,7 +216,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
   off-screen), a compass tick and a minimap diamond. Routes and "find trainer" drop an orange navigation waypoint
   that clears when you arrive.
 - **Performance:** building kits are split into 640 m map cells and only cells near and in front of the camera
-  are drawn (Tatooine went from about 5.5 million to 1.3 million triangles per frame). Draw distance follows the
+  are drawn (Sarrak went from about 5.5 million to 1.3 million triangles per frame). Draw distance follows the
   Low / Medium / High quality setting.
 - **Hunting:** wild animals (not farm stock or town dogs) can be hunted with auto-attack or any damage ability.
   Prey bolt when hit, predators and their pack fight back, and kills give meat, hide and bone from the planet's
