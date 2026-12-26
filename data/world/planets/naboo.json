@@ -1,0 +1,537 @@
+{
+ "schema": 1,
+ "id": "naboo",
+ "name": "Veylara",
+ "towns": [
+  {
+   "id": "naboo.kestrel",
+   "name": "Kestrel",
+   "ref": "Kestrel",
+   "x": 1424,
+   "z": 2702,
+   "r": 1224.6,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.theran",
+   "name": "Theran",
+   "ref": "Theran",
+   "x": -5320,
+   "z": 4368,
+   "r": 952,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.deyla-peak",
+   "name": "Deyla Peak",
+   "ref": "Deyla Peak",
+   "x": 5048,
+   "z": -1528,
+   "r": 616,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.moranth",
+   "name": "Moranth",
+   "ref": "Moranth",
+   "x": 4800,
+   "z": -4784,
+   "r": 336,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.kadorra",
+   "name": "Kadorra",
+   "ref": "Kadorra",
+   "x": 5168,
+   "z": 6704,
+   "r": 320,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.lake-retreat",
+   "name": "Lake Retreat",
+   "ref": "Lake Retreat",
+   "x": -5568,
+   "z": 0,
+   "r": 176,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "naboo.mordhal",
+   "name": "Mordhal",
+   "ref": "Mordhal",
+   "archetype": "wild",
+   "x": -1966.6,
+   "z": -5295.8,
+   "r": 40,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "naboo.cutthroat-hollow",
+   "name": "Cutthroat Hollow",
+   "archetype": "bandit",
+   "x": -2703.36,
+   "z": 106.71,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2697.85,
+     "z": 127.64,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2707.93,
+     "z": 121.42,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2687.38,
+     "z": 127.25,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2689.63,
+     "z": 101.23,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2711.21,
+     "z": 134.58,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -2728.76,
+     "z": 101.99,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2723.29,
+     "z": 124.4,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2686.53,
+     "z": 108.35,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2705.88,
+     "z": 97.26,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2732.21,
+     "z": 97.56,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2698.16,
+     "z": 83.75,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2703.68,
+     "z": 81.27,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2705.83,
+     "z": 97.51,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2697.37,
+     "z": 101.32,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_naboo_pirate_crewman.iff",
+     "k": "npc",
+     "x": -2690.67,
+     "z": 110.83,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+     "k": "npc",
+     "x": -2700.8,
+     "z": 123.69,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+     "k": "npc",
+     "x": -2719.89,
+     "z": 111.29,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+     "k": "npc",
+     "x": -2709.71,
+     "z": 96.25,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+     "k": "npc",
+     "x": -2698.69,
+     "z": 96.96,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "naboo.raiders-den",
+   "name": "Raiders' Den",
+   "archetype": "bandit",
+   "x": 946.41,
+   "z": -433.53,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 939.06,
+     "z": -440.05,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 941.53,
+     "z": -436.52,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 934.43,
+     "z": -406.97,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 951.85,
+     "z": -441.85,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 951.06,
+     "z": -437.09,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": 921.13,
+     "z": -429,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 941.05,
+     "z": -422.72,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 958.82,
+     "z": -441.03,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 953.09,
+     "z": -430.22,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 970.1,
+     "z": -416.29,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 953.7,
+     "z": -441.95,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 953.79,
+     "z": -447.97,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 922.55,
+     "z": -420.42,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 942.47,
+     "z": -438.41,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_naboo_pirate_crewman.iff",
+     "k": "npc",
+     "x": 960.38,
+     "z": -433.32,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+     "k": "npc",
+     "x": 947.39,
+     "z": -426.37,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+     "k": "npc",
+     "x": 938.67,
+     "z": -430.17,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_mugger.iff",
+     "k": "npc",
+     "x": 941,
+     "z": -439.15,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_skaak_tipper_bandit.iff",
+     "k": "npc",
+     "x": 955.38,
+     "z": -444.73,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "naboo.rogue-research-post",
+   "name": "Rogue Research Post",
+   "archetype": "research",
+   "x": -3164.6,
+   "z": 1702.79,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3162.52,
+     "z": 1713.05,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3159.84,
+     "z": 1680.68,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -3165.37,
+     "z": 1715.17,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": -3162.13,
+     "z": 1726.24,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -3165.09,
+     "z": 1725.59,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -3158.85,
+     "z": 1696.05,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3164.2,
+     "z": 1707.3,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3169.46,
+     "z": 1692.8,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -3175.75,
+     "z": 1702.71,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": -3147.73,
+     "z": 1704.28,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -3168,
+     "z": 1717.04,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": -3176.69,
+     "z": 1697.69,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -3161.85,
+     "z": 1695.92,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "naboo.mauler-stronghold",
+   "name": "Mauler Stronghold",
+   "ref": "Mauler Stronghold",
+   "cat": "military",
+   "x": 2905.8,
+   "z": 1118.1,
+   "r": 142,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.gorran-temple",
+   "name": "Gorran Temple",
+   "ref": "Gorran Temple",
+   "cat": "ruin",
+   "x": -259.6,
+   "z": 2830.5,
+   "r": 101.7,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.gorran-sacred-place",
+   "name": "Gorran Sacred Place",
+   "ref": "Gorran Sacred Place",
+   "cat": "ruin",
+   "x": -1982.6,
+   "z": -5424.6,
+   "r": 100.9,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.abandoned-legion-outpost",
+   "name": "Abandoned Legion Outpost",
+   "ref": "Abandoned Legion Outpost",
+   "cat": "military",
+   "x": 972.3,
+   "z": -1341.8,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.moonsand-strand",
+   "name": "Moonsand Strand",
+   "ref": "Moonsand Strand",
+   "cat": "landmark",
+   "x": -5828,
+   "z": -93,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "naboo.theran-falls",
+   "name": "Theran Falls",
+   "ref": "Theran Falls",
+   "cat": "landmark",
+   "x": -4614,
+   "z": 4261,
+   "r": 40,
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

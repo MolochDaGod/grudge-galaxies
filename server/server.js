@@ -25,6 +25,71 @@ if (process.env.DATABASE_URL) {
   try { mem = JSON.parse(fs.readFileSync(FILE, 'utf8')) } catch { mem = {} }
 }
 const persist = () => { if (!db) fs.writeFile(FILE, JSON.stringify(mem), () => {}) };
+// ---------- World DB revisions (data/world, published by `npm run world -- publish`) ----------
+// Public read: GET /api/world/manifest, /api/world/bundle[?seq=N], /api/world/revisions.
+// Admin write: PUT /api/world/bundle and POST /api/world/rollback?seq=N with "Authorization: Bearer <WORLD_ADMIN_KEY>".
+// Without WORLD_ADMIN_KEY (at least 24 characters) on the server, publishing is switched off.
+const WORLD_KEY = process.env.WORLD_ADMIN_KEY || '';
+const WORLD_MAX = 6 * 1024 * 1024;
+let worldFile = { revs: [] }; // file mode: every revision kept in world.json next to the saves
+const WFILE = process.env.WORLD_FILE || './world.json';
+if (db) await db.query(`create table if not exists world_revisions (seq integer primary key, rev text not null, note text, data jsonb not null, live boolean default false, created timestamptz default now())`);
+else { try { worldFile = JSON.parse(fs.readFileSync(WFILE, 'utf8')) } catch { worldFile = { revs: [] } } }
+const worldSave = () => { if (!db) fs.writeFile(WFILE, JSON.stringify(worldFile), () => {}) };
+async function worldLive(seq) {
+  if (db) return (await db.query(seq ? 'select seq, rev, note, data, created from world_revisions where seq=$1' : 'select seq, rev, note, data, created from world_revisions where live order by seq desc limit 1', seq ? [seq] : [])).rows[0] || null;
+  const r = seq ? worldFile.revs.find(x => x.seq === seq) : worldFile.revs.find(x => x.live);
+  return r || null;
+}
+async function worldList() {
+  if (db) return (await db.query('select seq, rev, note, live, created from world_revisions order by seq desc limit 50')).rows;
+  return worldFile.revs.map(({ seq, rev, note, live, created }) => ({ seq, rev, note, live, created })).sort((a, b) => b.seq - a.seq).slice(0, 50);
+}
+async function worldPublish(b, note) {
+  if (db) {
+    // one publish at a time (advisory lock), seq from the table itself, live flag moved in the same transaction
+    const c = await db.connect();
+    try {
+      await c.query('begin');
+      await c.query('select pg_advisory_xact_lock(424242)');
+      const last = (await c.query('select coalesce(max(seq), 0) as s from world_revisions')).rows[0].s;
+      const seq = Math.max(b.seq | 0, last + 1), data = { ...b, seq };
+      await c.query('update world_revisions set live=false where live');
+      await c.query('insert into world_revisions(seq, rev, note, data, live) values($1,$2,$3,$4,true)', [seq, b.rev, note, data]);
+      await c.query('commit');
+      return { seq, rev: b.rev };
+    } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+  }
+  const last = worldFile.revs.reduce((m, r) => Math.max(m, r.seq), 0), seq = Math.max(b.seq | 0, last + 1);
+  for (const r of worldFile.revs) r.live = false;
+  worldFile.revs.push({ seq, rev: b.rev, note, data: { ...b, seq }, live: true, created: new Date().toISOString() });
+  worldFile.revs = worldFile.revs.slice(-50); // the same 50 the revisions list shows
+  worldSave();
+  return { seq, rev: b.rev };
+}
+async function worldRollback(seq) {
+  if (!Number.isInteger(seq) || seq < 1) return null; // never fall back to "the live one"
+  const r = await worldLive(seq); if (!r) return null;
+  // republish the old content as a NEW, higher revision: browsers only take a revision newer than the one they have
+  const data = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  return worldPublish({ ...data, seq: 0 }, `rollback to rev ${seq}`);
+}
+const worldAdmin = req => { const h = req.headers.authorization || '', m = /^Bearer (.{24,512})$/.exec(h); if (!WORLD_KEY || WORLD_KEY.length < 24 || !m) return false;
+  const a = crypto.createHash('sha256').update(m[1]).digest(), b = crypto.createHash('sha256').update(WORLD_KEY).digest(); return crypto.timingSafeEqual(a, b) };
+// structural check (the CLI runs the full validator before it publishes)
+function worldShapeErrors(b) {
+  const e = [];
+  if (!b || typeof b !== 'object') return ['not an object'];
+  if (b.schema !== 1) e.push('schema must be 1');
+  if (typeof b.rev !== 'string' || !/^[0-9a-f]{16}$/.test(b.rev)) e.push('rev must be a 16-digit hex hash');
+  if (!b.catalog || !b.catalog.camps || !b.catalog.buildings || !b.catalog.loops) e.push('catalog needs camps, buildings and loops');
+  if (!b.planets || typeof b.planets !== 'object' || !Object.keys(b.planets).length) e.push('planets missing');
+  else for (const [id, p] of Object.entries(b.planets)) {
+    if (!p || p.id !== id) e.push(`planet ${id}: id mismatch`);
+    for (const k of ['towns', 'camps', 'landmarks', 'structures']) if (!Array.isArray(p && p[k])) e.push(`planet ${id}: ${k} must be a list`);
+  }
+  return e;
+}
 async function list(uid, path) {
   if (db) return (await db.query('select id, data from docs where uid=$1 and path=$2 order by updated', [uid, path])).rows;
   return Object.entries(mem[uid]?.[path] || {}).map(([id, data]) => ({ id, data }));
@@ -63,12 +128,12 @@ function cors(req, res) {
   const allow = ORIGINS.includes('*') ? '*' : (o && ORIGINS.includes(o) ? o : ORIGINS[0]);
   res.setHeader('Access-Control-Allow-Origin', allow);
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-World-Note');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
 const send = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)) };
-const readBody = req => new Promise((ok, bad) => { let n = 0, chunks = []; req.on('data', c => { n += c.length; if (n > MAX_DOC) { bad(new Error('too large')); req.destroy() } else chunks.push(c) }); req.on('end', () => ok(Buffer.concat(chunks).toString('utf8'))); req.on('error', bad) });
+const readBody = (req, max = MAX_DOC) => new Promise((ok, bad) => { let n = 0, chunks = []; req.on('data', c => { n += c.length; if (n > max) { bad(new Error('too large')); req.destroy() } else chunks.push(c) }); req.on('end', () => ok(Buffer.concat(chunks).toString('utf8'))); req.on('error', bad) });
 // per-player write budget: 20 writes per 10 s, and at most 64 documents per folder
 const writes = new Map();
 const writeOk = uid => { const now = Date.now(), w = writes.get(uid) || { t: now, n: 0 }; if (now - w.t > 10000) { w.t = now; w.n = 0 } w.n++; writes.set(uid, w); return w.n <= 20 };
@@ -93,6 +158,20 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/health') return send(res, 200, { ok: true, players: peers.size, storage: db ? 'postgres' : 'file' });
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+    if (url.pathname.startsWith('/api/world/')) {
+      const route = url.pathname.slice(11);
+      if (req.method === 'GET' && route === 'manifest') { const r = await worldLive(); return send(res, 200, r ? { seq: r.seq, rev: r.rev, note: r.note || '', created: r.created } : { seq: 0, rev: '' }) }
+      if (req.method === 'GET' && route === 'bundle') { const s = +url.searchParams.get('seq') || 0, r = await worldLive(s); return r ? send(res, 200, r.data) : send(res, 404, { error: 'no published world' }) }
+      if (req.method === 'GET' && route === 'revisions') return send(res, 200, { revisions: await worldList(), publishing: WORLD_KEY.length >= 24 });
+      if (!worldAdmin(req)) return send(res, 401, { error: WORLD_KEY.length >= 24 ? 'bad admin key' : 'publishing is off (set WORLD_ADMIN_KEY on the server)' });
+      if (req.method === 'PUT' && route === 'bundle') {
+        let b; try { b = JSON.parse(await readBody(req, WORLD_MAX)) } catch { return send(res, 400, { error: 'bad JSON or too large' }) }
+        const errs = worldShapeErrors(b); if (errs.length) return send(res, 422, { error: 'invalid bundle', issues: errs.map(m => ({ where: 'bundle', msg: m })) });
+        return send(res, 200, await worldPublish(b, String(req.headers['x-world-note'] || '').slice(0, 200)));
+      }
+      if (req.method === 'POST' && route === 'rollback') { const r = await worldRollback(+url.searchParams.get('seq')); return r ? send(res, 200, r) : send(res, 404, { error: 'no such revision' }) }
+      return send(res, 404, { error: 'not found' });
+    }
     const token = tokenFrom(req); if (!token) return send(res, 401, { error: 'missing token' });
     const who = await whoIs(token); if (!who) return send(res, 401, { error: 'grudge sign-in expired' });
     const uid = who.uid;
@@ -165,7 +244,7 @@ setInterval(() => {
 }, 250);
 // drop connections that stopped answering (closed laptops, dead mobile radios)
 setInterval(() => { for (const [c, p] of peers) { if (p.dead) { c.terminate(); continue } p.dead = true; c.ping() } }, 30000);
-const shutdown = () => { if (!db) try { fs.writeFileSync(FILE, JSON.stringify(mem)) } catch {} process.exit(0) };
+const shutdown = () => { if (!db) try { fs.writeFileSync(FILE, JSON.stringify(mem)); fs.writeFileSync(WFILE, JSON.stringify(worldFile)) } catch {} process.exit(0) };
 process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown);
 
 server.listen(PORT, () => console.log(`Grudge Galaxies server on :${PORT} (${db ? 'postgres' : 'file'} saves)`));

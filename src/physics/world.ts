@@ -69,6 +69,49 @@ function bakedFor(B: Bridge, kit: string): Bake | null {
   return ok;
 }
 
+
+/**
+ * The solid boxes of one kit instance, exactly as the physics builds them (baked boxes when the bake matches, else the
+ * part's bounding box; decals and non-finite shapes skipped). Shared with the navmesh (src/nav), so NPC paths and the
+ * player's collisions agree. Three.js world space.
+ */
+const _M = new THREE.Matrix4(), _pos = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _c = new THREE.Vector3(), _box = new THREE.Box3(), _half = new THREE.Vector3();
+export function instanceBoxes(im: THREE.InstancedMesh, i: number, bake: { boxes: number[][] } | null, cb: (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, q: THREE.Quaternion) => void): void {
+  if (bake) {
+    _M.fromArray((im.userData.inst as number[][])[i]);
+    _M.decompose(_pos, _q, _s);
+    if (Math.abs(_s.x * _s.y * _s.z) < 1e-6) return;
+    _q.normalize();
+    for (const [cx, cy, cz, hx0, hy0, hz0] of bake.boxes) {
+      const hx = Math.abs(hx0 * _s.x), hy = Math.abs(hy0 * _s.y), hz = Math.abs(hz0 * _s.z);
+      if (hy < 0.05 || hx < 0.03 || hz < 0.03) continue;
+      _c.set(cx, cy, cz).applyMatrix4(_M);
+      if (![hx, hy, hz, _c.x, _c.y, _c.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
+      cb(_c.x, _c.y, _c.z, hx, hy, hz, _q);
+    }
+    return;
+  }
+  if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
+  _box.copy(im.geometry.boundingBox!);
+  const bc = _box.getCenter(new THREE.Vector3());
+  _box.getSize(_half).multiplyScalar(0.5);
+  im.getMatrixAt(i, _M);
+  _M.decompose(_pos, _q, _s);
+  if (_half.x * _half.y * _half.z < 1e-4 || Math.abs(_s.x * _s.y * _s.z) < 1e-6) return;
+  _q.normalize();
+  const hx = Math.abs(_half.x * _s.x), hy = Math.abs(_half.y * _s.y), hz = Math.abs(_half.z * _s.z);
+  if (hy < 0.12 || hx < 0.05 || hz < 0.05) return; // decals, flat trims: not worth a collider
+  const ctr = bc.multiply(_s).applyQuaternion(_q).add(_pos);
+  // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
+  if ([hx, hy, hz, ctr.x, ctr.y, ctr.z, _q.x, _q.y, _q.z, _q.w].every(Number.isFinite) && hx <= 2000 && hz <= 2000) cb(ctr.x, ctr.y, ctr.z, hx, hy, hz, _q);
+}
+
+/** for the navmesh: the bake to use for a kit mesh (null = bounding boxes), and whether this part adds nothing */
+export function kitBakeFor(B: Bridge, im: THREE.InstancedMesh): { bake: Bake | null; skip: boolean } {
+  const kit = im.userData.kit as string | undefined, bake = kit ? bakedFor(B, kit) : null;
+  return { bake, skip: !!bake && im.userData.part !== 0 };
+}
+
 let ready = false;
 export async function initPhysics(): Promise<void> {
   if (ready) return;
@@ -190,36 +233,9 @@ export class PlanetPhysics {
         }
         if (far > IN2 + 2 * STREAM_IN * r + r * r) continue;
         const cols: RAPIER.Collider[] = [];
-        if (bake) {
-          M.fromArray((im.userData.inst as number[][])[i]);
-          M.decompose(pos, q, s);
-          if (Math.abs(s.x * s.y * s.z) >= 1e-6) {
-            q.normalize();
-            for (const [cx, cy, cz, hx0, hy0, hz0] of bake.boxes) {
-              const hx = Math.abs(hx0 * s.x), hy = Math.abs(hy0 * s.y), hz = Math.abs(hz0 * s.z);
-              if (hy < 0.05 || hx < 0.03 || hz < 0.03) continue;
-              c.set(cx, cy, cz).applyMatrix4(M);
-              if (![hx, hy, hz, c.x, c.y, c.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
-              cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(c.x, c.y, c.z).setRotation(q).setFriction(0.6)));
-            }
-          }
-        } else {
-          box.copy(im.geometry.boundingBox!);
-          const bc = box.getCenter(new THREE.Vector3());
-          box.getSize(half).multiplyScalar(0.5);
-          im.getMatrixAt(i, M);
-          M.decompose(pos, q, s);
-          if (half.x * half.y * half.z >= 1e-4 && Math.abs(s.x * s.y * s.z) >= 1e-6) {
-            q.normalize();
-            const hx = Math.abs(half.x * s.x), hy = Math.abs(half.y * s.y), hz = Math.abs(half.z * s.z);
-            if (hy >= 0.12 && hx >= 0.05 && hz >= 0.05) { // decals, flat trims: not worth a collider
-              const ctr = bc.multiply(s).applyQuaternion(q).add(pos);
-              // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
-              if ([hx, hy, hz, ctr.x, ctr.y, ctr.z, q.x, q.y, q.z, q.w].every(Number.isFinite) && hx <= 2000 && hz <= 2000)
-                cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(ctr.x, ctr.y, ctr.z).setRotation(q).setFriction(0.6)));
-            }
-          }
-        }
+        instanceBoxes(im, i, bake, (cx, cy, cz, hx, hy, hz, q) => {
+          cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(cx, cy, cz).setRotation(q).setFriction(0.6)));
+        });
         cell.live.set(i, cols);
       }
     }
@@ -439,6 +455,78 @@ export class PlanetPhysics {
     this.body.setTranslation({ x, y, z: -z }, true);
     this.vy = 0;
     this.stream(true);
+    this.checkAt = 0; // check the arrival spot on the next frame, once the new colliders are queryable
+  }
+
+  /* ---------- spawn safety: never leave the player inside a solid ---------- */
+  /** when the current overlap began (ms), 0 = not stuck */
+  stuckFrames = 0;
+  checkAt = 0;
+  unstuck = { count: 0, last: '' };
+  /** solids (not the terrain, not the player) a slightly slimmer capsule overlaps when standing at legacy (x, z) */
+  overlaps(x: number, z: number, bodyY?: number): number {
+    // where the capsule centre is (or would be when standing on the terrain): a player standing on a crate is not in it
+    const y = (bodyY ?? this.B.groundH(this.worldRef, x, z) + FOOT) + 0.12;
+    if (!Number.isFinite(y)) return 0;
+    const shape = new RAPIER.Capsule(CAPSULE.halfHeight * 0.85, CAPSULE.radius * 0.8);
+    let n = 0;
+    this.world.intersectionsWithShape({ x, y, z: -z }, { x: 0, y: 0, z: 0, w: 1 }, shape, (c) => {
+      if (c !== this.collider && c !== this.terrain && !c.isSensor()) n++;
+      return true;
+    });
+    return n;
+  }
+  /** shut in: a roof overhead and walls close on (nearly) every side, e.g. inside a sealed kit shell */
+  enclosed(x: number, z: number): boolean {
+    const y = this.B.groundH(this.worldRef, x, z) + 1.4;
+    const hit = (dx: number, dy: number, dz: number, max: number) => {
+      const ray = new RAPIER.Ray({ x, y, z: -z }, { x: dx, y: dy, z: dz });
+      const h = this.world.castRay(ray, max, true, undefined, undefined, this.collider, undefined, (c) => c !== this.terrain);
+      return !!h;
+    };
+    if (!hit(0, 1, 0, 10)) return false;
+    let walls = 0;
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; if (hit(Math.cos(a), 0, Math.sin(a), 14)) walls++; }
+    return walls >= 7;
+  }
+  /** nearest spot to (x, z) where a standing player overlaps nothing, is not shut in and is not in deep water */
+  safeSpot(x: number, z: number): { x: number; z: number; moved: number } | null {
+    const w = this.worldRef;
+    const ok = (px: number, pz: number) => Math.abs(px) < this.B.HALF && Math.abs(pz) < this.B.HALF && this.B.waterDepth(w, px, pz) < 0.8 && !this.overlaps(px, pz) && !this.enclosed(px, pz);
+    if (ok(x, z)) return { x, z, moved: 0 };
+    for (let r = 1.5; r <= 60; r += 1.5) {
+      const n = Math.max(8, Math.round((r * Math.PI * 2) / 1.5));
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+        if (ok(px, pz)) return { x: px, z: pz, moved: r };
+      }
+    }
+    return null;
+  }
+  /**
+   * Watchdog, every few frames in play: a player whose capsule sits inside solids for half a second (a spawn or travel
+   * point inside a prop, a kit that finished loading round them, a structure placed on them) is moved to the nearest
+   * free spot. Covers every way into the world: login, starports, shuttles, cloning, house respawn, carts.
+   */
+  guard(p: any, flying: boolean): boolean {
+    if (flying || (p.alt || 0) > 1) { this.stuckFrames = 0; return false; }
+    const now = performance.now();
+    if (now - this.checkAt < 200) return false; // real time, not frames: the same on a 30 Hz laptop and a 144 Hz monitor
+    this.checkAt = now;
+    const n = this.overlaps(p.x, p.z, this.body.translation().y);
+    if (!n) { this.stuckFrames = 0; return false; }
+    if (!this.stuckFrames) this.stuckFrames = now;
+    if (now - this.stuckFrames < 600) return false;
+    this.stuckFrames = 0;
+    const spot = this.safeSpot(p.x, p.z);
+    if (!spot) return false;
+    this.unstuck.count++;
+    this.unstuck.last = `${n} solid(s) at ${p.x.toFixed(1)}, ${p.z.toFixed(1)} -> moved ${spot.moved.toFixed(1)} m`;
+    p.x = spot.x; p.z = spot.z;
+    const y = this.B.groundH(this.worldRef, spot.x, spot.z) + FOOT + 0.05;
+    this.body.setTranslation({ x: spot.x, y, z: -spot.z }, true);
+    this.vy = 0;
+    return true;
   }
 
   /** fixed 60 Hz world step; returns how many steps ran */
@@ -542,6 +630,8 @@ export async function installPhysics() {
       const y = Math.max(res.y, gy + Math.max(0, swim - 1.3));
       p.model.position.set(p.x, y, -p.z);
     }
+    phase = 'guard';
+    if (P2.guard(p, flying) && p.model && !rm) p.model.position.set(p.x, B.groundH(B.groundWorld, p.x, p.z), -p.z);
     phase = 'stream';
     P2.stream();
     phase = 'step';
@@ -587,5 +677,7 @@ export async function installPhysics() {
     }
     return r;
   });
-  (window as any).GG_PHYSICS = { get planet() { return P; }, get broken() { return !!broken; }, get phase() { return phase; } };
+  (window as any).GG_PHYSICS = { get planet() { return P; }, get broken() { return !!broken; }, get phase() { return phase; }, get unstuck() { return P ? P.unstuck : null; },
+    /** move the player to the nearest free spot now (the /unstuck command) */
+    unstickNow() { if (!P) return null; const p = B.play, s = P.safeSpot(p.x, p.z); if (s) { P.teleport(s.x, s.z); p.x = s.x; p.z = s.z; P.unstuck.count++; P.unstuck.last = 'asked: moved ' + s.moved.toFixed(1) + ' m'; } return s; } };
 }

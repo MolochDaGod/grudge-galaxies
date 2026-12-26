@@ -53,13 +53,14 @@ export interface Bridge {
     npcStrike(p: any, u: any): any; npcCallPack(c: any, p: any, r: number): void; isNight(): boolean; standing(f: string): number;
     creatureFaction(cat: string): string | undefined; mmLog(m: string, kind?: string): void; toonOneShot(o: any, k: string): void; incapacitated(): boolean;
     kitSync(k: string): any; toonMaterial(m: any, glow?: any): any; mountDef(id: string): any;
+    gameHour(): number; citySpot(w: any, q: any, re: RegExp, seed: number): { x: number; z: number } | null;
   };
   planetName(w: any): string;
   nearestPoi(w: any, x: number, z: number): any;
   floatMsg(m: string): void;
   wrap(
     name:
-      | 'updatePlay' | 'gameTick' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature'
+      | 'updatePlay' | 'gameTick' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature' | 'dailyRoute' | 'navPath'
       | 'useAbility' | 'makeMountObj' | 'killNpc' | 'huntKill' | 'openWin' | 'toggleEquip' | 'startSample' | 'tickInteract',
     make: (orig: (...a: any[]) => any) => (...a: any[]) => any,
   ): void;

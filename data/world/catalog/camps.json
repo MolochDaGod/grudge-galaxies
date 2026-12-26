@@ -1,0 +1,216 @@
+{
+ "bandit": {
+  "label": "Bandit camp",
+  "colony": "bandit",
+  "names": [
+   "Cutthroat Hollow",
+   "Brigand Ridge",
+   "Raiders' Den",
+   "Smugglers' Rest",
+   "Blackwater Stockade",
+   "Outlaw Gulch"
+  ],
+  "mobs": {
+   "tatooine": [
+    "desert_swooper",
+    "valarian_thug",
+    "tusken_raider"
+   ],
+   "naboo": [
+    "skaak_tipper_bandit",
+    "skaak_tipper_mugger",
+    "naboo_pirate_crewman"
+   ],
+   "corellia": [
+    "ragtag_thug",
+    "swooper_leader",
+    "corsec_deserter"
+   ],
+   "talus": [
+    "chunker_nitwit",
+    "scavenger",
+    "chunker_bully"
+   ],
+   "rori": [
+    "neo_cobral_thug",
+    "gundark_crook",
+    "gundark_desperado"
+   ],
+   "dantooine": [
+    "dantari_raider",
+    "mokk_hunter",
+    "dantari_battlelord"
+   ],
+   "lok": [
+    "blood_razor_weak_pirate",
+    "canyon_corsair_scout",
+    "blood_razor_strong_pirate"
+   ],
+   "yavin4": [
+    "bandit_thug",
+    "bandit_raider",
+    "bandit_leader"
+   ],
+   "endor": [
+    "marauder",
+    "feral_marauder",
+    "jinda_warrior"
+   ],
+   "dathomir": [
+    "thug",
+    "bandit_raider",
+    "bandit_leader"
+   ],
+   "kashyyyk": [
+    "trandoshan_poacher",
+    "poacher_thug",
+    "trandoshan_slaver"
+   ],
+   "mustafar": [
+    "bandit_raider",
+    "bandit_thug",
+    "bandit_leader"
+   ],
+   "hoth": [
+    "raider_band",
+    "bandit_raider",
+    "bandit_leader"
+   ]
+  },
+  "build": [
+   [
+    "object/static/structure/general/shared_camp_tent_s01.iff",
+    4,
+    5
+   ],
+   [
+    "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+    1.5,
+    1
+   ],
+   [
+    "object/static/structure/general/shared_crate_stack_s01.iff",
+    2,
+    4
+   ],
+   [
+    "object/static/structure/military/shared_barricade_wood_s01.iff",
+    6,
+    4
+   ]
+  ],
+  "garrison": 5,
+  "radius": 45,
+  "tier": 2,
+  "respawnS": 600
+ },
+ "dark": {
+  "label": "Dark mage circle",
+  "colony": "dark",
+  "names": [
+   "Shadow Circle",
+   "Ashen Coven",
+   "Hollow Shrine",
+   "Witchfire Ring",
+   "The Black Altar"
+  ],
+  "mobs": {
+   "default": [
+    "dark_adept",
+    "dark_side_savage",
+    "dark_acolyte"
+   ],
+   "dathomir": [
+    "nightsister_spell_weaver",
+    "nightsister_initiate",
+    "nightsister_elder"
+   ],
+   "rori": [
+    "dark_adept",
+    "dark_acolyte",
+    "dark_side_savage"
+   ]
+  },
+  "build": [
+   [
+    "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+    3,
+    6
+   ],
+   [
+    "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+    1.5,
+    1
+   ],
+   [
+    "object/static/structure/general/shared_monolith_ancient_s01.iff",
+    6,
+    1
+   ]
+  ],
+  "garrison": 4,
+  "radius": 45,
+  "tier": 4,
+  "respawnS": 900
+ },
+ "research": {
+  "label": "Rogue research post",
+  "colony": "research",
+  "names": [
+   "Rogue Research Post",
+   "Specimen Station",
+   "Abandoned Lab",
+   "Xenobiology Outpost"
+  ],
+  "mobs": {
+   "default": [
+    "rogue_researcher",
+    "rogue_researcher_guard",
+    "rogue_probe_droid"
+   ]
+  },
+  "build": [
+   [
+    "object/static/structure/general/shared_camp_tent_s01.iff",
+    4,
+    3
+   ],
+   [
+    "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+    1,
+    1
+   ],
+   [
+    "object/static/structure/general/shared_generator_s01.iff",
+    2,
+    2
+   ],
+   [
+    "object/static/structure/general/shared_crate_stack_s01.iff",
+    2,
+    3
+   ]
+  ],
+  "garrison": 4,
+  "radius": 38,
+  "tier": 3,
+  "respawnS": 900
+ },
+ "wild": {
+  "label": "Creature lair",
+  "colony": "wild",
+  "names": [
+   "Lair"
+  ],
+  "mobs": {
+   "default": [
+    "kreetle"
+   ]
+  },
+  "build": [],
+  "garrison": 0,
+  "radius": 60,
+  "tier": 1,
+  "respawnS": 300
+ }
+}

@@ -1,0 +1,348 @@
+{
+ "schema": 1,
+ "id": "hoth",
+ "name": "Rimehold",
+ "towns": [
+  {
+   "id": "hoth.frosthold-base",
+   "name": "Frosthold Base",
+   "ref": "Frosthold Base",
+   "x": 1856.96,
+   "z": -555.44,
+   "r": 330,
+   "sub": "Insurgent Outpost · Ice Fields",
+   "src": "realm"
+  },
+  {
+   "id": "hoth.frosthold-base-outpost",
+   "name": "Frosthold Base Outpost",
+   "ref": "Frosthold Base Outpost",
+   "x": -5701.29,
+   "z": 1032.9,
+   "r": 170,
+   "sub": "Frontier outpost",
+   "src": "realm"
+  }
+ ],
+ "camps": [
+  {
+   "id": "hoth.rime-troll-camp-south-east",
+   "name": "Rime Troll camp (south-east)",
+   "ref": "Rime Troll camp (south-east)",
+   "archetype": "wild",
+   "x": 2560.48,
+   "z": -5065.92,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.ice-golem-camp-south",
+   "name": "Ice Golem camp (south)",
+   "ref": "Ice Golem camp (south)",
+   "archetype": "wild",
+   "x": 1007.52,
+   "z": -3735.29,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.raider-band-camp-north-east",
+   "name": "Raider Band camp (north-east)",
+   "ref": "Raider Band camp (north-east)",
+   "archetype": "bandit",
+   "x": 4247.41,
+   "z": 4168.72,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.rime-troll-camp-south",
+   "name": "Rime Troll camp (south)",
+   "ref": "Rime Troll camp (south)",
+   "archetype": "wild",
+   "x": -1305.29,
+   "z": -5596.8,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.ice-golem-camp-north-west",
+   "name": "Ice Golem camp (north-west)",
+   "ref": "Ice Golem camp (north-west)",
+   "archetype": "wild",
+   "x": -1255.19,
+   "z": 1238.77,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.raider-band-camp-east",
+   "name": "Raider Band camp (east)",
+   "ref": "Raider Band camp (east)",
+   "archetype": "bandit",
+   "x": 5146.83,
+   "z": -1675.05,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "hoth.hollow-shrine",
+   "name": "Hollow Shrine",
+   "archetype": "dark",
+   "x": -5335.36,
+   "z": 3333.33,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5310.61,
+     "z": 3333.33,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5322.99,
+     "z": 3354.77,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5347.74,
+     "z": 3354.77,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5360.11,
+     "z": 3333.33,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5347.74,
+     "z": 3311.9,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -5322.99,
+     "z": 3311.9,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -5337.23,
+     "z": 3317.55,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": -5337.72,
+     "z": 3318.77,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -5327.81,
+     "z": 3334.12,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -5336.99,
+     "z": 3350.51,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": -5349.59,
+     "z": 3327.68,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -5332.07,
+     "z": 3325.38,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "hoth.specimen-station",
+   "name": "Specimen Station",
+   "archetype": "research",
+   "x": 6470.53,
+   "z": -2496.28,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 6466.14,
+     "z": -2487.15,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 6465.33,
+     "z": -2508.38,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 6453.87,
+     "z": -2481.18,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": 6489.15,
+     "z": -2489.47,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": 6480.11,
+     "z": -2489.82,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": 6463.1,
+     "z": -2501.78,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 6474.05,
+     "z": -2507.92,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 6466.98,
+     "z": -2505.84,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 6457.38,
+     "z": -2513.55,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": 6477.33,
+     "z": -2495.67,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": 6467.99,
+     "z": -2479.92,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": 6464.74,
+     "z": -2498.47,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": 6476.54,
+     "z": -2510.74,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "hoth.frost-ape-caves",
+   "name": "Frost Ape Caves",
+   "ref": "Frost Ape Caves",
+   "cat": "ruin",
+   "x": -1407.5,
+   "z": -2886.43,
+   "r": 150,
+   "src": "realm"
+  },
+  {
+   "id": "hoth.shattered-lance-crater",
+   "name": "Shattered Lance Crater",
+   "ref": "Shattered Lance Crater",
+   "cat": "landmark",
+   "x": -1601.51,
+   "z": 3960.91,
+   "r": 50,
+   "src": "realm"
+  },
+  {
+   "id": "hoth.whisper-ridge",
+   "name": "Whisper Ridge",
+   "ref": "Whisper Ridge",
+   "cat": "landmark",
+   "x": -635.99,
+   "z": 5636.16,
+   "r": 50,
+   "src": "realm"
+  },
+  {
+   "id": "hoth.the-frozen-choir",
+   "name": "The Frozen Choir",
+   "ref": "The Frozen Choir",
+   "cat": "lore",
+   "x": -4100,
+   "z": -3900,
+   "r": 40,
+   "sub": "Ancient Machine",
+   "src": "realm"
+  }
+ ],
+ "structures": []
+}

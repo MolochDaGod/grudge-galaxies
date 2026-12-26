@@ -1539,7 +1539,7 @@ const KIT_RULES=[
   [/housing|house|filler|slave_quarters|hut|dwelling|home|cabin|shack/,{k:'kk_house',fit:'fp'}],
   [/gate/,{k:'kk_wall_gate',fit:'wall'}],[/wall|fence|barricade|palisade/,{k:'kk_wall_straight',fit:'wall'}],
   [/fountain|well/,{k:'kk_well',fit:'uni',len:5}],[/windmill|vaporator|wind_/,{k:'kk_mill',fit:'h',h:9}],
-  [/watermill|water_pump/,{k:'kk_watermill',fit:'h',h:8}],[/mine|mining|drill|ore_/,{k:'kk_mine',fit:'uni',len:9}],
+  [/watermill|water_pump/,{k:'kk_watermill',fit:'h',h:8}],[/(^|[_\/])mine(s)?([_.]|$)|mining|drill|(^|[_\/])ore_/,{k:'kk_mine',fit:'uni',len:9}],
   [/farm|crop|garden|field/,{k:'kk_farm_plot',fit:'uni',len:9}],
   [/crash|wreck|fighter|starship|xwing|tie_|y_wing|escape_pod|sandcrawler|crawler|vehicle|speeder|landspeeder|swoop/,{k:'kk_detail_rocks',fit:'uni',len:9,tilt:1}],
   [/tent|canopy|awning|stall|kiosk/,{k:'kk_market',fit:'fp',hmul:.7}],[/crate|barrel|container|cargo|box_/,{k:'kk_detail_rocks',fit:'uni',len:3}],
@@ -1563,8 +1563,14 @@ function kitRule(p){if(p.genB||isTreePlacement(p))return{skip:1};if(p.t&&p.t.sta
 // maximum height in metres for a 2 m orc (doors about 2.6 m); the footprint keeps its plaza instead.
 const KIT_MAX_H={kk_house:9,kk_barracks:11,kk_lumbermill:11,kk_watchtower:16,kk_castle:38,houseparts:12,kk_church:16,kk_tavern:10,kk_market:7,kk_blacksmith:8,kk_mill:13,kk_windmill:14,kk_stables:7,kk_farm_plot:2.5};
 function kitMaxH(k){if(KIT_MAX_H[k]!=null)return KIT_MAX_H[k];if(/^kk_/.test(k))return 14;return Infinity}
+const KIT_FIT={capped:0,examples:[]};
 function fitMatrix(p,proto,rule,out){const r=fitMatrixRaw(p,proto,rule,out);const k=rule&&rule.k;const cap=k?kitMaxH(k):Infinity;
   if(cap<Infinity&&proto.size){const pos=new V3(),q=new THREE.Quaternion(),sc=new V3();r.decompose(pos,q,sc);const h=proto.size.y*sc.y;if(h>cap){const f=cap/h;sc.multiplyScalar(f);r.compose(pos,q,sc)}}
+  // footprint guard: a fixed-size kit (a 9 m mine, a 6 m rock) standing in for a small SWG prop must not spill far past the
+  // prop's own footprint, or it swallows the street, spawn points and its neighbours (a 2 m mineral crate drawn 8 m wide)
+  if(proto.size&&p.k==='buildout'&&p.w&&(rule.fit==='uni'&&!(rule.len<3)||rule.fit==='h')){const pos=new V3(),q=new THREE.Quaternion(),sc=new V3();r.decompose(pos,q,sc);
+    const ext=Math.max(proto.size.x*sc.x,proto.size.z*sc.z),allow=Math.max(p.w,p.d||p.w)*(rule.fit==='h'?2.5:1.6)+2;
+    if(ext>allow){sc.multiplyScalar(allow/ext);r.compose(pos,q,sc);KIT_FIT.capped++;if(KIT_FIT.examples.length<12)KIT_FIT.examples.push(k+' on '+p.t.replace(/^object\/[a-z]+\/|shared_|\.iff$/g,'')+': '+ext.toFixed(1)+' m -> '+allow.toFixed(1)+' m')}}
   return r}
 function fitMatrixRaw(p,proto,rule,out){const s0=proto.size,w=p.w||Math.max(4,p.r*2),d=p.d||w;let sx,sy,sz;
   if(rule.fit==='fp'){sx=w/s0.x;sz=d/s0.z;const s=Math.sqrt(sx*sz);sx=Math.min(s*1.5,Math.max(s/1.5,sx));sz=Math.min(s*1.5,Math.max(s/1.5,sz));sy=s*(rule.hmul||1)}
@@ -1676,8 +1682,9 @@ function spawnCreature(p,spec){
 function thinkCreature(c,dt,w){const u=c.userData;u.t+=dt;aiTick(c,dt,w);const speed=(u.spec.type==='mount'?2.4:1.3)*(u.run||1);
   if(u.spec.type!=='mount'||!/catapult|bolt/.test(u.spec.k||'')){
     if(!u.target){u.wait-=dt;if(u.wait<=0&&!u.aiHold){const a=Math.random()*TAU,r=3+Math.random()*9;u.target={x:u.home.x+Math.cos(a)*r,z:u.home.z+Math.sin(a)*r}}}
-    else{const dx=u.target.x-u.pos.x,dz=u.target.z-u.pos.z,d=Math.hypot(dx,dz);if(d<.4){u.target=null;u.wait=2+Math.random()*6;if(u.path&&u.path.length){u.target=u.path.shift();u.wait=0}}else{const st=Math.min(d,speed*dt);u.pos.x+=dx/d*st;u.pos.z+=dz/d*st;
-      const want=Math.atan2(dx,-dz);let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*5)}}}
+    else{const dx=u.target.x-u.pos.x,dz=u.target.z-u.pos.z,d=Math.hypot(dx,dz);if(d<.4){u.target=null;u.wait=2+Math.random()*6;if(u.path&&u.path.length){u.target=u.path.shift();u.wait=0}}else{// near the player, src/ai/steer.ts (Yuka) steers: arrive + separation, so crowds and packs spread instead of stacking
+      if(!(window.GG_STEER&&window.GG_STEER(c,u,dt,speed))){const st=Math.min(d,speed*dt);u.pos.x+=dx/d*st;u.pos.z+=dz/d*st;
+      const want=Math.atan2(dx,-dz);let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*5)}}}}
   const moving=!!u.target;c.position.set(u.pos.x,groundH(w,u.pos.x,u.pos.z)+(u.slime?Math.abs(Math.sin(u.t*3))*.5*(moving?1:.3):0),-u.pos.z);c.rotation.y=u.yaw;
   if(u.mixer&&u.acts){const want=moving?u.acts.walk:u.acts.idle;if(u.cur!==want){if(u.cur)u.cur.fadeOut(.25);want.reset().fadeIn(.25).play();u.cur=want}u.mixer.update(dt)}
   if(u.gait)gaitTick(u.gait,dt,moving?(u.combat||(u.run||1)>1.5?2:1):0);if(u.toonObj)animateAny(u.toonObj,u.t*7,moving?(u.combat?2:1):0);if(u.dragonObj)dragonTick(u.dragonObj,dt,moving?1:0,false)}
@@ -2366,9 +2373,10 @@ function tickPeers(dt){if(!room)return;presT-=dt;const playing=CH&&level==='grou
   const v=new V3();for(const [,pm] of peerModels){v.set(pm.x,groundH(groundWorld,pm.x,pm.z)+2.4,-pm.z).project(cam);const on=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;pm.el.hidden=!on;if(on){pm.el.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}}}
 const EMOTES={dance:'dances',sit:'sits down',taunt:'lets out a battle cry',wave:'waves',point:'points',flex:'flexes',strut:'struts',look:'looks around',cheer:'cheers',spin:'spins'};
 function chatSend(text){text=text.trim();if(!text)return;if(text[0]==='/'){const [cmd,...rest]=text.slice(1).split(/\s+/);const c=cmd.toLowerCase();
-    if(c==='help')return mmLog('Emotes: /'+Object.keys(EMOTES).join(' /')+' /stand · /walk <style> · Space jump · Shift+M planet map and waypoints · L codex · 1-0 abilities · Tab target · B command mode · right-click mouselook · O missions','sys');
+    if(c==='help')return mmLog('Emotes: /'+Object.keys(EMOTES).join(' /')+' /stand · /unstuck · /walk <style> · Space jump · Shift+M planet map and waypoints · L codex · 1-0 abilities · Tab target · B command mode · right-click mouselook · O missions','sys');
     if(EMOTES[c]){if(play.model)toonOneShot(play.model,c);mmLog(`${CH.name} ${EMOTES[c]}.`,'chat');room&&room.emit('emote',{e:c}).catch(()=>{});return}
     if(c==='stand'){if(play.model&&play.model.userData.mixer){play.model.userData.once=0}return}
+    if(c==='unstuck'){const s=window.GG_PHYSICS&&window.GG_PHYSICS.unstickNow&&window.GG_PHYSICS.unstickNow();return mmLog(s?(s.moved?`Moved you ${s.moved.toFixed(1)} m to open ground.`:'You are already standing in the open.'):'No open ground found nearby; try travelling.','sys')}
     return mmLog(`Unknown command /${c}. Try /help.`,'sys')}
   mmLog(text,'chat',CH?CH.name:'You');if(room)room.emit('chat',{n:CH?CH.name:'Traveler',m:text.slice(0,200)}).catch(e=>{if(e&&e.code==='not_permitted')mmLog('Only people with edit access can chat in this galaxy.','sys')})}
 $('#mmChatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){chatSend(e.target.value);e.target.value='';e.target.blur();e.preventDefault()}else if(e.key==='Escape'){e.target.blur()}e.stopPropagation()});
@@ -4113,7 +4121,7 @@ WORLDS=ORDER.filter(id=>BO.worlds[id]||CORE3.worlds.some(w=>w.id===id)).map(id=>
   const pl=buildoutPlacements(id).concat(c3?c3.placements:[]);const w=finalizeWorld(id,pl,true,c3?c3.pois:null);addTrainers(w);return w});
 // the nine realms are the 3x3 sector layout (LOD and server interest), not worlds on the galaxy map
 WORLDS.push(buildRealmWorld(HOTH));
-WORLDS.forEach(w=>{curatePois(w);deployCamps(w)});
+WORLDS.forEach(w=>{curatePois(w);if(!(window.GG_WORLDDB&&window.GG_WORLDDB.apply(w)))deployCamps(w)}); // src/world/registry.ts: the World DB deploys a planet it has; else procedural
 WORLDS.forEach(w=>{if(PLANET_NAMES[w.id])w.name=PLANET_NAMES[w.id]}); // display names; ids stay as data keys
 buildGalaxy();spawnGalaxyWhales();applyQuality();resize();setLevel('galaxy');ctl.target.set(0,0,0);ctl.dist=620;ctl.phi=.95;ctl.theta=.4;applyOrbit();
 requestAnimationFrame(frame);/* ================= Guns: sci-fi pistols and rifles from the Grudge ObjectStore, KayKit + UAL ranged animations =================
@@ -5456,11 +5464,11 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},
-      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
+      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},dailyRoute:()=>{dailyRoute=make(dailyRoute)},navPath:()=>{navPath=make(navPath)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
     if(!W[name])throw new Error('GG_BRIDGE.wrap: unknown '+name);W[name]()}};
 window.dispatchEvent(new Event('gg:bridge'));
 

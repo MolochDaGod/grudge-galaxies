@@ -1,0 +1,590 @@
+{
+ "schema": 1,
+ "id": "lok",
+ "name": "Scoria",
+ "towns": [
+  {
+   "id": "lok.scoria-nyx-stronghold",
+   "name": "Scoria Nyx Stronghold",
+   "ref": "Scoria Nyx Stronghold",
+   "x": 436,
+   "z": 5120,
+   "r": 429,
+   "src": "core3"
+  },
+  {
+   "id": "lok.scoria-legion-outpost",
+   "name": "Scoria Legion Outpost",
+   "ref": "Scoria Legion Outpost",
+   "x": -1920,
+   "z": -3084,
+   "r": 201,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "lok.kragmaw-town",
+   "name": "Kragmaw Town",
+   "ref": "Kragmaw Town",
+   "archetype": "wild",
+   "x": -72,
+   "z": 2700.3,
+   "r": 90.7,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "lok.cutthroat-hollow",
+   "name": "Cutthroat Hollow",
+   "archetype": "bandit",
+   "x": 2643.57,
+   "z": -1946.53,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2637.88,
+     "z": -1947.94,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2645.09,
+     "z": -1960.24,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2659.47,
+     "z": -1922.81,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2636.41,
+     "z": -1926.66,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2623.39,
+     "z": -1931.2,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": 2644.67,
+     "z": -1939.13,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2615.42,
+     "z": -1950.79,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2625.56,
+     "z": -1957.56,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2652.19,
+     "z": -1949.77,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2631.74,
+     "z": -1963.76,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2645.65,
+     "z": -1941.4,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2667.9,
+     "z": -1947.33,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2618.34,
+     "z": -1957.8,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2616.71,
+     "z": -1951.57,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_blood_razor_strong_pirate.iff",
+     "k": "npc",
+     "x": 2651.02,
+     "z": -1944.59,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_canyon_corsair_scout.iff",
+     "k": "npc",
+     "x": 2645.46,
+     "z": -1937.97,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+     "k": "npc",
+     "x": 2631.33,
+     "z": -1939.97,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_canyon_corsair_scout.iff",
+     "k": "npc",
+     "x": 2637.3,
+     "z": -1954.58,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+     "k": "npc",
+     "x": 2646.21,
+     "z": -1952.98,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "lok.smugglers-rest",
+   "name": "Smugglers' Rest",
+   "archetype": "bandit",
+   "x": -2065.94,
+   "z": -6655.4,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2070.74,
+     "z": -6668.39,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2043.54,
+     "z": -6659.93,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2059.27,
+     "z": -6646.26,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2062.62,
+     "z": -6637.93,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -2085.36,
+     "z": -6649.6,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -2079.54,
+     "z": -6648.26,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2085.98,
+     "z": -6671.96,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2072.33,
+     "z": -6631.42,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2078.86,
+     "z": -6648.86,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -2065.69,
+     "z": -6650.32,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2066.67,
+     "z": -6668.44,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2047.38,
+     "z": -6676.55,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2052.86,
+     "z": -6675.07,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -2058.35,
+     "z": -6659.68,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_blood_razor_strong_pirate.iff",
+     "k": "npc",
+     "x": -2055.39,
+     "z": -6653.09,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_canyon_corsair_scout.iff",
+     "k": "npc",
+     "x": -2064.15,
+     "z": -6648.75,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+     "k": "npc",
+     "x": -2078.4,
+     "z": -6649.86,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_canyon_corsair_scout.iff",
+     "k": "npc",
+     "x": -2077.19,
+     "z": -6667.39,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_blood_razor_weak_pirate.iff",
+     "k": "npc",
+     "x": -2059.94,
+     "z": -6667.34,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "lok.witchfire-ring",
+   "name": "Witchfire Ring",
+   "archetype": "dark",
+   "x": -2106.25,
+   "z": -4268.93,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2081.5,
+     "z": -4268.93,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2093.87,
+     "z": -4247.5,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2118.62,
+     "z": -4247.5,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2131,
+     "z": -4268.93,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2118.62,
+     "z": -4290.37,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": -2093.87,
+     "z": -4290.37,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -2135.74,
+     "z": -4266.08,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": -2082.08,
+     "z": -4284.92,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": -2089.1,
+     "z": -4267.58,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -2107.83,
+     "z": -4252.21,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": -2117.1,
+     "z": -4271.87,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": -2103.91,
+     "z": -4278.85,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "lok.specimen-station",
+   "name": "Specimen Station",
+   "archetype": "research",
+   "x": -4207.83,
+   "z": -4939.27,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4210.78,
+     "z": -4963.82,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4202.93,
+     "z": -4918.6,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -4209.04,
+     "z": -4920.01,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": -4232.52,
+     "z": -4934.49,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -4206.23,
+     "z": -4944.53,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -4203.18,
+     "z": -4923.71,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4222.51,
+     "z": -4940.29,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4230.67,
+     "z": -4939.2,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -4198.13,
+     "z": -4956.65,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": -4200.46,
+     "z": -4937.64,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -4208.25,
+     "z": -4930.03,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": -4214.74,
+     "z": -4939.78,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -4206.04,
+     "z": -4947.81,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "lok.downed-blood-reaver-transport",
+   "name": "Downed Blood Reaver Transport",
+   "ref": "Downed Blood Reaver Transport",
+   "cat": "crash",
+   "x": 3633,
+   "z": 2191.7,
+   "r": 229.1,
+   "src": "core3"
+  },
+  {
+   "id": "lok.canyon-corsairs-stronghold",
+   "name": "Canyon Corsairs Stronghold",
+   "ref": "Canyon Corsairs Stronghold",
+   "cat": "military",
+   "x": -3836.6,
+   "z": -3873.3,
+   "r": 144.8,
+   "src": "core3"
+  },
+  {
+   "id": "lok.kragmaw-skeleton",
+   "name": "Kragmaw Skeleton",
+   "ref": "Kragmaw Skeleton",
+   "cat": "ruin",
+   "x": 4562,
+   "z": -1156,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "lok.the-ember-throat",
+   "name": "The Ember Throat",
+   "ref": "The Ember Throat",
+   "cat": "landmark",
+   "x": 3091,
+   "z": -4638,
+   "r": 40,
+   "src": "core3"
+  },
+  {
+   "id": "lok.the-kneeling-giant",
+   "name": "The Kneeling Giant",
+   "ref": "The Kneeling Giant",
+   "cat": "lore",
+   "x": 3600,
+   "z": 2800,
+   "r": 40,
+   "sub": "Ancient Machine",
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

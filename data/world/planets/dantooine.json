@@ -1,0 +1,590 @@
+{
+ "schema": 1,
+ "id": "dantooine",
+ "name": "Dawnreach",
+ "towns": [
+  {
+   "id": "dantooine.dawnreach-mining-outpost",
+   "name": "Dawnreach Mining Outpost",
+   "ref": "Dawnreach Mining Outpost",
+   "x": -622,
+   "z": 2488,
+   "r": 400,
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.dawnreach-pirate-outpost",
+   "name": "Dawnreach Pirate Outpost",
+   "ref": "Dawnreach Pirate Outpost",
+   "x": 1588,
+   "z": -6390,
+   "r": 400,
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.legion-outpost",
+   "name": "Legion Outpost",
+   "ref": "Legion Outpost",
+   "x": -4224,
+   "z": -2400,
+   "r": 350,
+   "src": "core3"
+  }
+ ],
+ "camps": [
+  {
+   "id": "dantooine.dunari-village-south-west",
+   "name": "Dunari Village (south-west)",
+   "ref": "Dunari Village (south-west)",
+   "archetype": "wild",
+   "x": -3148.3,
+   "z": -2666.8,
+   "r": 500,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.dunari-village-west",
+   "name": "Dunari Village (west)",
+   "ref": "Dunari Village (west)",
+   "archetype": "wild",
+   "x": -7185,
+   "z": -883,
+   "r": 60,
+   "props": [],
+   "garrison": [],
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.outlaw-gulch",
+   "name": "Outlaw Gulch",
+   "archetype": "bandit",
+   "x": -5327.95,
+   "z": -6386.97,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5308.7,
+     "z": -6406.08,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5322.42,
+     "z": -6380.99,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5320.16,
+     "z": -6404.62,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5352.22,
+     "z": -6383.11,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5321.33,
+     "z": -6387.55,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": -5329.9,
+     "z": -6414.46,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5341.61,
+     "z": -6393.09,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5326.22,
+     "z": -6392.3,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5329.58,
+     "z": -6356.45,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5321.5,
+     "z": -6396.85,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5331.28,
+     "z": -6389.85,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5329.44,
+     "z": -6396.51,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5309.18,
+     "z": -6387.67,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": -5354.77,
+     "z": -6398.75,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dantari_battlelord.iff",
+     "k": "npc",
+     "x": -5311.44,
+     "z": -6384.35,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_mokk_hunter.iff",
+     "k": "npc",
+     "x": -5326.33,
+     "z": -6380.8,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dantari_raider.iff",
+     "k": "npc",
+     "x": -5344.18,
+     "z": -6379.95,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_mokk_hunter.iff",
+     "k": "npc",
+     "x": -5336.98,
+     "z": -6394.53,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dantari_raider.iff",
+     "k": "npc",
+     "x": -5321.64,
+     "z": -6398.5,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "dantooine.smugglers-rest",
+   "name": "Smugglers' Rest",
+   "archetype": "bandit",
+   "x": 2868.17,
+   "z": 4707.1,
+   "r": 45,
+   "sub": "Bandit camp",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2856.14,
+     "z": 4695.14,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2863.62,
+     "z": 4689.83,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2866.79,
+     "z": 4700.24,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2881.21,
+     "z": 4728.41,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": 2874.2,
+     "z": 4686.14,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": 2875.73,
+     "z": 4727.03,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2871.96,
+     "z": 4708.83,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2849.47,
+     "z": 4698.95,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2872.59,
+     "z": 4717.72,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": 2866.06,
+     "z": 4692.84,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2858.59,
+     "z": 4710.15,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2862.4,
+     "z": 4700.09,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2872.37,
+     "z": 4707.1,
+     "y": 0,
+     "r": 6
+    },
+    {
+     "t": "object/static/structure/military/shared_barricade_wood_s01.iff",
+     "x": 2875.77,
+     "z": 4705.9,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dantari_battlelord.iff",
+     "k": "npc",
+     "x": 2878.23,
+     "z": 4709.41,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_mokk_hunter.iff",
+     "k": "npc",
+     "x": 2871.17,
+     "z": 4717.12,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dantari_raider.iff",
+     "k": "npc",
+     "x": 2862.72,
+     "z": 4710.78,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_mokk_hunter.iff",
+     "k": "npc",
+     "x": 2864.07,
+     "z": 4702.69,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dantari_raider.iff",
+     "k": "npc",
+     "x": 2871.88,
+     "z": 4697.04,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "dantooine.shadow-circle",
+   "name": "Shadow Circle",
+   "archetype": "dark",
+   "x": 68.22,
+   "z": 841.43,
+   "r": 45,
+   "sub": "Dark mage circle",
+   "props": [
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 92.97,
+     "z": 841.43,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 80.6,
+     "z": 862.87,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 55.85,
+     "z": 862.87,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 43.47,
+     "z": 841.43,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 55.85,
+     "z": 820,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/ruins/shared_ruin_column_broken_s01.iff",
+     "x": 80.6,
+     "z": 820,
+     "y": 0,
+     "r": 3
+    },
+    {
+     "t": "object/static/structure/general/shared_campfire_logs_smoldering.iff",
+     "x": 71.89,
+     "z": 849.26,
+     "y": 0,
+     "r": 1.5
+    },
+    {
+     "t": "object/static/structure/general/shared_monolith_ancient_s01.iff",
+     "x": 79.8,
+     "z": 825.28,
+     "y": 0,
+     "r": 6
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_dark_acolyte.iff",
+     "k": "npc",
+     "x": 85.22,
+     "z": 843.26,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": 67.96,
+     "z": 854.3,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_adept.iff",
+     "k": "npc",
+     "x": 60.25,
+     "z": 840.12,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_dark_side_savage.iff",
+     "k": "npc",
+     "x": 70.53,
+     "z": 832.81,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  },
+  {
+   "id": "dantooine.abandoned-lab",
+   "name": "Abandoned Lab",
+   "archetype": "research",
+   "x": -5833.92,
+   "z": 5513.14,
+   "r": 38,
+   "sub": "Rogue research post",
+   "props": [
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5811.37,
+     "z": 5506.67,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5859.37,
+     "z": 5511.03,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_camp_tent_s01.iff",
+     "x": -5852.45,
+     "z": 5510.5,
+     "y": 0,
+     "r": 4
+    },
+    {
+     "t": "object/static/structure/general/shared_antenna_tatt_style_1.iff",
+     "x": -5845.77,
+     "z": 5503.43,
+     "y": 0,
+     "r": 1
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -5830.41,
+     "z": 5508.16,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_generator_s01.iff",
+     "x": -5845.1,
+     "z": 5498.29,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5849.28,
+     "z": 5517.85,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5841.67,
+     "z": 5497.24,
+     "y": 0,
+     "r": 2
+    },
+    {
+     "t": "object/static/structure/general/shared_crate_stack_s01.iff",
+     "x": -5832.93,
+     "z": 5498.22,
+     "y": 0,
+     "r": 2
+    }
+   ],
+   "garrison": [
+    {
+     "t": "object/mobile/shared_rogue_probe_droid.iff",
+     "k": "npc",
+     "x": -5818.92,
+     "z": 5518.54,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -5836.44,
+     "z": 5519.3,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher.iff",
+     "k": "npc",
+     "x": -5839.75,
+     "z": 5510.94,
+     "r": 1
+    },
+    {
+     "t": "object/mobile/shared_rogue_researcher_guard.iff",
+     "k": "npc",
+     "x": -5833.43,
+     "z": 5505.1,
+     "r": 1
+    }
+   ],
+   "src": "deployed"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "dantooine.morrok-stronghold",
+   "name": "Morrok Stronghold",
+   "ref": "Morrok Stronghold",
+   "cat": "military",
+   "x": -7047.1,
+   "z": -3326.7,
+   "r": 64.3,
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.warden-temple",
+   "name": "Warden Temple",
+   "ref": "Warden Temple",
+   "cat": "ruin",
+   "x": 4195,
+   "z": 5203,
+   "r": 60,
+   "src": "core3"
+  },
+  {
+   "id": "dantooine.insurgent-base",
+   "name": "Insurgent Base",
+   "ref": "Insurgent Base",
+   "cat": "military",
+   "x": -6836,
+   "z": 5520,
+   "r": 60,
+   "src": "core3"
+  }
+ ],
+ "structures": []
+}

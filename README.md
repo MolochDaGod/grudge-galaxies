@@ -7,14 +7,36 @@ src/       Vite + TypeScript modules (three r185 compat, Rapier physics, mount r
 public/    runtime files copied as-is into dist/: legacy/game.js, kits/, anim.js, config.js
 dist/      the built game (npm run build), a static site for any host
 server/    Node backend for Railway: character saves, Grudge ID check and the multiplayer lobby
-tools/     build and check scripts (asset intake, clip packing, prefab bake, verify_play)
+tools/     build and check scripts (asset intake, clip packing, prefab bake, verify_play, world DB CLI)
+data/world World DB: towns, camps, structures and game-loop rules per planet (docs/WORLD_DB.md)
 ```
+
+**World DB.** What each planet deploys (towns, camps and garrisons, extra buildings, colony and raid rules) is data in
+`data/world/`, edited and checked with `npm run world -- <command>` and published live to the backend. See
+[docs/WORLD_DB.md](docs/WORLD_DB.md).
+
+**Navigation.** NPCs path on a Recast/Detour navmesh streamed in 32 m tiles around the player, built in a Web Worker from
+the same solids the physics uses and cached in IndexedDB (`src/nav/`, `?navdebug` to see it). Engine review and roadmap:
+[docs/ENGINE_AND_NAV.md](docs/ENGINE_AND_NAV.md).
 
 Licensed store packs (Asset Store, CraftPix, Toon RTS, Quaternius Fantasy Races) live in `public/kits/store/`, which is
 git-ignored. A build from a fresh clone runs without them: store mounts and animals fall back to the owned stand-ins.
 
 The game runs without the backend too: leave `dist/config.js` empty and characters are saved in the
 player's browser, with no multiplayer.
+
+## Deploy at a glance (one path)
+
+| What | Where | How it deploys |
+| --- | --- | --- |
+| **Game client (production)** | https://molochdagod.github.io/grudge-galaxies/ | `.github/workflows/pages.yml` on every push to `main`: `npm ci`, `npm run build` (World DB build, typecheck, Vite), publishes `dist/`. This is the only workflow that publishes to Pages. |
+| Game client (optional mirror) | Cloudflare Pages | `.github/workflows/deploy-frontend.yml`, only when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set (it skips otherwise); it also syntax-checks the server on every push |
+| Backend (saves, lobby, World DB revisions) | Railway, root directory `server` | Railway's GitHub integration on push to `main` (section 1) |
+| Playtest with built-in multiplayer | claude.ai artifact | published from `dist/` by hand |
+
+`main` is the single source: work happens on branches and reaches players only through a merge to `main`. Repo
+**Settings → Pages → Source** must be **GitHub Actions**; with *Deploy from a branch*, GitHub also publishes the raw
+repository and players can get a blank page.
 
 ## 1. Backend on Railway
 
@@ -59,7 +81,10 @@ that step is skipped, so use one method or the other. The workflow also syntax-c
 | `GET/PUT/DELETE /api/docs?path=data/users/<id>/chars&id=<char>` | character saves; a player can only touch their own folder |
 | `WS /ws` | lobby: presence 4×/s (positions only for players on the same planet), chat and emotes |
 
-Every `/api` call sends `Authorization: Bearer <token>` (32–4096 chars of `A-Za-z0-9_.-`); calls without one get 401.
+World DB revisions: `GET /api/world/manifest`, `/api/world/bundle`, `/api/world/revisions` are public; `PUT /api/world/bundle`
+and `POST /api/world/rollback` need `Authorization: Bearer <WORLD_ADMIN_KEY>` (see docs/WORLD_DB.md).
+
+Every other `/api` call sends `Authorization: Bearer <token>` (32–4096 chars of `A-Za-z0-9_.-`); calls without one get 401.
 CORS allows `GET, PUT, DELETE, OPTIONS` from `CORS_ORIGIN` (default `*`); the socket refuses other origins.
 
 | Variable | Default | Use |
@@ -70,6 +95,8 @@ CORS allows `GET, PUT, DELETE, OPTIONS` from `CORS_ORIGIN` (default `*`); the so
 | `CORS_ORIGIN` | `*` | allowed site addresses, comma separated |
 | `GRUDGE_ID_URL` | `https://id.grudge-studio.com` | Grudge ID service that checks account tokens |
 | `SAVE_FILE` | `./saves.json` | file store path when there is no database |
+| `WORLD_ADMIN_KEY` | none | 24+ character secret that allows publishing World DB revisions; publishing is off without it |
+| `WORLD_FILE` | `./world.json` | World DB revisions when there is no database |
 
 Limits: 256 KB per save, 64 saves per folder, 20 writes per 10 s per player, 40 socket messages per second,
 chat lines up to 240 characters. Dead sockets are dropped after 30 s without a pong.
@@ -81,9 +108,10 @@ The client is a Vite + TypeScript project on **three.js r185** (see `docs/MIGRAT
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # tsc --noEmit && vite build -> dist/ (what Pages, Cloudflare and the claude.ai artifact serve)
-npm run check      # typecheck + vitest
-node tools/verify_play.cjs              # scripted play-through of dist/ in headless Chromium (28 checks)
+npm run build      # World DB build, tsc --noEmit, vite build -> dist/ (what Pages, Cloudflare and the claude.ai artifact serve)
+npm run check      # World DB check + typecheck + vitest (148 tests)
+node tools/verify_play.cjs              # scripted play-through of dist/ in headless Chromium (32 checks; 4 need the store packs)
+npm run world -- check                  # World DB: validate; see docs/WORLD_DB.md for add/move/publish/rollback
 node tools/asset_intake.mjs in.glb --out out.glb [--height m]   # make a downloaded GLB game-ready (metres, meshopt, WebP)
 ```
 
@@ -102,12 +130,8 @@ Two ways to put the game in front of testers:
 - **claude.ai artifact (multiplayer + cloud saves built in):** share the artifact link. Testers sign in to claude.ai and play;
   chat, emotes, presence and saves work with no server. Bug reports (F8) are stored in the artifact's database.
 - **GitHub Pages (static, no account needed):** `.github/workflows/pages.yml` publishes `dist/` to
-  `https://molochdagod.github.io/grudge-galaxies/` on every push. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
-  If Source is still *Deploy from a branch*, GitHub also publishes the raw repo on every push ("pages build and deployment"),
-  and whichever finishes last is what players get: a blank page that loads `./src/main.ts`. Check with the page source:
-  the built site loads `./assets/index-*.js`. Until Source is switched, rerun "Playtest build on GitHub Pages" from the
-  Actions tab after a push. `.github/workflows/static.yml` also uploads the raw repo; it shares the `pages` concurrency
-  group, so it is normally cancelled, but it is safest set to manual only.
+  `https://molochdagod.github.io/grudge-galaxies/` on every push to `main` (see "Deploy at a glance"). Check a deploy
+  with the page source: the built site loads `./assets/index-*.js`, never `./src/main.ts`.
   Without a backend address in `dist/config.js` it runs single-player with saves in the browser; add the Railway URL
   (section 1) for multiplayer and accounts.
 
@@ -115,7 +139,29 @@ In the playtest build: **F8** files a report (screenshot, planet, position, anim
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
 
-## Changes in this update (28 Nov, merged to `main` 8 Dec)
+## Changes of 26 Dec
+
+- **Living colonies**: every city and camp runs an hourly economy (work shifts, trade, food, morale, security, raids at
+  2 am by the nearest camp, growth at dawn), saved per planet and caught up while you are away; townsfolk follow it
+  (work, market, tavern, rest, curfew). A settlement card shows the town you are in.
+- **NPC steering** (Yuka): arrive, separation and herd cohesion for creatures near the player.
+- **World DB** (`data/world/`, `npm run world`): towns, camps with exact garrisons, landmarks, structures and game-loop
+  rules per planet as validated data; server revisions with publish and rollback (`WORLD_ADMIN_KEY`).
+  [docs/WORLD_DB.md](docs/WORLD_DB.md)
+- **Navmesh** (Recast/Detour): 32 m tiles streamed round the player from the physics solids, built in a worker, cached
+  in IndexedDB; townsfolk path through doors, creatures path round obstacles. [docs/ENGINE_AND_NAV.md](docs/ENGINE_AND_NAV.md)
+- **Spawn safety**: nobody stays inside a mesh. The physics guard moves a player found inside solids to the nearest open
+  ground (travel, login, respawn, carts); `/unstuck` in chat; oversized kits are held to their SWG footprint (a 2 m
+  mineral crate was drawn as an 8 m mine at Dathomir's starport).
+- **Deploy**: one Pages workflow (`static.yml`, which published the raw repo, is removed).
+
+## Physics lag fix (8 Dec)
+
+The biggest city on Sarrak built 103,006 physics colliders. Kit colliders now stream in around the player, one instance at
+a time (about 4,400 at once); baked props are merged to 6 boxes or fewer; and NPC wall checks skip the terrain. The physics
+step there went from 57 ms to about 1 ms.
+
+## Changes of 28 Nov (merged to `main` 8 Dec)
 
 - **Trees:** every tree is a real species chosen by biome, 4–30 m tall (`TREE_H`), with baked impostors for distant trees and
   trunk colliders sized from the height; SWG tree and orchard placements are planted too.
@@ -168,7 +214,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
   night; farmers harvest and water; undead NPCs slump and claw. New emotes `/yes /no /foldarms /comlink /lean /eat /getup /chop /harvest`.
 - **Actions finally animated:** kneel and dig while sampling, tinker while crafting, pick up when skinning, eat or inject from
   the action bar, get up after cloning, swim in deep water, drive the horse cart.
-- **Ultimate Space Kit + Sci-fi Turrets** (Quaternius, CC0): alien trees on Dathomir, Lok, Mustafar and the jungles and swamps;
+- **Ultimate Space Kit + Sci-fi Turrets** (Quaternius, CC0): alien trees on Crimsona, Scoria, Pyraxis and the jungles and swamps;
   xeno brutes, wasps and mites and stray war droids as huntable wildlife; SWG turrets now vary between five turret models;
   starports get parked ships, a rover and two defence turrets.
 - **Space backdrops:** Kenney space skyboxes (CC0) behind the galaxy, system and planet views.
@@ -202,7 +248,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
 
 - **Sectors, not realms:** the nine realm worlds are gone from the galaxy map. The 3x3 layout is now an invisible
   sector split of every planet (about 5.5 km a side) that the server uses for interest: players get full positions
-  only from their own and bordering sectors on the same planet. Characters saved on a realm move to Tatooine.
+  only from their own and bordering sectors on the same planet. Characters saved on a realm move to Sarrak.
 - **Waypoints and planet map:** Shift+M (or the map button) opens the planet map with towns, roads, travel points,
   a coordinate grid and your position. Click to drop a waypoint, click a town or port to mark it, right-click to delete,
   wheel to zoom, drag to pan. Each character keeps up to 40 named, coloured waypoints across planets. Active ones show
@@ -210,7 +256,7 @@ World layout data credit: SWGEmu Core3 and ProjectSWG Holocore (open-source emul
   off-screen), a compass tick and a minimap diamond. Routes and "find trainer" drop an orange navigation waypoint
   that clears when you arrive.
 - **Performance:** building kits are split into 640 m map cells and only cells near and in front of the camera
-  are drawn (Tatooine went from about 5.5 million to 1.3 million triangles per frame). Draw distance follows the
+  are drawn (Sarrak went from about 5.5 million to 1.3 million triangles per frame). Draw distance follows the
   Low / Medium / High quality setting.
 - **Hunting:** wild animals (not farm stock or town dogs) can be hunted with auto-attack or any damage ability.
   Prey bolt when hit, predators and their pack fight back, and kills give meat, hide and bone from the planet's

@@ -8,6 +8,8 @@
 import './three-compat';
 import './combat/runtime';
 import './lore/registry';
+// World DB (data/world): towns, camps, structures and game-loop rules; the legacy boot deploys each planet from it
+import './world/registry';
 
 function loadClassic(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -31,6 +33,11 @@ import('./script/runtime').then((m) => m.installScripts()).catch((e) => console.
 // F interactions: townsfolk by role, travel pads, harvesters, corpses, nodes, terminals
 import('./interact/interact').then((m) => m.installInteract()).catch((e) => console.warn('interactions unavailable', e));
 import('./buildings/runtime').then((m) => m.installBuildings()).catch((e) => console.warn('generated buildings unavailable', e));
+// Yuka steering for NPCs near the player (arrive + separation + herd cohesion) and living colonies (economy, shifts, raids)
+// Recast/Detour navmesh: streaming 32 m tiles built in a worker from the physics solids; NPC paths and steering use it
+import('./nav/runtime').then((m) => m.installNav()).catch((e) => console.warn('navmesh unavailable', e));
+import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('steering unavailable', e));
+import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));
