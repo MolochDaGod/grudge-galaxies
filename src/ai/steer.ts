@@ -116,7 +116,10 @@ export async function installSteer() {
     if (Math.abs(v.position.x - u.pos.x) > 0.05 || Math.abs(v.position.z - u.pos.z) > 0.05) v.position.set(u.pos.x, 0, u.pos.z);
     v.maxSpeed = speed;
     v.maxForce = speed * 9;
-    s.arrive.target.set(u.target.x, 0, u.target.z);
+    // the navmesh (src/nav/runtime.ts) turns a blocked straight line into the next corner of a path round the obstacle
+    const NAV = (window as any).GG_NAV, aim = NAV && NAV.ready ? NAV.aim(c, u) : u.target;
+    s.arrive.target.set(aim.x, 0, aim.z);
+    const px0 = v.position.x, pz0 = v.position.z;
     // packs and herds hold together while travelling, not while fighting in melee range
     const group = !u.combat && !!s.coh;
     if (s.coh) s.coh.active = group;
@@ -125,6 +128,11 @@ export async function installSteer() {
     em.updateNeighborhood(v);
     if (v.neighbors.length > steerStats.maxNeighbours) steerStats.maxNeighbours = v.neighbors.length;
     v.update(dt);
+    // keep the step on walkable ground: no pushing through walls, buildings or trees
+    if (NAV && NAV.ready) {
+      const ok = NAV.clamp(px0, pz0, v.position.x, v.position.z);
+      if (ok && (Math.abs(ok.x - v.position.x) > 1e-3 || Math.abs(ok.z - v.position.z) > 1e-3)) { v.position.x = ok.x; v.position.z = ok.z; v.velocity.x *= 0.5; v.velocity.z *= 0.5; }
+    }
     index(v);
     u.pos.x = v.position.x;
     u.pos.z = v.position.z;

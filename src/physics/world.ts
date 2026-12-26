@@ -69,6 +69,49 @@ function bakedFor(B: Bridge, kit: string): Bake | null {
   return ok;
 }
 
+
+/**
+ * The solid boxes of one kit instance, exactly as the physics builds them (baked boxes when the bake matches, else the
+ * part's bounding box; decals and non-finite shapes skipped). Shared with the navmesh (src/nav), so NPC paths and the
+ * player's collisions agree. Three.js world space.
+ */
+const _M = new THREE.Matrix4(), _pos = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _c = new THREE.Vector3(), _box = new THREE.Box3(), _half = new THREE.Vector3();
+export function instanceBoxes(im: THREE.InstancedMesh, i: number, bake: { boxes: number[][] } | null, cb: (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, q: THREE.Quaternion) => void): void {
+  if (bake) {
+    _M.fromArray((im.userData.inst as number[][])[i]);
+    _M.decompose(_pos, _q, _s);
+    if (Math.abs(_s.x * _s.y * _s.z) < 1e-6) return;
+    _q.normalize();
+    for (const [cx, cy, cz, hx0, hy0, hz0] of bake.boxes) {
+      const hx = Math.abs(hx0 * _s.x), hy = Math.abs(hy0 * _s.y), hz = Math.abs(hz0 * _s.z);
+      if (hy < 0.05 || hx < 0.03 || hz < 0.03) continue;
+      _c.set(cx, cy, cz).applyMatrix4(_M);
+      if (![hx, hy, hz, _c.x, _c.y, _c.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
+      cb(_c.x, _c.y, _c.z, hx, hy, hz, _q);
+    }
+    return;
+  }
+  if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
+  _box.copy(im.geometry.boundingBox!);
+  const bc = _box.getCenter(new THREE.Vector3());
+  _box.getSize(_half).multiplyScalar(0.5);
+  im.getMatrixAt(i, _M);
+  _M.decompose(_pos, _q, _s);
+  if (_half.x * _half.y * _half.z < 1e-4 || Math.abs(_s.x * _s.y * _s.z) < 1e-6) return;
+  _q.normalize();
+  const hx = Math.abs(_half.x * _s.x), hy = Math.abs(_half.y * _s.y), hz = Math.abs(_half.z * _s.z);
+  if (hy < 0.12 || hx < 0.05 || hz < 0.05) return; // decals, flat trims: not worth a collider
+  const ctr = bc.multiply(_s).applyQuaternion(_q).add(_pos);
+  // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
+  if ([hx, hy, hz, ctr.x, ctr.y, ctr.z, _q.x, _q.y, _q.z, _q.w].every(Number.isFinite) && hx <= 2000 && hz <= 2000) cb(ctr.x, ctr.y, ctr.z, hx, hy, hz, _q);
+}
+
+/** for the navmesh: the bake to use for a kit mesh (null = bounding boxes), and whether this part adds nothing */
+export function kitBakeFor(B: Bridge, im: THREE.InstancedMesh): { bake: Bake | null; skip: boolean } {
+  const kit = im.userData.kit as string | undefined, bake = kit ? bakedFor(B, kit) : null;
+  return { bake, skip: !!bake && im.userData.part !== 0 };
+}
+
 let ready = false;
 export async function initPhysics(): Promise<void> {
   if (ready) return;
@@ -190,36 +233,9 @@ export class PlanetPhysics {
         }
         if (far > IN2 + 2 * STREAM_IN * r + r * r) continue;
         const cols: RAPIER.Collider[] = [];
-        if (bake) {
-          M.fromArray((im.userData.inst as number[][])[i]);
-          M.decompose(pos, q, s);
-          if (Math.abs(s.x * s.y * s.z) >= 1e-6) {
-            q.normalize();
-            for (const [cx, cy, cz, hx0, hy0, hz0] of bake.boxes) {
-              const hx = Math.abs(hx0 * s.x), hy = Math.abs(hy0 * s.y), hz = Math.abs(hz0 * s.z);
-              if (hy < 0.05 || hx < 0.03 || hz < 0.03) continue;
-              c.set(cx, cy, cz).applyMatrix4(M);
-              if (![hx, hy, hz, c.x, c.y, c.z].every(Number.isFinite) || hx > 2000 || hz > 2000) continue;
-              cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(c.x, c.y, c.z).setRotation(q).setFriction(0.6)));
-            }
-          }
-        } else {
-          box.copy(im.geometry.boundingBox!);
-          const bc = box.getCenter(new THREE.Vector3());
-          box.getSize(half).multiplyScalar(0.5);
-          im.getMatrixAt(i, M);
-          M.decompose(pos, q, s);
-          if (half.x * half.y * half.z >= 1e-4 && Math.abs(s.x * s.y * s.z) >= 1e-6) {
-            q.normalize();
-            const hx = Math.abs(half.x * s.x), hy = Math.abs(half.y * s.y), hz = Math.abs(half.z * s.z);
-            if (hy >= 0.12 && hx >= 0.05 && hz >= 0.05) { // decals, flat trims: not worth a collider
-              const ctr = bc.multiply(s).applyQuaternion(q).add(pos);
-              // a NaN reaching Rapier panics inside WASM and poisons the whole world, so reject anything non-finite
-              if ([hx, hy, hz, ctr.x, ctr.y, ctr.z, q.x, q.y, q.z, q.w].every(Number.isFinite) && hx <= 2000 && hz <= 2000)
-                cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(ctr.x, ctr.y, ctr.z).setRotation(q).setFriction(0.6)));
-            }
-          }
-        }
+        instanceBoxes(im, i, bake, (cx, cy, cz, hx, hy, hz, q) => {
+          cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(cx, cy, cz).setRotation(q).setFriction(0.6)));
+        });
         cell.live.set(i, cols);
       }
     }

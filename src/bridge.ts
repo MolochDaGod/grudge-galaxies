@@ -60,7 +60,7 @@ export interface Bridge {
   floatMsg(m: string): void;
   wrap(
     name:
-      | 'updatePlay' | 'gameTick' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature' | 'dailyRoute'
+      | 'updatePlay' | 'gameTick' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature' | 'dailyRoute' | 'navPath'
       | 'useAbility' | 'makeMountObj' | 'killNpc' | 'huntKill' | 'openWin' | 'toggleEquip' | 'startSample' | 'tickInteract',
     make: (orig: (...a: any[]) => any) => (...a: any[]) => any,
   ): void;

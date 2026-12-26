@@ -11,5 +11,6 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     rollupOptions: { output: { manualChunks: { three: ['three'] } } },
   },
+  worker: { format: 'es' }, // the navmesh worker (src/nav/worker.ts) is an ES module
   server: { port: 5173 },
 });

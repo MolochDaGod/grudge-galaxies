@@ -15,6 +15,10 @@ data/world World DB: towns, camps, structures and game-loop rules per planet (do
 `data/world/`, edited and checked with `npm run world -- <command>` and published live to the backend. See
 [docs/WORLD_DB.md](docs/WORLD_DB.md).
 
+**Navigation.** NPCs path on a Recast/Detour navmesh streamed in 32 m tiles around the player, built in a Web Worker from
+the same solids the physics uses and cached in IndexedDB (`src/nav/`, `?navdebug` to see it). Engine review and roadmap:
+[docs/ENGINE_AND_NAV.md](docs/ENGINE_AND_NAV.md).
+
 Licensed store packs (Asset Store, CraftPix, Toon RTS, Quaternius Fantasy Races) live in `public/kits/store/`, which is
 git-ignored. A build from a fresh clone runs without them: store mounts and animals fall back to the owned stand-ins.
 

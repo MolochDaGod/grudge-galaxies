@@ -55,6 +55,14 @@ await T('steering',async()=>{const r=JSON.parse(await G(`(()=>{const S=window.GG
    let m=1e9;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)m=Math.min(m,Math.hypot(B[i].u.pos.x-B[j].u.pos.x,B[i].u.pos.z-B[j].u.pos.z));
    return JSON.stringify({hook:typeof S==='function',min:+m.toFixed(2),far:+Math.max(...B.map(b=>Math.hypot(px+20-b.u.pos.x,pz+20-b.u.pos.z))).toFixed(2)})})()`));
  ok('Yuka steering: a crowd sent to one spot spreads out (no two closer than 0.4 m) and settles around it',r.hook&&r.min>=.4&&r.far<6,r)});
+await T('navmesh',async()=>{for(let i=0;i<90;i++){const n=await G('JSON.stringify(window.GG_NAV?GG_NAV.stats.tiles:0)');if(+n>=12)break;await pg.waitForTimeout(2000)}
+  const r=JSON.parse(await G(`JSON.stringify((()=>{const N=window.GG_NAV,w=groundWorld;if(!N)return{none:true};let through=0,tried=0,round=null;
+   for(const P of w.genBuildings){if(!N.covered(P.x,P.z))continue;const toW=(lx,lz)=>({x:P.x+lx*P.cos+lz*P.sin,z:-(-P.z-lx*P.sin+lz*P.cos)});const st=toW(0,P.b.d/2+5);if(!N.covered(st.x,st.z))continue;
+    const rm=P.b.rooms[0],g=toW((rm.x0+rm.x1)/2,(rm.z0+rm.z1)/2);tried++;const p=N.path(st.x,st.z,g.x,g.z);if(p&&p.length)through++;
+    if(!round){const a=toW(-P.b.w,0),b=toW(P.b.w,0),s0=toW(P.b.w/2-1.5,-(P.b.d/2+0.7)),s1=toW(P.b.w/2-1.5,-(P.b.d/2-0.7));if(N.covered(a.x,a.z)&&N.covered(b.x,b.z)&&N.covered(s0.x,s0.z)){const c=N.clamp(s0.x,s0.z,s1.x,s1.z);round={blocked:N.blocked(a.x,a.z,b.x,b.z),stoppedShort:!!c&&Math.hypot(c.x-s1.x,c.z-s1.z)>0.5,legs:(N.path(a.x,a.z,b.x,b.z)||[]).length}}}}
+   return{tiles:N.stats.tiles,failed:N.stats.failed,tried,through,round}})())`));
+ ok('navmesh: tiles stream in round the player (Recast in a worker), paths lead from the street through the door into generated buildings, a wall stops a body and a blocked line routes round',
+   r.tiles>=12&&!r.failed&&r.tried>=2&&r.through>=Math.ceil(r.tried*0.6)&&r.round&&r.round.blocked&&r.round.stoppedShort&&r.round.legs>=2,r)});
 ok('no page errors',!errs.length,errs.slice(0,5));
 ok('no missing files'+(port==8797?' (store files absent by design)':''),!bad.filter(x=>!(port==8797?/kits\/store\//:/store\/town\.js/).test(x)).length,bad.slice(0,8));
 console.log(R.join('\n'));console.log('warnings:',[...new Set(warns)].slice(0,12));await b.close()})();
