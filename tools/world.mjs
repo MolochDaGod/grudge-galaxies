@@ -190,7 +190,8 @@ switch (cmd) {
   }
   case 'remove': {
     const c = cat(), p = loadPlanet(A._[0]), f = findAny(p, A._[1]);
-    if (f.s.src && f.s.src !== 'db' && f.s.src !== 'deployed') { f.s.disabled = true; save(p, c, `switched off ${f.s.id} (an SWG site stays in the raw layer; its DB deployment is off)`); }
+    if (f.s.src && f.s.src !== 'db' && f.s.src !== 'deployed' && f.k !== 'camps') die(`${f.s.id} is an SWG ${f.k.slice(0, -1)}: it cannot be removed (it is part of the raw layer); rename or resize it with set instead`);
+    if (f.s.src && f.s.src !== 'db' && f.s.src !== 'deployed') { f.s.disabled = true; save(p, c, `switched off ${f.s.id} (an SWG camp keeps its raw props; its DB garrison is off)`); }
     else { p[f.k].splice(f.i, 1); save(p, c, `removed ${f.s.id}`); }
     break;
   }
@@ -251,6 +252,10 @@ switch (cmd) {
     if (!server) die('--server <url> is required');
     const b = await (await fetch(server + '/api/world/bundle')).json();
     if (b.schema !== SCHEMA_VERSION) die('server bundle has schema ' + b.schema);
+    // nothing is written unless the whole revision is valid and every planet id is a plain key matching its entry
+    for (const [k, p] of Object.entries(b.planets || {})) if (!/^[a-z0-9_]{2,32}$/.test(k) || !p || p.id !== k) die(`refused: bad planet id ${JSON.stringify(k)}`);
+    const known = loadKnown(), bad = [...validateCatalog(b.catalog), ...Object.values(b.planets).flatMap((p) => validatePlanet(p, b.catalog, known))].filter((i) => i.level === 'error');
+    if (bad.length) { report(bad); die(`refused: the server revision has ${bad.length} error(s); nothing was written`); }
     write(path.join(CAT, 'camps.json'), b.catalog.camps); write(path.join(CAT, 'buildings.json'), b.catalog.buildings); write(path.join(CAT, 'loops.json'), b.catalog.loops);
     for (const p of Object.values(b.planets)) write(path.join(PL, p.id + '.json'), p);
     console.log(`pulled rev ${b.seq} (${b.rev}): ${Object.keys(b.planets).length} planets`);

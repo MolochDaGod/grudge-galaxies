@@ -47,6 +47,7 @@ describe('deployment tools', () => {
     const bad = (f: (p: Planet) => void, re: RegExp) => { const p = planet('tatooine'); f(p); expect(errors(p).map((e) => e.msg).join('\n')).toMatch(re); };
     bad((p) => { p.camps.push({ ...p.camps[0], id: p.camps[0].id }); }, /duplicate id/);
     bad((p) => { p.towns[0].r = -1; }, /radius/);
+    bad((p) => { p.towns[0].name = 'Ash<img src=x onerror=alert(1)>port'; }, /must not contain/);
     bad((p) => { p.towns[0].x = 99999; }, /outside the world/);
     bad((p) => { p.camps.push({ ...newCamp(p, cat, 'bandit'), x: p.towns[0].x, z: p.towns[0].z, props: [], garrison: [] }); }, /inside town/);
     bad((p) => { p.camps[0].archetype = 'nope'; }, /archetype nope/);

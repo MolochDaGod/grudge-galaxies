@@ -48,7 +48,7 @@ await T('physics',async()=>{const r=JSON.parse(await G(`JSON.stringify({grounded
 await T('colonies',async()=>{const r=JSON.parse(await G(`(()=>{const C=window.GG_COLONY,L=C.list,cities=L.filter(c=>c.kind==='city'),camps=L.filter(c=>c.kind==='camp');
    const q=groundWorld.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r)[0];play.x=q.x;play.z=q.z;const here=C.at(q.x,q.z);const p0=here?Object.values(here.pop).reduce((a,b)=>a+b,0):0;
    const ev=C.step(24*3);const d=here&&C.directive(here,'Laborer');
-   return JSON.stringify({cities:cities.length,camps:camps.length,here:!!here,p0,ev:ev.length,hour:here&&here.hour,dir:d&&d.goal,saved:!!localStorage.getItem('gg_colonies_v1:'+groundWorld.id)})})()`));
+   return JSON.stringify({cities:cities.length,camps:camps.length,here:!!here,p0,ev:ev.length,hour:here&&here.hour,dir:d&&d.goal,saved:!!localStorage.getItem('gg_colonies_v2:'+groundWorld.id)})})()`));
  ok('living colonies: every city and camp is a colony, 3 game days run (shifts, trade, raids, growth) and save',r.cities>=3&&r.camps>=3&&r.here&&r.p0>0&&r.hour>0&&r.dir&&r.saved,r)});
 await T('steering',async()=>{const r=JSON.parse(await G(`(()=>{const S=window.GG_STEER,px=play.x,pz=play.z,B=[];for(let i=0;i<10;i++){const u={pos:{x:px+3+i*.01,z:pz+3},target:{x:px+20,z:pz+20},yaw:0,spec:{scale:1},p:{g:{kind:'hostile',cat:'beasts'}}};B.push({h:{parent:G.ground,userData:u},u})}
    for(let f=0;f<60*30;f++)for(const b of B){const u=b.u;if(!u.target)continue;if(Math.hypot(u.target.x-u.pos.x,u.target.z-u.pos.z)<.4){u.target=null;continue}S(b.h,u,1/60,2.3)}

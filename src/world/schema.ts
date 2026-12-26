@@ -254,7 +254,8 @@ export function validateCatalog(c: Catalog): Issue[] {
   else {
     const C = L.colony;
     const rng = (path: string, v: unknown, a: number, b: number) => { if (!fin(v) || (v as number) < a || (v as number) > b) E('loops.' + path, `must be a number in ${a}..${b}, got ${v}`); };
-    rng('clock.daySeconds', L.clock?.daySeconds, 60, 86400);
+    // the game clock (legacy DAY_SECONDS) is not data-driven yet: refuse an edit that would silently do nothing
+    if (L.clock?.daySeconds !== 2400) E('loops.clock.daySeconds', 'must be 2400 (the game clock is fixed for now)');
     rng('colony.residentsPerNpc', C?.residentsPerNpc, 1, 50);
     rng('colony.raidRadius', C?.raidRadius, 0, 20000);
     rng('colony.catchUpHours', C?.catchUpHours, 0, 24 * 14);
@@ -300,6 +301,11 @@ export function validatePlanet(p: Planet, c: Catalog, known?: { templates?: Set<
     if (!str(s.id)) E(w, 'id missing');
     else if (ids.has(s.id)) E(w, `duplicate id (also ${ids.get(s.id)})`);
     else ids.set(s.id, w);
+    // names, subtitles and lore are shown in the HUD: no markup and no control characters (defence in depth for live revisions)
+    for (const k of ['name', 'sub', 'lore', 'note'] as const) {
+      const v = (s as any)[k];
+      if (typeof v === 'string' && /[<>\u0000-\u001f]/.test(v)) E(w, `${k} must not contain < > or control characters`);
+    }
     if (s.name !== undefined) {
       if (!str(s.name)) E(w, 'name missing');
       else { const k = s.name.toLowerCase(); if (names.has(k)) E(w, `duplicate name "${s.name}" (also ${names.get(k)})`); else names.set(k, w); }

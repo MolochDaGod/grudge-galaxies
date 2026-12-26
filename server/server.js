@@ -46,17 +46,33 @@ async function worldList() {
   return worldFile.revs.map(({ seq, rev, note, live, created }) => ({ seq, rev, note, live, created })).sort((a, b) => b.seq - a.seq).slice(0, 50);
 }
 async function worldPublish(b, note) {
-  const last = (await worldList())[0], seq = Math.max(b.seq | 0, (last?.seq || 0) + 1);
-  const data = { ...b, seq };
-  if (db) { await db.query('update world_revisions set live=false where live'); await db.query('insert into world_revisions(seq, rev, note, data, live) values($1,$2,$3,$4,true)', [seq, b.rev, note, data]) }
-  else { for (const r of worldFile.revs) r.live = false; worldFile.revs.push({ seq, rev: b.rev, note, data, live: true, created: new Date().toISOString() }); worldFile.revs = worldFile.revs.slice(-30); worldSave() }
+  if (db) {
+    // one publish at a time (advisory lock), seq from the table itself, live flag moved in the same transaction
+    const c = await db.connect();
+    try {
+      await c.query('begin');
+      await c.query('select pg_advisory_xact_lock(424242)');
+      const last = (await c.query('select coalesce(max(seq), 0) as s from world_revisions')).rows[0].s;
+      const seq = Math.max(b.seq | 0, last + 1), data = { ...b, seq };
+      await c.query('update world_revisions set live=false where live');
+      await c.query('insert into world_revisions(seq, rev, note, data, live) values($1,$2,$3,$4,true)', [seq, b.rev, note, data]);
+      await c.query('commit');
+      return { seq, rev: b.rev };
+    } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+  }
+  const last = worldFile.revs.reduce((m, r) => Math.max(m, r.seq), 0), seq = Math.max(b.seq | 0, last + 1);
+  for (const r of worldFile.revs) r.live = false;
+  worldFile.revs.push({ seq, rev: b.rev, note, data: { ...b, seq }, live: true, created: new Date().toISOString() });
+  worldFile.revs = worldFile.revs.slice(-50); // the same 50 the revisions list shows
+  worldSave();
   return { seq, rev: b.rev };
 }
 async function worldRollback(seq) {
+  if (!Number.isInteger(seq) || seq < 1) return null; // never fall back to "the live one"
   const r = await worldLive(seq); if (!r) return null;
-  if (db) { await db.query('update world_revisions set live=false where live'); await db.query('update world_revisions set live=true where seq=$1', [seq]) }
-  else { for (const x of worldFile.revs) x.live = x.seq === seq; worldSave() }
-  return { seq: r.seq, rev: r.rev };
+  // republish the old content as a NEW, higher revision: browsers only take a revision newer than the one they have
+  const data = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  return worldPublish({ ...data, seq: 0 }, `rollback to rev ${seq}`);
 }
 const worldAdmin = req => { const h = req.headers.authorization || '', m = /^Bearer (.{24,512})$/.exec(h); if (!WORLD_KEY || WORLD_KEY.length < 24 || !m) return false;
   const a = crypto.createHash('sha256').update(m[1]).digest(), b = crypto.createHash('sha256').update(WORLD_KEY).digest(); return crypto.timingSafeEqual(a, b) };

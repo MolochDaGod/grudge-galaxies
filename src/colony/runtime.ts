@@ -12,18 +12,20 @@
  */
 import { bridge, type Bridge } from '../bridge';
 import {
-  catchUp, directive, newColony, population, RULES, SHIFT_LABEL, shiftAt, stepColony,
+  catchUp, directive, newColony, population, RULES, setRules, SHIFT_LABEL, shiftAt, stepColony,
   type CampKind, type Colony, type Role,
 } from './sim';
 
 const HOUR_S = 100; // DAY_SECONDS (2400) / 24, as public/legacy/game.js gameHour()
-const SAVE_KEY = (w: any) => 'gg_colonies_v1:' + w.id;
+// v2: colonies keyed by their World DB id (stable across DB edits), not by POI index
+const SAVE_KEY = (w: any) => 'gg_colonies_v2:' + w.id;
+const colonyId = (w: any, q: any) => `${w.id}:${q.dbId || 'poi' + q.id}`;
 const absHour = () => Math.floor(Date.now() / 1000 / HOUR_S);
 const ROLES: Role[] = ['Laborer', 'Artisan', 'Merchant', 'Guard', 'Captain', 'Innkeeper', 'Bard', 'Priest', 'Healer', 'Noble', 'Traveler', 'Villager', 'Trainer'];
 const MARKET = /market|stall|fountain|plaza/;
 const TAVERN = /cantina|tavern|inn|theater/;
 
-interface PlanetColonies { w: any; list: Colony[]; byPoi: Map<number, Colony>; raiders: Map<string, Colony[]> }
+interface PlanetColonies { w: any; list: Colony[]; byPoi: Map<number, Colony>; raiders: (c: Colony) => Colony[] }
 
 export const colonyStats = { planets: 0, colonies: 0, steps: 0, directives: 0, events: 0 };
 
@@ -44,7 +46,7 @@ export function buildColonies(w: any, hour: number): Colony[] {
       if (!Object.keys(pop).length) continue;
       // every town needs someone growing food: buildout townsfolk are mostly merchants and guards
       if (!pop.Laborer) pop.Laborer = Math.max(4, Math.round(Object.values(pop).reduce((a, b) => a + (b || 0), 0) * 0.25));
-      out.push(newColony({ id: `${w.id}:${q.id}`, name: q.name || 'Settlement', kind: 'city', x: q.x, z: q.z, r: q.r, pop, hour }));
+      out.push(newColony({ id: colonyId(w, q), name: q.name || 'Settlement', kind: 'city', x: q.x, z: q.z, r: q.r, pop, hour }));
     } else if (q.cat === 'camp') {
       const members = (q.members || []).map((i: number) => P[i]).filter((p: any) => p && p.k === 'npc' && p.g && p.g.kind !== 'friendly');
       if (!members.length) continue;
@@ -52,16 +54,27 @@ export function buildColonies(w: any, hour: number): Colony[] {
       const camp: CampKind = ck === 'dark' || ck === 'research' || ck === 'bandit' || ck === 'wild' ? ck
         : members.some((p: any) => p.g.cat === 'undead') ? 'dark' : members.some((p: any) => p.g.cat === 'orcs') ? 'bandit' : 'wild';
       const role: Role = camp === 'dark' ? 'Adept' : camp === 'research' ? 'Researcher' : 'Raider';
-      out.push(newColony({ id: `${w.id}:${q.id}`, name: q.name || 'Camp', kind: 'camp', camp, x: q.x, z: q.z, r: q.r, pop: { [role]: members.length * 2 }, hour }));
+      out.push(newColony({ id: colonyId(w, q), name: q.name || 'Camp', kind: 'camp', camp, x: q.x, z: q.z, r: q.r, pop: { [role]: members.length * 2 }, hour }));
     }
   }
   return out;
 }
 
+/**
+ * The camps that would raid city `c` this hour: each raiding camp (bandit or dark, not empty) belongs to its nearest city
+ * within the raid radius, so it raids one town, not every town in reach. Worked out from current populations every time,
+ * so an emptied camp drops out and the strongest surviving one leads.
+ */
 function raidersFor(c: Colony, list: Colony[]): Colony[] {
   if (c.kind !== 'city') return [];
+  const cities = list.filter((k) => k.kind === 'city');
   return list
-    .filter((k) => k.kind === 'camp' && k.camp !== 'wild' && k.camp !== 'research' && population(k) > 0 && Math.hypot(k.x - c.x, k.z - c.z) < RULES.raidRadius)
+    .filter((k) => {
+      if (k.kind !== 'camp' || k.camp === 'wild' || k.camp === 'research' || population(k) <= 0) return false;
+      let best: Colony | null = null, bd = RULES.raidRadius;
+      for (const t of cities) { const d = Math.hypot(k.x - t.x, k.z - t.z); if (d < bd) { bd = d; best = t; } }
+      return best === c;
+    })
     .sort((a, b) => population(b) - population(a));
 }
 
@@ -82,6 +95,9 @@ export async function installColonies() {
   function load(w: any): PlanetColonies | null {
     const P = w.placements || [];
     if (!P.length || !P.some((p: any) => p.g)) return null; // townsfolk are not mapped yet
+    // game-loop rules for this planet: the global catalog plus the planet's own loops overrides (World DB)
+    const WDB = (window as any).GG_WORLDDB;
+    setRules(WDB && WDB.loopsFor ? WDB.loopsFor(w.id).colony : undefined);
     const now = absHour();
     const list = buildColonies(w, now);
     try {
@@ -89,11 +105,10 @@ export async function installColonies() {
       for (const c of list) { const s = saved[c.id]; if (s && typeof s.hour === 'number') Object.assign(c, s); }
     } catch { /* corrupt save: start fresh */ }
     const byPoi = new Map<number, Colony>();
-    for (const q of w.pois) { const c = list.find((k) => k.id === `${w.id}:${q.id}`); if (c) byPoi.set(q.id, c); }
-    const raiders = new Map<string, Colony[]>();
-    for (const c of list) raiders.set(c.id, raidersFor(c, list));
+    for (const q of w.pois) { const c = list.find((k) => k.id === colonyId(w, q)); if (c) byPoi.set(q.id, c); }
+    const raiders = (c: Colony) => raidersFor(c, list);
     const pc: PlanetColonies = { w, list, byPoi, raiders };
-    const ev = catchUp(list, now, (c) => raiders.get(c.id) || []);
+    const ev = catchUp(list, now, raiders);
     colonyStats.planets++;
     colonyStats.colonies = list.length;
     if (ev.length) B.fn.mmLog(`While you were away: ${ev.slice(-3).join(' · ')}${ev.length > 3 ? ` (+${ev.length - 3} more)` : ''}`, 'sys');
@@ -115,7 +130,7 @@ export async function installColonies() {
     const d = directive(c, g.role || 'Villager', B.fn.gameHour());
     ai.colonyWhy = d.why;
     colonyStats.directives++;
-    const q = w.pois.find((p: any) => `${w.id}:${p.id}` === c.id);
+    const q = w.pois.find((p: any) => colonyId(w, p) === c.id);
     const seed = (g.name || 'x').length * 131 + Math.floor(B.fn.gameHour());
     if (d.goal === 'rest' || d.goal === 'curfew') { u.target = { x: u.home.x, z: u.home.z }; u.path = null; ai.goal = 'rest'; return true; }
     if (d.goal === 'gather' && q) {
@@ -126,32 +141,56 @@ export async function installColonies() {
   });
 
   // ---- the card ----
+  // Top centre under the compass, clear of the player frame (top left) and the minimap (top right); themed with the HUD's
+  // own tokens. Not a live region: it refreshes often, so screen readers are not interrupted (it is labelled instead).
   const card = document.createElement('div');
   card.id = 'colonyCard';
-  card.setAttribute('role', 'status');
-  card.style.cssText = 'position:fixed;left:12px;top:132px;z-index:30;max-width:270px;padding:9px 11px;border-radius:8px;'
-    + 'background:rgba(10,12,18,.82);border:1px solid rgba(214,178,92,.45);color:#e9dfc6;font:12px/1.35 system-ui,sans-serif;'
-    + 'pointer-events:none;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+  card.setAttribute('aria-label', 'Settlement status');
+  card.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));z-index:30;'
+    + 'width:max-content;max-width:min(300px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));'
+    + 'padding:9px 11px;border-radius:8px;background:var(--panel,rgba(12,16,22,.88));border:1px solid var(--cpx-line,#5a4630);'
+    + 'color:var(--cpx-ink,#f4e6c8);font:12px/1.35 var(--body,system-ui,sans-serif);pointer-events:none;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)';
   document.body.appendChild(card);
+  // names and log lines can come from a published World DB revision: never interpolate them as HTML
+  const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
   const fmt = (v: number) => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v).toString());
   const sign = (v: number) => (v > 0.05 ? `<span style="color:#9fd39a">+${v.toFixed(1)}</span>` : v < -0.05 ? `<span style="color:#e59a8a">${v.toFixed(1)}</span>` : '<span style="opacity:.6">±0</span>');
-  const bar = (v: number, colr: string) => `<span style="display:inline-block;width:64px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(v * 0.64)}px;height:6px;background:${colr};border-radius:3px"></span></span>`;
+  const bar = (label: string, v: number, colr: string) => {
+    const n = Math.max(0, Math.min(100, Math.round(v)));
+    return `${label} <span role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" style="display:inline-block;width:64px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(n * 0.64)}px;height:6px;background:${colr};border-radius:3px"></span></span> ${n}`;
+  };
+  let lastHtml = '';
   function renderCard() {
     const on = !!cur && B.level === 'ground' && B.groundMode === 'play' && B.groundWorld === cur.w;
     const c = on ? colonyAt(B.play.x, B.play.z, 1.15) : null;
-    if (!c) { card.style.display = 'none'; return; }
+    if (!c) { card.style.display = 'none'; lastHtml = ''; return; }
     const p = population(c), h = B.fn.gameHour();
-    const top = Object.entries(c.pop).filter(([, v]) => v).sort((a, b) => (b[1] || 0) - (a[1] || 0)).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(' · ');
-    const last = c.log.slice(-2).reverse().map((l) => `<div style="opacity:.75">• ${l.text}</div>`).join('');
-    card.innerHTML = c.kind === 'city'
-      ? `<div style="font-weight:600;color:#f1cf7a">${c.name}</div>`
-        + `<div>${p} residents · ${SHIFT_LABEL[shiftAt(h)]}</div><div style="opacity:.7;font-size:11px">${top}</div>`
+    const top = Object.entries(c.pop).filter(([, v]) => v).sort((a, b) => (b[1] || 0) - (a[1] || 0)).slice(0, 4).map(([k, v]) => `${esc(k)} ${v}`).join(' · ');
+    const last = c.log.slice(-2).reverse().map((l) => `<div style="opacity:.75">• ${esc(l.text)}</div>`).join('');
+    const html = c.kind === 'city'
+      ? `<div style="font-weight:600;color:var(--cpx-gold,#e8c46a)">${esc(c.name)}</div>`
+        + `<div>${p} residents · ${SHIFT_LABEL[shiftAt(h)]}</div><div style="color:var(--cpx-dim,#b9a688);font-size:11px">${top}</div>`
         + `<div style="margin-top:4px">Food ${fmt(c.stock.food)} ${sign(c.rate.food)}/h · Materials ${fmt(c.stock.materials)} · Credits ${fmt(c.stock.credits)}</div>`
-        + `<div>Morale ${bar(c.morale, '#d6b25c')} Security ${bar(c.security, '#7fb2e5')}</div>`
-        + (c.threat > 5 ? `<div style="color:${c.threat > c.security ? '#e59a8a' : '#e6c27a'}">Threat ${Math.round(c.threat)}: ${(cur!.raiders.get(c.id) || [])[0]?.name || 'raiders'} nearby</div>` : '')
+        + `<div>${bar('Morale', c.morale, 'var(--accent,#f2b04a)')} · ${bar('Security', c.security, '#7fb2e5')}</div>`
+        + (c.threat > 5 ? `<div style="color:${c.threat > c.security ? '#e59a8a' : '#e6c27a'}">Threat ${Math.round(c.threat)}: ${esc(cur!.raiders(c)[0]?.name || 'raiders')} nearby</div>` : '')
         + last
-      : `<div style="font-weight:600;color:#e59a8a">${c.name}</div><div>${p} ${c.camp === 'dark' ? 'adepts' : c.camp === 'research' ? 'researchers' : 'raiders'} · supplies ${fmt(c.stock.food)}</div>${last}`;
+      : `<div style="font-weight:600;color:#e59a8a">${esc(c.name)}</div><div>${p} ${c.camp === 'dark' ? 'adepts' : c.camp === 'research' ? 'researchers' : 'raiders'} · supplies ${fmt(c.stock.food)}</div>${last}`;
+    if (html !== lastHtml) { card.innerHTML = html; lastHtml = html; } // only touch the DOM when something changed
     card.style.display = 'block';
+    place();
+  }
+  /** under the compass when there is room; below the player frame / minimap when they reach the middle (narrow screens) */
+  function place() {
+    const w = card.offsetWidth, h = card.offsetHeight, left = (innerWidth - w) / 2, top0 = 96;
+    let top = top0;
+    for (const sel of ['.mm-unit.mm-player', '#mini']) {
+      const e = document.querySelector(sel) as HTMLElement | null;
+      if (!e || e.hidden || getComputedStyle(e).display === 'none') continue; // (offsetParent is null for fixed HUD panels)
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.left + 4 < left + w && r.right - 4 > left && r.top < top + h && r.bottom > top) top = Math.max(top, r.bottom + 8);
+    }
+    card.style.top = `calc(${Math.round(top)}px + env(safe-area-inset-top,0px))`;
   }
 
   // ---- clock ----
@@ -163,11 +202,18 @@ export async function installColonies() {
     if (B.level === 'ground' && w && (!cur || cur.w !== w)) { if (cur) save(); cur = load(w); }
     if (cur) {
       const now = absHour();
-      if (now > lastHour) {
-        for (let hr = Math.max(lastHour + 1, now - 3); hr <= now; hr++) {
+      if (now - lastHour > 3) {
+        // a suspended tab or a long frame stall: run the capped catch-up (as on landing) instead of skipping hours
+        const ev = catchUp(cur.list, now, cur.raiders);
+        colonyStats.events += ev.length;
+        if (ev.length) B.fn.mmLog(`While you were away: ${ev.slice(-3).join(' · ')}${ev.length > 3 ? ` (+${ev.length - 3} more)` : ''}`, 'sys');
+        lastHour = now;
+        save();
+      } else if (now > lastHour) {
+        for (let hr = lastHour + 1; hr <= now; hr++) {
           for (const c of cur.list) if (c.kind === 'camp' && c.hour < hr) stepColony(c, hr);
           for (const c of cur.list) if (c.kind === 'city' && c.hour < hr) {
-            const ev = stepColony(c, hr, { raiders: cur.raiders.get(c.id) || [] });
+            const ev = stepColony(c, hr, { raiders: cur.raiders(c) });
             colonyStats.events += ev.length;
             for (const e of ev) B.fn.mmLog(e, 'sys');
           }
@@ -185,7 +231,7 @@ export async function installColonies() {
     get list() { return cur ? cur.list : []; },
     at: colonyAt,
     stats: colonyStats,
-    step: (hours = 1) => { if (!cur) return []; const out: string[] = []; const to = Math.max(...cur.list.map((c) => c.hour)) + hours; out.push(...catchUp(cur.list, to, (c) => cur!.raiders.get(c.id) || [], hours)); save(); renderCard(); return out; },
+    step: (hours = 1) => { if (!cur) return []; const out: string[] = []; const to = Math.max(...cur.list.map((c) => c.hour)) + hours; out.push(...catchUp(cur.list, to, cur.raiders, hours)); save(); renderCard(); return out; },
     directive: (c: Colony, role: string) => directive(c, role, B.fn.gameHour()),
   };
 }

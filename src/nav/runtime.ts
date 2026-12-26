@@ -21,13 +21,15 @@ import * as THREE from 'three';
 import { NavMesh, NavMeshQuery, getNavMeshPositionsAndIndices } from '@recast-navigation/core';
 import { bridge, type Bridge } from '../bridge';
 import { initRecast, navMeshParams, tileBounds, tileOf, TILE_M, TILE_PAD, TriSoup, hashGeometry, addTileBytes, RECAST } from './tilegen';
+import { fnv, stable } from '../world/schema.ts';
 import { instanceBoxes, kitBakeFor } from '../physics/world';
 
 const LOAD_R = 176;     // metres around the player that get navmesh (NPC steering works within 140 m)
 const UNLOAD_R = 280;
 const TERRAIN_STEP = 2; // metres between terrain samples
 const MAX_IN_FLIGHT = 3;
-const NAV_VERSION = 'v1:' + JSON.stringify(RECAST).length.toString(36) + (RECAST.cs as number) + (RECAST.tileSize as number);
+// any change to the Recast settings (or the terrain sampling) gives new cache keys, so old tiles are never reused
+const NAV_VERSION = 'v1:' + fnv(stable({ RECAST, TERRAIN_STEP: 2 }));
 
 export const navStats = { ready: false, tiles: 0, built: 0, cached: 0, empty: 0, failed: 0, buildMs: 0, collectMs: 0, paths: 0, meshPaths: 0, legacyPaths: 0, clamps: 0, detours: 0, planet: '', lastError: '' };
 
@@ -69,10 +71,13 @@ interface Planet {
   tiles: Map<string, { ref: number; hash: string }>;
   pending: Set<string>;
   kitIndex: Map<string, KitRef[]> | null;
+  nature: { x: number; y: number; z: number; r: number; h: number }[] | null;
   debug: THREE.Mesh | null;
   debugDirty: boolean;
   kitCount: number;
   kitStable: number;
+  /** bumped whenever the tile set is thrown away: a build started before then is discarded when it lands */
+  gen: number;
 }
 
 function buildKitIndex(B: Bridge): Map<string, KitRef[]> {
@@ -149,7 +154,33 @@ function collect(B: Bridge, P: Planet, tx: number, ty: number) {
           S.box(tr.x, gy + hh, -tr.z, r, hh, r);
         }
   }
+  // boulders and mesa pillars: solid in the physics (streamNature), so solid here too
+  P.nature ||= natureInstances(B);
+  for (const n of P.nature) {
+    if (n.x + n.r < x0 || n.x - n.r > x1 || n.z + n.r < z0 || n.z - n.r > z1) continue;
+    S.box(n.x, n.y + n.h / 2, n.z, n.r, n.h / 2, n.r);
+  }
   return S.arrays();
+}
+
+/** the planet's boulders and pillars, as the physics finds and sizes them (three space) */
+function natureInstances(B: Bridge): { x: number; y: number; z: number; r: number; h: number }[] {
+  const out: { x: number; y: number; z: number; r: number; h: number }[] = [];
+  const M = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  B.G.ground.traverse((o: any) => {
+    if (!o.isInstancedMesh) return;
+    const g = o.geometry, p = g.parameters || {};
+    const kind = g.type === 'DodecahedronGeometry' ? 'boulder' : g.type === 'CylinderGeometry' && p.radiusTop === 0.55 && p.radiusBottom === 1 ? 'pillar' : null;
+    if (!kind) return;
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, M);
+      M.decompose(pos, q, s);
+      if (![pos.x, pos.y, pos.z, s.x, s.y, s.z].every(Number.isFinite) || s.y < 0.8) continue;
+      if (kind === 'boulder') { const r = Math.max(0.4, Math.min(s.x, s.z) * 0.85); out.push({ x: pos.x, y: pos.y - r, z: pos.z, r, h: r * 2 }); }
+      else out.push({ x: pos.x, y: pos.y, z: pos.z, r: Math.max(s.x, s.z) * 0.8, h: s.y });
+    }
+  });
+  return out;
 }
 
 /* ---------------- the service ---------------- */
@@ -181,12 +212,12 @@ export async function installNav(): Promise<void> {
     if (!w) return;
     const nm = new NavMesh();
     if (!nm.initTiled(navMeshParams())) { navStats.lastError = 'initTiled failed'; return; }
-    P = { w, nm, q: new NavMeshQuery(nm, { maxNodes: 4096 }), tiles: new Map(), pending: new Set(), kitIndex: null, debug: null, debugDirty: false, kitCount: -1, kitStable: 0 };
+    P = { w, nm, q: new NavMeshQuery(nm, { maxNodes: 4096 }), tiles: new Map(), pending: new Set(), kitIndex: null, nature: null, debug: null, debugDirty: false, kitCount: -1, kitStable: 0, gen: 0 };
     navStats.planet = w.id;
   }
 
   async function loadTile(tx: number, ty: number) {
-    const Pl = P!, key = tx + ',' + ty;
+    const Pl = P!, key = tx + ',' + ty, gen = Pl.gen;
     Pl.pending.add(key);
     try {
       const t0 = performance.now();
@@ -202,7 +233,7 @@ export async function installNav(): Promise<void> {
         navStats.built++; navStats.buildMs += r.ms || 0;
         if (!r.err) cachePut(ck, built);
       } else navStats.cached++;
-      if (P !== Pl) return; // planet changed meanwhile
+      if (P !== Pl || Pl.gen !== gen) return; // planet changed, or the kit set changed and the tiles were reset meanwhile
       if (!data) { navStats.empty++; Pl.tiles.set(key, { ref: 0, hash }); return; }
       const ref = addTileBytes(Pl.nm, tx, ty, data);
       Pl.tiles.set(key, { ref, hash });
@@ -210,7 +241,7 @@ export async function installNav(): Promise<void> {
     } catch (e) {
       navStats.failed++; navStats.lastError = String((e as Error)?.message || e);
     } finally {
-      Pl.pending.delete(key);
+      if (Pl.gen === gen) Pl.pending.delete(key);
       navStats.tiles = Pl.tiles.size;
       navStats.ready = [...Pl.tiles.values()].some((t) => t.ref);
       if (P === Pl) stream(); // keep the pipeline full
@@ -227,9 +258,9 @@ export async function installNav(): Promise<void> {
     // kits finish loading over a few seconds: when the set of kit meshes changes, start again once it has settled
     const now = performance.now();
     if ((B.kitMeshes as any[]).length !== P.kitCount) {
-      P.kitCount = (B.kitMeshes as any[]).length; P.kitStable = now; P.kitIndex = null;
+      P.kitCount = (B.kitMeshes as any[]).length; P.kitStable = now; P.kitIndex = null; P.nature = null;
       for (const t of P.tiles.values()) if (t.ref) P.nm.removeTile(t.ref);
-      P.tiles.clear(); P.debugDirty = true; navStats.tiles = 0; navStats.ready = false;
+      P.tiles.clear(); P.pending.clear(); P.gen++; P.debugDirty = true; navStats.tiles = 0; navStats.ready = false;
     }
     if (now - P.kitStable < 1500) return;
     const p = B.play, x3 = p.x, z3 = -p.z;
@@ -294,7 +325,8 @@ export async function installNav(): Promise<void> {
     if (!pl) { pl = { gx: NaN, gz: NaN, pts: [], t: 0, bt: 0, blocked: false }; plans.set(holder, pl); }
     if (now - pl.bt > 250) { pl.bt = now; pl.blocked = blocked(u.pos.x, u.pos.z, tg.x, tg.z); }
     if (!pl.blocked) { pl.pts.length = 0; return tg; }
-    if (!pl.pts.length || Math.hypot(pl.gx - tg.x, pl.gz - tg.z) > 2 || now - pl.t > 1500) {
+    // re-plan when the goal moved or the plan is old; a failed plan (empty) also waits out the 1.5 s before retrying
+    if (Math.hypot(pl.gx - tg.x, pl.gz - tg.z) > 2 || now - pl.t > 1500 || (!pl.pts.length && Number.isNaN(pl.gx))) {
       pl.t = now; pl.gx = tg.x; pl.gz = tg.z;
       const pts = path(u.pos.x, u.pos.z, tg.x, tg.z);
       pl.pts = pts || [];

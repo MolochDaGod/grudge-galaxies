@@ -75,7 +75,7 @@ export function applyWorld(w: any): boolean {
     let q = find(l.ref, l.name);
     if (!q && l.src === 'db') q = poi(w, { name: l.name, cat: l.cat, x: l.x, z: l.z, r: l.r, sub: l.sub, db: true });
     if (!q) continue;
-    q.name = l.name;
+    q.name = l.name; q.x = l.x; q.z = l.z; q.r = l.r; q.cat = l.cat;
     if (l.sub) q.sub = l.sub;
     q.dbId = l.id;
   }
@@ -89,7 +89,8 @@ export function applyWorld(w: any): boolean {
       if (c.src === 'core3') continue; // its SWG site is gone from the raw layer
       q = poi(w, { name: c.name, cat: 'camp', x: c.x, z: c.z, r: c.r, newCamp: 1, sub: c.sub || A?.label });
     }
-    q.name = c.name; q.dbId = c.id;
+    q.name = c.name; q.x = c.x; q.z = c.z; q.r = c.r; q.dbId = c.id;
+    if (c.sub) q.sub = c.sub;
     if (A) q.colony = A.colony;
     if (c.props.length || c.garrison.length) {
       for (const p of c.props) add(q, { t: p.t, x: p.x, z: p.z, y: p.y ?? 0, r: p.r ?? 3 }, c.archetype);

@@ -157,7 +157,7 @@ export function stepColony(c: Colony, absHour: number, env: StepEnv = {}): strin
     if (h === RULES.raidHour && raiders.length) {
       const R = raiders[0], power = population(R) * (R.camp === 'dark' ? RULES.darkPower : 1) * (0.6 + roll(R.id, absHour, 7) * 0.8);
       if (power > c.security * RULES.raidSuccess) {
-        const food = Math.min(c.stock.food, power * RULES.raidLootFood), mat = Math.min(c.stock.materials, power * RULES.raidLootMaterials);
+        const food = Math.min(Math.max(0, c.stock.food), power * RULES.raidLootFood), mat = Math.min(Math.max(0, c.stock.materials), power * RULES.raidLootMaterials); // this hour's meals may already have emptied the stores
         c.stock.food -= food; c.stock.materials -= mat; R.stock.food += food; R.stock.materials += mat;
         c.morale = clamp(c.morale - 8, 0, 100);
         if (n(c, 'Guard') > 0 && roll(c.id, absHour, 3) < 0.5) c.pop.Guard = n(c, 'Guard') - 1;

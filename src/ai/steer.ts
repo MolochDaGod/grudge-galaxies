@@ -20,7 +20,6 @@ import { bridge, type Bridge } from '../bridge';
 
 const STEER_R = 140; // metres from the player inside which creatures are steered
 const DROP_R = 170; // hysteresis: vehicles are dropped beyond this
-const CELL = 8;
 
 interface Steered {
   v: Vehicle;
@@ -37,9 +36,10 @@ export const steerStats = { vehicles: 0, steps: 0, created: 0, dropped: 0, maxNe
 export async function installSteer() {
   const B: Bridge = await bridge();
   const em = new EntityManager();
-  // 4 km square partition around the origin of each planet's ground plane (the ground is ±HALF; cells are cheap)
-  const half = (B.HALF || 2048) + 64;
-  em.spatialIndex = new CellSpacePartitioning(half * 2, 200, half * 2, Math.ceil((half * 2) / CELL), 1, Math.ceil((half * 2) / CELL));
+  // planet-wide partition with coarse 64 m cells: about 66k cells for a 16 km planet (8 m cells made 4.3 million).
+  // Only creatures within STEER_R of the player are in it, and a neighbour query touches at most four cells.
+  const half = (B.HALF || 2048) + 64, PART = 64;
+  em.spatialIndex = new CellSpacePartitioning(half * 2, 200, half * 2, Math.ceil((half * 2) / PART), 1, Math.ceil((half * 2) / PART));
   const byHolder = new Map<any, Steered>();
   let frame = 0;
 

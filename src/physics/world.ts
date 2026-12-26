@@ -464,8 +464,9 @@ export class PlanetPhysics {
   checkAt = 0;
   unstuck = { count: 0, last: '' };
   /** solids (not the terrain, not the player) a slightly slimmer capsule overlaps when standing at legacy (x, z) */
-  overlaps(x: number, z: number): number {
-    const y = this.B.groundH(this.worldRef, x, z) + FOOT + 0.12;
+  overlaps(x: number, z: number, bodyY?: number): number {
+    // where the capsule centre is (or would be when standing on the terrain): a player standing on a crate is not in it
+    const y = (bodyY ?? this.B.groundH(this.worldRef, x, z) + FOOT) + 0.12;
     if (!Number.isFinite(y)) return 0;
     const shape = new RAPIER.Capsule(CAPSULE.halfHeight * 0.85, CAPSULE.radius * 0.8);
     let n = 0;
@@ -512,7 +513,7 @@ export class PlanetPhysics {
     const now = performance.now();
     if (now - this.checkAt < 200) return false; // real time, not frames: the same on a 30 Hz laptop and a 144 Hz monitor
     this.checkAt = now;
-    const n = this.overlaps(p.x, p.z);
+    const n = this.overlaps(p.x, p.z, this.body.translation().y);
     if (!n) { this.stuckFrames = 0; return false; }
     if (!this.stuckFrames) this.stuckFrames = now;
     if (now - this.stuckFrames < 600) return false;
