@@ -1676,8 +1676,9 @@ function spawnCreature(p,spec){
 function thinkCreature(c,dt,w){const u=c.userData;u.t+=dt;aiTick(c,dt,w);const speed=(u.spec.type==='mount'?2.4:1.3)*(u.run||1);
   if(u.spec.type!=='mount'||!/catapult|bolt/.test(u.spec.k||'')){
     if(!u.target){u.wait-=dt;if(u.wait<=0&&!u.aiHold){const a=Math.random()*TAU,r=3+Math.random()*9;u.target={x:u.home.x+Math.cos(a)*r,z:u.home.z+Math.sin(a)*r}}}
-    else{const dx=u.target.x-u.pos.x,dz=u.target.z-u.pos.z,d=Math.hypot(dx,dz);if(d<.4){u.target=null;u.wait=2+Math.random()*6;if(u.path&&u.path.length){u.target=u.path.shift();u.wait=0}}else{const st=Math.min(d,speed*dt);u.pos.x+=dx/d*st;u.pos.z+=dz/d*st;
-      const want=Math.atan2(dx,-dz);let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*5)}}}
+    else{const dx=u.target.x-u.pos.x,dz=u.target.z-u.pos.z,d=Math.hypot(dx,dz);if(d<.4){u.target=null;u.wait=2+Math.random()*6;if(u.path&&u.path.length){u.target=u.path.shift();u.wait=0}}else{// near the player, src/ai/steer.ts (Yuka) steers: arrive + separation, so crowds and packs spread instead of stacking
+      if(!(window.GG_STEER&&window.GG_STEER(c,u,dt,speed))){const st=Math.min(d,speed*dt);u.pos.x+=dx/d*st;u.pos.z+=dz/d*st;
+      const want=Math.atan2(dx,-dz);let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*5)}}}}
   const moving=!!u.target;c.position.set(u.pos.x,groundH(w,u.pos.x,u.pos.z)+(u.slime?Math.abs(Math.sin(u.t*3))*.5*(moving?1:.3):0),-u.pos.z);c.rotation.y=u.yaw;
   if(u.mixer&&u.acts){const want=moving?u.acts.walk:u.acts.idle;if(u.cur!==want){if(u.cur)u.cur.fadeOut(.25);want.reset().fadeIn(.25).play();u.cur=want}u.mixer.update(dt)}
   if(u.gait)gaitTick(u.gait,dt,moving?(u.combat||(u.run||1)>1.5?2:1):0);if(u.toonObj)animateAny(u.toonObj,u.t*7,moving?(u.combat?2:1):0);if(u.dragonObj)dragonTick(u.dragonObj,dt,moving?1:0,false)}
@@ -5456,11 +5457,11 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},
-      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
+      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},dailyRoute:()=>{dailyRoute=make(dailyRoute)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
     if(!W[name])throw new Error('GG_BRIDGE.wrap: unknown '+name);W[name]()}};
 window.dispatchEvent(new Event('gg:bridge'));
 

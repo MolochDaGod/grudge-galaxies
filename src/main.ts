@@ -31,6 +31,9 @@ import('./script/runtime').then((m) => m.installScripts()).catch((e) => console.
 // F interactions: townsfolk by role, travel pads, harvesters, corpses, nodes, terminals
 import('./interact/interact').then((m) => m.installInteract()).catch((e) => console.warn('interactions unavailable', e));
 import('./buildings/runtime').then((m) => m.installBuildings()).catch((e) => console.warn('generated buildings unavailable', e));
+// Yuka steering for NPCs near the player (arrive + separation + herd cohesion) and living colonies (economy, shifts, raids)
+import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('steering unavailable', e));
+import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));

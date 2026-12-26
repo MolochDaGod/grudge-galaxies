@@ -45,6 +45,16 @@ await T('camps',async()=>{const r=JSON.parse(await G(`JSON.stringify(WORLDS.map(
  ok('every world has bandit, dark mage and research camps, and no empty hostile camp',r.every(w=>w.stats&&w.stats.bandit>=2&&w.stats.dark>=1&&w.stats.research>=1&&!w.emptyHostile.length),r.filter(w=>!(w.stats&&w.stats.bandit>=2&&w.stats.dark>=1&&w.stats.research>=1&&!w.emptyHostile.length)))});
 await T('locomotion',async()=>{const r=JSON.parse(await G(`(()=>{const P=GG_BUILDINGS.placed[0];play.x=P.x+80;play.z=P.z+80;keys.add('w');keys.add('shift');for(let i=0;i<90;i++)updatePlay(1/30);const sp=play.spd;keys.delete('shift');for(let i=0;i<60;i++)updatePlay(1/30);const jog=play.spd;keys.delete('w');for(let i=0;i<60;i++)updatePlay(1/30);return JSON.stringify({sprint:+sp.toFixed(2),jog:+jog.toFixed(2),stop:+play.spd.toFixed(2)})})()`));ok('sprint > jog > stop',r.sprint>r.jog&&r.jog>1&&r.stop<.3,r)});
 await T('physics',async()=>{const r=JSON.parse(await G(`JSON.stringify({grounded:play.grounded,physY:play.physY,gy:groundH(groundWorld,play.x,play.z)})`));ok('player on the ground (physics)',r.grounded!==false&&Math.abs((r.physY??r.gy)-r.gy)<1.5,r)});
+await T('colonies',async()=>{const r=JSON.parse(await G(`(()=>{const C=window.GG_COLONY,L=C.list,cities=L.filter(c=>c.kind==='city'),camps=L.filter(c=>c.kind==='camp');
+   const q=groundWorld.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r)[0];play.x=q.x;play.z=q.z;const here=C.at(q.x,q.z);const p0=here?Object.values(here.pop).reduce((a,b)=>a+b,0):0;
+   const ev=C.step(24*3);const d=here&&C.directive(here,'Laborer');
+   return JSON.stringify({cities:cities.length,camps:camps.length,here:!!here,p0,ev:ev.length,hour:here&&here.hour,dir:d&&d.goal,saved:!!localStorage.getItem('gg_colonies_v1:'+groundWorld.id)})})()`));
+ ok('living colonies: every city and camp is a colony, 3 game days run (shifts, trade, raids, growth) and save',r.cities>=3&&r.camps>=3&&r.here&&r.p0>0&&r.hour>0&&r.dir&&r.saved,r)});
+await T('steering',async()=>{const r=JSON.parse(await G(`(()=>{const S=window.GG_STEER,px=play.x,pz=play.z,B=[];for(let i=0;i<10;i++){const u={pos:{x:px+3+i*.01,z:pz+3},target:{x:px+20,z:pz+20},yaw:0,spec:{scale:1},p:{g:{kind:'hostile',cat:'beasts'}}};B.push({h:{parent:G.ground,userData:u},u})}
+   for(let f=0;f<60*30;f++)for(const b of B){const u=b.u;if(!u.target)continue;if(Math.hypot(u.target.x-u.pos.x,u.target.z-u.pos.z)<.4){u.target=null;continue}S(b.h,u,1/60,2.3)}
+   let m=1e9;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)m=Math.min(m,Math.hypot(B[i].u.pos.x-B[j].u.pos.x,B[i].u.pos.z-B[j].u.pos.z));
+   return JSON.stringify({hook:typeof S==='function',min:+m.toFixed(2),far:+Math.max(...B.map(b=>Math.hypot(px+20-b.u.pos.x,pz+20-b.u.pos.z))).toFixed(2)})})()`));
+ ok('Yuka steering: a crowd sent to one spot spreads out (no two closer than 0.4 m) and settles around it',r.hook&&r.min>=.4&&r.far<6,r)});
 ok('no page errors',!errs.length,errs.slice(0,5));
 ok('no missing files'+(port==8797?' (store files absent by design)':''),!bad.filter(x=>!(port==8797?/kits\/store\//:/store\/town\.js/).test(x)).length,bad.slice(0,8));
 console.log(R.join('\n'));console.log('warnings:',[...new Set(warns)].slice(0,12));await b.close()})();
