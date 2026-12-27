@@ -26,7 +26,9 @@ function loadClassic(src: string): Promise<void> {
 // installed as soon as the runtime's bridge is up; ?nophysics in the address keeps the legacy movement for comparison.
 if (!/[?&]nophysics\b/.test(location.search)) {
   import('./core/tick').then((m) => m.installFixedTick()).catch((e) => console.warn('fixed tick unavailable', e));
-  import('./physics/world').then((m) => m.installPhysics()).catch((e) => console.warn('physics unavailable', e));
+  // foot IK runs after physics has placed the body each frame, so it is installed once physics has wrapped updatePlay
+  import('./physics/world').then((m) => m.installPhysics()).catch((e) => console.warn('physics unavailable', e))
+    .then(() => import('./anim/footik')).then((m) => m.installFootIk()).catch((e) => console.warn('foot IK unavailable', e));
 }
 // scripted creature brains (templates + Core3 state graph + patrol queues)
 import('./script/runtime').then((m) => m.installScripts()).catch((e) => console.warn('scripts unavailable', e));
