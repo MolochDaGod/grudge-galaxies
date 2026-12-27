@@ -43,6 +43,8 @@ import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
 // lava fields, frozen caves and boss arenas (src/world/hazards.ts)
+// flyers, tunnellers, rare giants, boss slams, dodgeable telegraphs, knockback (src/combat/monsters.ts)
+import('./combat/monsters').then((m) => m.installMonsters()).catch((e) => console.warn('monsters unavailable', e));
 import('./world/hazards').then((m) => m.installHazards()).catch((e) => console.warn('hazards unavailable', e));
 import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));

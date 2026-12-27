@@ -677,7 +677,17 @@ export async function installPhysics() {
       p.jy = 0;
       p.jv = 0;
     }
-    const res = P2.move(dx, dz, Math.min(dt, 0.1), { flying, swimDepth: B.waterDepth(B.groundWorld, x0, z0) });
+    // knockback (src/combat/monsters.ts): a decaying shove added to this frame's move, so walls and slopes still stop it
+    let kx = 0, kz = 0;
+    const kb = (p as any).kb;
+    if (kb && !rm) {
+      const st = Math.min(dt, 0.1);
+      kx = kb.vx * st; kz = kb.vz * st;
+      if (kb.up && !kb.jumped) { P2.jump(); kb.jumped = true; }
+      const f = Math.exp(-5.5 * st); kb.vx *= f; kb.vz *= f;
+      if (Math.hypot(kb.vx, kb.vz) < 0.4) (p as any).kb = null;
+    }
+    const res = P2.move(dx + kx, dz + kz, Math.min(dt, 0.1), { flying, swimDepth: B.waterDepth(B.groundWorld, x0, z0) });
     p.x = res.x;
     p.z = res.z;
     p.physY = res.y;
