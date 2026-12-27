@@ -267,7 +267,7 @@ export async function installDetailTerrain(): Promise<void> {
           run.forEach((pt, i) => {
             const a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L;
             if (i) v += Math.hypot(pt.x - run[i - 1].x, pt.z - run[i - 1].z) / (r.w * 2);
-            for (const s of [-1, 1]) { const x = pt.x + nx * s * r.w / 2, z = pt.z + nz * s * r.w / 2; G.pos.push(x, sample(p, x, z)! + 0.06, -z); G.uv.push(s < 0 ? 0 : 1, v); }
+            for (const s of [-1, 1]) { const x = pt.x + nx * s * r.w / 2, z = pt.z + nz * s * r.w / 2; const sh = sample(p, x, z); G.pos.push(x, (sh ?? B.fn.hGridCoarse(w, x, z)) + 0.06, -z); /* a ribbon edge can poke past the patch */ G.uv.push(s < 0 ? 0 : 1, v); }
             if (i) { const k = base + i * 2; G.idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
           });
         }
@@ -417,6 +417,8 @@ export async function installDetailTerrain(): Promise<void> {
   }
   function reset() {
     if (cur) for (const o of [cur.mesh, ...cur.roads, cur.roofs]) if (o) B.G.ground.remove(o);
+    // hand the ground back to the coarse collider (drops the patch collider), on the physics the patch was applied to
+    if (physApplied && physApplied.setTerrainPatch) { try { physApplied.setTerrainPatch(null); } catch { /* that physics world is gone */ } }
     if (world) world.detail = null;
     cur = null; job = null; physApplied = null; detailStats.active = false;
     hole.value.set(1e9, 1e9, -1e9, -1e9);
