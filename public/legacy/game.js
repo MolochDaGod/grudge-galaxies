@@ -1059,8 +1059,8 @@ function frame(now){
     $('#coords').textContent=`X ${fmt(p.x)} · Z ${fmt(-p.z)} · alt ${fmt(alt)} m · world ±8,192 m`;}
   else $('#coords').textContent=level==='galaxy'?`${WORLDS.length} worlds`:curWorld?`${curWorld.name} · ${curWorld.pois.length} POIs · ${curWorld.placements.length.toLocaleString()} placements`:'';
   if(level==='ground'&&skyMesh)skyMesh.position.copy(cam.position);
+  gameTick(dt); // simulation first (fixed steps), so NPCs are drawn from this frame's positions and Sim.alpha
   if(level==='ground')updateNpcToons(dt);
-  gameTick(dt);
   tickKitCull();renderer.render(scene,cam);labels(labelItems());drawMini();
   requestAnimationFrame(frame);
 }
@@ -1391,7 +1391,7 @@ function updateNpcToons(dt){
   const near=list.sort((a,b)=>a.d-b.d).slice(0,MAX_CREATURES),want=new Set(near.map(n=>n.i));let spawned=0;
   for(const [i,obj] of npcToons)if(!want.has(i)){toonGroup.remove(obj);npcToons.delete(i);hideMarker(i,false)}
   for(const n of near){if(npcToons.has(n.i))continue;if(spawned>=3)break;spawned++;const spec=creatureFor(n.p);if(!spec)continue;const obj=spawnCreature(n.p,spec);if(!obj)continue;
-    obj.traverse(m=>{m.userData.placement=n.i});toonGroup.add(obj);npcToons.set(n.i,obj);thinkCreature(obj,0,groundWorld);drawCreature(obj,0,groundWorld);hideMarker(n.i,true)}
+    obj.traverse(m=>{m.userData.placement=n.i});toonGroup.add(obj);npcToons.set(n.i,obj);drawCreature(obj,0,groundWorld) /* its first think (and brain) happens in the next fixed step */;hideMarker(n.i,true)}
 }
 /* skinned clones (NPCs, animals, peers, mounts) each own a bone texture; free it once the clone has left the scene.
    three.js rebuilds it on demand if the same clone is shown again. */
@@ -3672,10 +3672,12 @@ function renderBars(){if(!CH)return;const B=bars(),sig=JSON.stringify(B)+CH.inv.
 /* Cooldown sweeps, seconds left, the auto-attack glow and "not enough Action/Mind", drawn every frame from simulation time.
    The sweep is remaining / the cooldown's real length (after cooldown recovery), so it starts full and empties smoothly. */
 function updateSlotTimers(B=bars()){const t=simNow();hud.querySelectorAll('[data-slot]').forEach(el=>{const [b,i]=el.dataset.slot.split(':').map(Number),s=slotInfo(B[b][i]);if(!s||s.kind!=='ab')return;const a=s.a,c=a.cost||{},left=Math.max(0,(cds[a.id]||0)-t),dur=cdDur[a.id]||a.cd||0;
-    const cd=el.querySelector('.cd');if(cd){const p=dur&&left>0?Math.min(1,left/dur):0;if(cd._p!==p){cd._p=p;cd.style.setProperty('--p',p)}const txt=left>0?(left<10?left.toFixed(1):Math.ceil(left)+''):'';if(cd.textContent!==txt)cd.textContent=txt}
-    el.classList.toggle('on',a.id==='attack'&&!!(combat.p||hunt.auto));el.classList.toggle('poor',!!((c.a&&CH.act<c.a)||(c.m&&CH.mind<c.m)));el.classList.toggle('cooling',left>0)})}
-let buffSig='';function updateBuffTimers(){const t=simNow();buffs=buffs.filter(b=>b.until>t);const sig=buffs.map(b=>b.id+Math.ceil(b.until-t)).join('|');if(sig===buffSig)return;buffSig=sig;
-  $('#mmBuffs').innerHTML=buffs.map(b=>`<span title="${esc(b.name)}" style="--p:${b.dur?Math.min(1,(b.until-t)/b.dur):1}">${b.icon||'✦'}<i>${Math.ceil(b.until-t)}</i></span>`).join('')}
+    const cd=el.querySelector('.cd');if(cd){if(!cd._aria){cd._aria=1;cd.setAttribute('aria-hidden','true')}const p=dur&&left>0?Math.min(1,left/dur):0;if(cd._p!==p){cd._p=p;cd.style.setProperty('--p',p)}const txt=left>0?(left<10?left.toFixed(1):Math.ceil(left)+''):'';if(cd.textContent!==txt)cd.textContent=txt}
+    el.classList.toggle('on',a.id==='attack'&&!!(combat.p||hunt.auto));el.classList.toggle('poor',!!((c.a&&CH.act<c.a)||(c.m&&CH.mind<c.m)));el.classList.toggle('cooling',left>0);const lbl=left>0?'cooling':'';if(el.dataset.cooling!==lbl){el.dataset.cooling=lbl;el.setAttribute('aria-description',left>0?`${a.name} is cooling down`:'')}})}
+let buffSig='';function updateBuffTimers(){const t=simNow();buffs=buffs.filter(b=>b.until>t);const sig=buffs.map(b=>b.id+Math.ceil(b.until-t)).join('|');
+  // rebuild the icons only when the set or the shown seconds change; the bar under each empties every frame
+  if(sig!==buffSig){buffSig=sig;$('#mmBuffs').innerHTML=buffs.map(b=>`<span title="${esc(b.name)}">${b.icon||'✦'}<i>${Math.ceil(b.until-t)}</i></span>`).join('')}
+  const els=$('#mmBuffs').children;for(let k=0;k<els.length&&k<buffs.length;k++){const b=buffs[k];els[k].style.setProperty('--p',b.dur?Math.min(1,(b.until-t)/b.dur).toFixed(3):'1')}}
 (function hudTimers(){requestAnimationFrame(hudTimers);if(hud.hidden||!CH||level!=='ground'||groundMode!=='play')return;try{updateSlotTimers();updateBuffTimers()}catch(e){}})();
 hud.addEventListener('click',e=>{const el=e.target.closest('[data-slot]');if(!el)return;const [b,i]=el.dataset.slot.split(':').map(Number);useSlot(b,i)});
 hud.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-slot]');if(!el)return;e.preventDefault();const [b,i]=el.dataset.slot.split(':').map(Number);bars()[b][i]=null;markDirty();renderBars()});
@@ -5330,7 +5332,7 @@ function tickCharge(dt){if(!CHG.a)return;if(!play.model||groundMode!=='play'||le
   if(CHG.t>CHG.max+1.2)chargeRelease()}// held too long: it fires by itself
 let _useAbilityRaw=useAbility;
 {const _ua=useAbility;_useAbilityRaw=_ua;useAbility=function(a){if(!a||!CH)return _ua.apply(this,arguments);if(CHG.a){if(CHG.a.id===a.id)return;chargeCancel()}
-  const F=fxFor(a),t=now();
+  const F=fxFor(a),t=simNow(); // the cooldown clock (simulation seconds), as in useAbility
   if(F&&F.charge&&groundMode==='play'&&!(cds[a.id]>t)){const c=a.cost||{};if((c.a&&CH.act<c.a)||(c.m&&CH.mind<c.m))return _ua.apply(this,arguments);
     const p=currentTarget();if(!p||p.g.kind==='friendly')return _ua.apply(this,arguments);return chargeStart(a,F)}
   FXCTX={a,charge:0};try{const r=_ua.apply(this,arguments);if(F&&F.kind==='slash'&&cds[a.id]>t)fxMelee(F);if(F&&F.kind==='nova'&&!F.fromSky&&cds[a.id]>t)fxImpact(F.impact,new V3(play.x,groundH(groundWorld,play.x,play.z)+.4,-play.z));return r}finally{FXCTX=null}}}

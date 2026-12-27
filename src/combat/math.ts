@@ -20,7 +20,8 @@
  *           x crit (1.5 + Agi%) x level factor (+/-6% per level, clamped 0.6..1.4)
  *           x (1 - mitigation), mitigation = armour / (armour + 280 + 22 x attacker level)  (magic uses resist)
  *  Hit roll  miss = clamp(5% + 2% x (defender level - attacker level) - accuracy, 0, 60%)
- *           dodge (melee/ranged only, cap 30%), block (front, shield or End, cap 40%: -60% damage), then crit.
+ *           then dodge (melee/ranged only, cap 30%), the damage roll, crit, and last block (front, shield or End,
+ *           cap 40%: -60% damage; a crit is never blocked).
  *  Caps hold after item perks: crit 60%, dodge 30%, block 40%, attack speed +50%, cooldown recovery 30%.
  *  Heals    base x (1 + healing power / 300), x1.5 on a crit.
  */
