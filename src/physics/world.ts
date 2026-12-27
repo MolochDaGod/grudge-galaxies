@@ -268,6 +268,18 @@ export class PlanetPhysics {
     if (this.terrainCoarse) this.terrainCoarse.setEnabled(false);
     this.terrain = this.terrainPatch;
   }
+  private extra = new Map<string, RAPIER.Collider[]>();
+  /** named sets of extra solid boxes (src/world/hazards.ts: frozen cave walls, arena pillars); [] clears a set */
+  setSolids(key: string, boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[]): void {
+    for (const c of this.extra.get(key) || []) this.world.removeCollider(c, false);
+    const cols: RAPIER.Collider[] = [], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    for (const b of boxes) {
+      if (![b.x, b.y, b.z, b.hx, b.hy, b.hz, b.yaw].every(Number.isFinite)) continue;
+      q.setFromAxisAngle(up, b.yaw);
+      cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }).setFriction(0.7)));
+    }
+    this.extra.set(key, cols);
+  }
   private roofCols: RAPIER.Collider[] = [];
   /** solid slabs over detail-terrain tunnels (src/terrain/detail.ts), three-space centres and half extents; [] clears them */
   setTunnelRoofs(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[]): void {

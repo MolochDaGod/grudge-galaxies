@@ -42,6 +42,8 @@ import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('st
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+// lava fields, frozen caves and boss arenas (src/world/hazards.ts)
+import('./world/hazards').then((m) => m.installHazards()).catch((e) => console.warn('hazards unavailable', e));
 import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));
 
