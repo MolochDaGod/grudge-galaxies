@@ -17,6 +17,9 @@ import { bridge, type Bridge } from '../bridge';
 type K = 'talk' | 'gather' | 'trade' | 'mission' | 'kill' | 'craft' | 'travel';
 interface Step { k: K; title: string; text: string; keys: string[]; xp: number; cr: number }
 
+/** when the guide shipped (tutorial records stamped earlier are veterans') */
+const GUIDE_SINCE = Date.UTC(2026, 11, 27, 0, 0, 0);
+
 const STEPS: Step[] = [
   { k: 'talk', title: 'Talk to a local', text: 'Walk up to anyone in town and press F. Townsfolk give directions, rumours, training and trade.', keys: ['W A S D', 'F'], xp: 20, cr: 50 },
   { k: 'gather', title: 'Gather a resource', text: 'Follow the waypoint to a resource node (a plant, vent or rock with a pile beside it) and press F. Rock deposits need a Survey Device from a market.', keys: ['F'], xp: 30, cr: 60 },
@@ -92,8 +95,9 @@ export async function installGuide(): Promise<void> {
     const CH = B.CH;
     if (!CH) return null;
     if (!CH.guide) {
-      // characters past the opening already: no guide; a fresh character after the tutorial: step 0
-      if (!CH.tutorial) return null;
+      // only characters who reach the end of the tutorial after the guide shipped: older finished or skipped tutorial
+      // records belong to veterans, who get neither the guide nor its step rewards
+      if (!CH.tutorial || !(CH.tutorial.at >= GUIDE_SINCE)) return null;
       CH.guide = { step: 0 };
     }
     return CH.guide;

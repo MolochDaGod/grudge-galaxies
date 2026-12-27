@@ -122,7 +122,10 @@ export async function installDetailTerrain(): Promise<void> {
   }
   function tunnelsNear(w: any, cx: number, cz: number): Tunnel[] {
     const WDB = (window as any).GG_WORLDDB, T = WDB?.db?.planets?.[w.id]?.terrain?.tunnels || [];
-    return T.filter((t: any) => !t.disabled && Math.min(Math.abs(t.a.x - cx), Math.abs(t.b.x - cx)) < HALF + 100 && Math.min(Math.abs(t.a.z - cz), Math.abs(t.b.z - cz)) < HALF + 100)
+    // keep a tunnel when its segment's box overlaps the patch (plus a margin): a long tunnel can cross the patch with both
+    // portals far outside it; vertexH then measures the real distance to the segment
+    const M = HALF + 100;
+    return T.filter((t: any) => !t.disabled && Math.max(t.a.x, t.b.x) > cx - M && Math.min(t.a.x, t.b.x) < cx + M && Math.max(t.a.z, t.b.z) > cz - M && Math.min(t.a.z, t.b.z) < cz + M)
       .map((t: any) => ({ ax: t.a.x, az: t.a.z, bx: t.b.x, bz: t.b.z, w: t.w || 6, depth: t.depth || 8 }));
   }
 
