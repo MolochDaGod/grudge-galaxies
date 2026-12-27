@@ -41,17 +41,20 @@ const CALLOUTS = ['New arrival? Come here, press F, I can help.', 'You look lost
 
 const css = `
 #ggGuide{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(344px + env(safe-area-inset-top,0px));z-index:28;width:250px;padding:9px 11px 9px;border-radius:5px;
-  background:linear-gradient(180deg,rgba(28,22,15,.95),rgba(13,10,7,.93));border:1px solid #0a0806;box-shadow:inset 0 0 0 1px rgba(201,162,90,.45),0 8px 22px rgba(0,0,0,.5);color:#f2e6d0;font:12.5px/1.4 system-ui}
+  background:var(--gf-bg);border:1px solid var(--gf-rim);box-shadow:inset 0 0 0 1px var(--gf-gold2),0 8px 22px rgba(0,0,0,.5);color:#f2e6d0;font:12.5px/1.4 system-ui;
+  max-height:calc(100vh - 344px - 150px - env(safe-area-inset-top,0px));overflow:auto}
 #ggGuide header{display:flex;justify-content:space-between;align-items:center;font:700 10.5px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#d9b77a}
-#ggGuide header button{background:none;border:0;color:#bba98a;cursor:pointer;font:11px system-ui;padding:0 2px}
+#ggGuide header span:last-child{display:flex;gap:4px}#ggGuide header button{display:inline-grid;place-items:center;min-width:24px;min-height:24px;background:none;border:0;border-radius:4px;color:#bba98a;cursor:pointer;font:13px system-ui;padding:0}
+#ggGuide header button:hover,#ggGuide header button:focus-visible{background:rgba(255,214,150,.12);color:#ffd99a;outline:none}
 #ggGuide b{display:block;font:700 15px var(--cpx-title,Georgia,serif);color:#ffd99a;margin:4px 0 3px}
 #ggGuide p{margin:0 0 6px;color:#e8dcc4}
 #ggGuide .keys{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#ggGuide kbd{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:4px;background:linear-gradient(#ffd58a,#d39a3a);color:#21140a;font:800 11px system-ui}
 #ggGuide .dist{margin-left:auto;font:600 11px ui-monospace,monospace;color:#9fd3a0}
 #ggGuide .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}#ggGuide .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a25a,#ffe0a0);transition:width .4s}
-#ggGuide.pulse{animation:ggPulse 1.2s ease 2}@keyframes ggPulse{50%{box-shadow:inset 0 0 0 1px #ffd99a,0 0 24px rgba(255,217,154,.55)}}
+#ggGuide.pulse{animation:ggPulse 1.2s ease 2}@media (prefers-reduced-motion:reduce){#ggGuide.pulse{animation:none}#ggGuide .bar i{transition:none}}@keyframes ggPulse{50%{box-shadow:inset 0 0 0 1px #ffd99a,0 0 24px rgba(255,217,154,.55)}}
 #ggGuide.min p,#ggGuide.min .keys{display:none}
-body:has(#ggGuide:not([hidden])) .mm-track{top:calc(478px + env(safe-area-inset-top,0px))!important}
+body:has(#ggGuide:not([hidden])) .mm-track{top:var(--gg-guide-bottom,478px)!important;max-height:calc(100vh - var(--gg-guide-bottom,478px) - 150px);overflow:hidden}
+.gg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gg-bubble{position:fixed;left:0;top:0;z-index:27;max-width:230px;padding:6px 10px;border-radius:9px;background:rgba(250,243,228,.96);color:#2a1d10;font:600 12.5px/1.35 system-ui;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;transform:translate(-50%,-100%)}
 .gg-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(250,243,228,.96)}
 .gg-bubble small{display:block;font:500 10.5px system-ui;color:#7a5a30}
@@ -70,9 +73,14 @@ export async function installGuide(): Promise<void> {
   const card = document.createElement('section');
   card.id = 'ggGuide';
   card.hidden = true;
-  card.setAttribute('aria-live', 'polite');
-  card.innerHTML = `<header><span>Getting started · <em id="ggGStep"></em></span><span><button data-a="min" title="Shrink">–</button><button data-a="skip" title="Hide the guide">✕</button></span></header><b id="ggGTitle"></b><p id="ggGText"></p><div class="keys" id="ggGKeys"></div><div class="bar"><i id="ggGBar"></i></div>`;
+  card.setAttribute('aria-label', 'Getting started');
+  card.innerHTML = `<header><span>Getting started · <em id="ggGStep"></em></span><span><button data-a="min" title="Shrink" aria-label="Shrink the guide">–</button><button data-a="skip" title="Hide the guide" aria-label="Hide the guide">✕</button></span></header><b id="ggGTitle"></b><p id="ggGText"></p><div class="keys" id="ggGKeys"></div><div class="bar"><i id="ggGBar"></i></div>`;
   document.body.appendChild(card);
+  // step changes are announced from here only (the card itself is not a live region: its distance changes every frame)
+  const status = document.createElement('div');
+  status.className = 'gg-sr';
+  status.setAttribute('role', 'status');
+  document.body.appendChild(status);
   const $ = (id: string) => document.getElementById(id)!;
   card.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest('button')?.dataset.a;
@@ -134,6 +142,8 @@ export async function installGuide(): Promise<void> {
     const d = wpPos ? Math.round(Math.hypot(wpPos.x - B.play.x, wpPos.z - B.play.z)) : null;
     $('ggGKeys').innerHTML = s.keys.map((k) => `<kbd>${k}</kbd>`).join('') + (d !== null && d > 6 ? `<span class="dist">◆ ${d.toLocaleString()} m</span>` : '');
     ($('ggGBar') as HTMLElement).style.width = `${(G.step / STEPS.length) * 100}%`;
+    const r = card.getBoundingClientRect();
+    document.body.style.setProperty('--gg-guide-bottom', `${Math.round(r.bottom + 10)}px`);
   }
 
   function complete(k: K) {
@@ -148,6 +158,7 @@ export async function installGuide(): Promise<void> {
     } else B.floatMsg(`✔ ${s.title} (+${s.cr} credits). Next: ${STEPS[G.step].title}`);
     B.markDirty();
     B.renderHud();
+    status.textContent = G.done ? 'Getting started complete.' : `Step done: ${s.title}. Next: ${STEPS[G.step].title}.`;
     waypoint(true);
     card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse');
     render();
@@ -204,11 +215,14 @@ export async function installGuide(): Promise<void> {
 
   /* ---- controls card ---- */
   function keysCard() {
-    if (document.getElementById('ggKeys')) { document.getElementById('ggKeys')!.remove(); return; }
+    if (document.getElementById('ggKeys')) { closeKeys(); return; }
+    keysFocus = document.activeElement as HTMLElement | null;
     const k = document.createElement('div');
     k.id = 'ggKeys';
     k.setAttribute('role', 'dialog');
-    k.innerHTML = `<div class="card"><h3>Controls</h3><dl>
+    k.setAttribute('aria-modal', 'true');
+    k.setAttribute('aria-labelledby', 'ggKeysT');
+    k.innerHTML = `<div class="card" tabindex="-1"><h3 id="ggKeysT">Controls</h3><dl>
       <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump</dd>
       <dt><kbd>Right-click</kbd></dt><dd>Mouselook on / off (frees the cursor for windows)</dd>
       <dt><kbd>F</kbd></dt><dd>Talk, trade, gather, use terminals · <kbd>Shift</kbd><kbd>F</kbd> next thing nearby</dd>
@@ -218,13 +232,20 @@ export async function installGuide(): Promise<void> {
       <dt><kbd>Shift</kbd><kbd>M</kbd></dt><dd>Planet map · <kbd>V</kbd> mounts · <kbd>Esc</kbd> menu</dd>
       <dt><kbd>Enter</kbd></dt><dd>Chat · <kbd>/help</kbd> for commands</dd></dl>
       <p>Stuck? Ask any townsperson "What should I do next?". Press <kbd>?</kbd> or <kbd>F1</kbd> to close.</p></div>`;
-    k.addEventListener('click', (e) => { if (e.target === k) k.remove(); });
+    k.addEventListener('click', (e) => { if (e.target === k) closeKeys(); });
     document.body.appendChild(k);
+    (k.querySelector('.card') as HTMLElement).focus();
+  }
+  let keysFocus: HTMLElement | null = null;
+  function closeKeys() {
+    document.getElementById('ggKeys')?.remove();
+    if (keysFocus && document.contains(keysFocus)) keysFocus.focus();
+    keysFocus = null;
   }
   addEventListener('keydown', (e: KeyboardEvent) => {
     if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
     if (e.key === '?' || e.key === 'F1') { e.preventDefault(); keysCard(); }
-    else if (e.key === 'Escape') document.getElementById('ggKeys')?.remove();
+    else if (e.key === 'Escape' && document.getElementById('ggKeys')) closeKeys();
   });
 
   /* ---- the NPC's answer to "What should I do next?" ---- */
