@@ -3618,7 +3618,21 @@ function tickAutoTarget(dt){if(!CH||groundMode!=='play'||play.mount||(typeof rts
   const hit=lastHp!=null&&CH.hp<lastHp;lastHp=CH.hp;if((autoTgtT-=dt)>0&&!hit)return;autoTgtT=.4;
   const none=!combat.p||combat.p.dead;if(!none)return;
   if(hit||performance.now()-lastFoughtAt<3000)tabCycle(1,true)}
-{const _gtw=gameTick;gameTick=function(dt){_gtw(dt);try{tickAutoTarget(dt);tickWeaponSet()}catch(e){}}}
+/* ---- target highlight (27 Dec): in play the selection ring follows the creature you are fighting (it used to sit on the
+   creature's spawn point): a red ring on the ground sized to the creature, pulsing, and a chevron over its head. A friendly
+   or a place keeps the old white ring. ---- */
+const tgtFx=new THREE.Group();tgtFx.name='target-fx';tgtFx.visible=false;
+{const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=6;
+  const inner=new THREE.Mesh(new THREE.RingGeometry(.55,.62,48),new THREE.MeshBasicMaterial({color:0xffb070,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));inner.rotation.x=-Math.PI/2;inner.renderOrder=6;
+  const chev=new THREE.Mesh(new THREE.ConeGeometry(.22,.38,3),new THREE.MeshBasicMaterial({color:0xff5040,depthTest:false,transparent:true}));chev.rotation.x=Math.PI;chev.renderOrder=7;
+  tgtFx.add(ring,inner,chev);tgtFx.userData={ring,inner,chev}}
+function tickTargetFx(){if(!tgtFx.parent&&G.ground)G.ground.add(tgtFx);const p=combat.p,on=!!(p&&!p.dead&&groundMode==='play'&&groundWorld);tgtFx.visible=on;if(!on)return;
+  const i=groundWorld.placements.indexOf(p),obj=npcToons.get(i),u=obj&&obj.userData,x=u&&u.pos?u.pos.x:p.x,z=u&&u.pos?u.pos.z:p.z;
+  let r=1,h=2;if(obj){if(!u._tfx){const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new V3());u._tfx={r:Math.max(.7,Math.min(8,Math.max(sz.x,sz.z)*.6)),h:Math.max(1,Math.min(20,sz.y))}}r=u._tfx.r;h=u._tfx.h}
+  const t=performance.now()/1000,k=1+Math.sin(t*5)*.05,F=tgtFx.userData,gy=groundH(groundWorld,x,z);
+  tgtFx.position.set(x,gy+.08,-z);F.ring.scale.setScalar(r*k);F.inner.scale.setScalar(r*(1.08-.08*k));F.chev.position.set(0,h+.6+Math.sin(t*3)*.12,0);F.chev.rotation.y=t*1.5;
+  if(selMarker&&selPlacement===p)selMarker.visible=false}
+{const _gtw=gameTick;gameTick=function(dt){_gtw(dt);try{tickAutoTarget(dt);tickWeaponSet();tickTargetFx()}catch(e){}}}
 
 /* ---- crafting station: schematic list, ingredient slots, quality forecast, assemble sequence ---- */
 let craftSel=null,crafting=null;
