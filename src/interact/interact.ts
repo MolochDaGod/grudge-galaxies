@@ -222,9 +222,29 @@ export async function installInteract() {
     }];
     const dialogN = (t: string, r: string, text: string, opts: [string, () => void][]) => dialog(t, r, text, GD && GD.active ? [next, ...opts, loreOpt] : [...opts, loreOpt, next]);
     switch (role) {
-      case 'Trainer':
-        return dialogN(name, 'Trainer', `${hello} I teach the ${pl.trainer ? esc(String(pl.trainer)) : 'trade'} skills. Bring me experience and I will turn it into skill.`, [
-          ['Show me what you can teach', () => B.openWin('skills')], directions]);
+      case 'Trainer': {
+        // a class trainer teaches every profession that fits the class; a profession trainer teaches its one
+        const ids: string[] = B.fn.trainsOf(pl);
+        if (!ids.length) return dialogN(name, 'Trainer', `${hello} I have nothing to teach you today.`, [directions]);
+        const T = ids.map((id) => B.fn.trainingFor(id));
+        const mine = pl.classTrainer && CH() && CH().cls === pl.classTrainer;
+        const lead = pl.classTrainer
+          ? `${hello} I train ${esc(B.fn.className(pl.classTrainer))}s${mine ? ', like you' : ''}. These are the disciplines I teach:`
+          : `${hello} I teach ${esc(T[0].name)}. Bring me experience and I will turn it into skill.`;
+        const line = (t: (typeof T)[number]) => {
+          if (t.done) return `<li><b>${esc(t.name)}</b>${t.elite ? ' <small>elite</small>' : ''}: mastered</li>`;
+          const n = t.next!;
+          const why = n.can ? '<b style="color:#8fd18f">ready to learn</b>' : !n.reqOk ? `needs ${esc(n.needs.slice(0, 2).join(', '))}` : !n.xpOk ? `${n.have.toLocaleString()} / ${n.xp.toLocaleString()} ${esc(n.xpType)} XP` : !n.crOk ? `needs ${n.cr.toLocaleString()} credits` : !n.ptsOk ? 'not enough skill points' : 'locked';
+          return `<li><b>${esc(t.name)}</b>${t.elite ? ' <small>elite</small>' : ''}: next ${esc(n.name)} · ${why}</li>`;
+        };
+        const ready = T.filter((t) => t.next && t.next.can);
+        const opts: [string, () => void][] = [];
+        // the best pick first: something ready to learn, else the closest to ready
+        const pick = ready[0] || T.filter((t) => t.next && t.next.reqOk).sort((a, b) => b.next!.have / Math.max(1, b.next!.xp) - a.next!.have / Math.max(1, a.next!.xp))[0];
+        if (pick) opts.push([ready.length ? `Learn ${pick.next!.name}` : `Train ${pick.name}`, () => B.fn.openTraining(pick.id)]);
+        for (const t of T) if (t !== pick) opts.push([`Train ${t.name}`, () => B.fn.openTraining(t.id)]);
+        return dialogN(name, 'Trainer', `${lead}<ul style="margin:6px 0 0 16px;padding:0">${T.map(line).join('')}</ul>${ready.length ? `<br>${ready.length} ready to learn now.` : ''}`, [...opts, directions]);
+      }
       case 'Merchant':
       case 'Artisan':
         return dialogN(name, role, `${hello} Coin for goods, goods for coin. Resources sell by quality.`, [

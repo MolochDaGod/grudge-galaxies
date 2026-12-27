@@ -1271,8 +1271,8 @@ function mapNpcs(w){
     if(p.rboss&&GD.bosses.length){const b=GD.bosses.reduce((a,c)=>Math.abs((c.tier||1)-p.rboss.tier)<Math.abs((a.tier||1)-p.rboss.tier)?c:a,GD.bosses[0]);p.g={kind:'boss',boss:{...b,name:p.rboss.name,hp:Math.round((b.hp||5000)*(.5+p.rboss.tier*.12))},name:p.rboss.name,tier:p.rboss.tier};continue}
     if(FRIENDLY.test(t)&&!OUTLAW.test(t)){
       const race=p.race&&RACE[p.race]?(h%10<8?p.race:(facRaces[h%facRaces.length]||p.race)):(h%10<7&&facRaces.length)?facRaces[h%facRaces.length]:GD.races[h%GD.races.length].id;
-      const role=(ROLES.find(([re])=>re.test(t))||[0,'Villager'])[1];const cls=role==='Guard'||role==='Captain'?'warrior':role==='Priest'||role==='Healer'?'priest':GD.classes[(h>>>4)%GD.classes.length].id;
-      p.g={kind:'friendly',race,role,cls,faction:p.faction||fac.id,name:p.trainer?`${npcName(h)}, ${PROF[p.trainer].name} trainer`:npcName(h),tier:1+(h>>>7)%3};if(p.trainer)p.g.role='Trainer';continue}
+      const role=(ROLES.find(([re])=>re.test(t))||[0,'Villager'])[1];const cls=p.classTrainer?p.classTrainer:role==='Guard'||role==='Captain'?'warrior':role==='Priest'||role==='Healer'?'priest':GD.classes[(h>>>4)%GD.classes.length].id;
+      p.g={kind:'friendly',race,role,cls,faction:p.faction||fac.id,name:p.classTrainer?`${npcName(h)}, ${CLASS[p.classTrainer].name} trainer`:p.trainer?`${npcName(h)}, ${PROF[p.trainer].name} trainer`:npcName(h),tier:1+(h>>>7)%3};if(p.trainer)p.g.role='Trainer';continue}
     const cat=(HOSTILE.find(([c,re])=>re.test(t))||['beasts'])[0],list=byCat[cat]||byCat.beasts||GD.enemies;
     const want=Math.min(10,realmTier(w,1+Math.floor(nearestCityDist(w,p.x,p.z)/1100)));
     let e=list.reduce((a,b)=>Math.abs(b.tier-want)<Math.abs(a.tier-want)?b:a,list[0]);
@@ -1771,6 +1771,23 @@ for(const [pid,P] of Object.entries(PROF)){const el=!P.start;
   P.branches.forEach((b,bi)=>b.boxes.forEach((id,t)=>{BOXES[id]={id,prof:pid,name:`${b.label} ${ROMAN[t]}`,tier:t+1,branch:bi,fx:b.fx,xpType:b.xp,
     xp:el?[4000,6000,9000,13000][t]:[600,1500,3000,5000][t],pts:el?[8,9,10,11][t]:[4,5,6,7][t],cr:el?2000*(t+1):500*(t+1),req:[t?b.boxes[t-1]:P.novice]}}));
   BOXES[P.master]={id:P.master,prof:pid,name:'Master '+P.name,tier:5,branch:-1,xp:el?18000:8000,xpType:P.branches[0].xp,pts:el?12:8,cr:el?15000:5000,req:P.branches.map(b=>b.boxes[3])}}
+// Class trainers: one per class in every city, teaching every profession that fits the class (a ranger trains all the
+// ranged lines plus scouting and the polearm, a warrior every melee line, and so on). Profession trainers still teach their one.
+const CLASS_TRAINS={
+  ranger:['marksman','scout','brawler','rifleman','carbine','pistol','polearm','ranger','bountyhunter','squadleader','commando'],
+  warrior:['brawler','1hsword','2hsword','polearm','unarmed','squadleader','commando','armorsmith'],
+  mage:['medic','entertainer','doctor','combatmedic','bioengineer','imagedesigner','musician'],
+  worge:['brawler','scout','unarmed','2hsword','creaturehandler','ranger','bioengineer'],
+  priest:['medic','doctor','combatmedic','entertainer','musician','politician'],
+  raider:['brawler','2hsword','polearm','commando','marksman','smuggler','bountyhunter'],
+  thief:['brawler','1hsword','pistol','marksman','smuggler','bountyhunter','scout'],
+  verduror:['scout','artisan','ranger','creaturehandler','chef','bioengineer','medic']};
+for(const k in CLASS_TRAINS)CLASS_TRAINS[k]=CLASS_TRAINS[k].filter(pid=>PROF[pid]);
+const trainsOf=p=>p.trains||(p.trainer?[p.trainer]:[]);
+// what this character could learn next in a profession: the first box whose prerequisites they own and they do not
+function nextBoxIn(pid){if(!CH)return null;const P=PROF[pid];if(!P)return null;const ids=[P.novice,...P.branches.flatMap(b=>b.boxes),P.master];
+  for(const id of ids){const b=BOXES[id];if(!b||hasBox(id))continue;if(b.req.every(r=>hasBox(r)))return b}
+  return hasBox(P.master)?null:BOXES[P.novice]&&!hasBox(P.novice)?BOXES[P.novice]:null} // an elite whose entry boxes you lack: its novice, locked
 const SKILL_POINTS=250;
 // Real pre-CU skill data from the SWG client's datatables/skill/skills.iff: credits, skill points, XP type and cost, prerequisites,
 // granted commands and skill mods. XP costs run at a 10x server rate (SWG cost / 10); credits and skill points are exact.
@@ -1897,20 +1914,24 @@ function doAction(a){if(a==='menu')return openWin('menu');if(!CH)return openWin(
   openWin(a)}
 
 let skillProf=null,SKILL_SEL=null;
-function nearTrainer(pid){if(!groundWorld||groundMode!=='play')return null;return groundWorld.placements.find(p=>p.trainer===pid&&Math.hypot(p.x-play.x,p.z-play.z)<14)||null}
-function findTrainer(pid){if(!groundWorld)return null;let best=null,bd=Infinity;for(const p of groundWorld.placements)if(p.trainer===pid){const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=p}}return best}
+// open the skill window on a profession, with the next learnable box picked
+function openTraining(pid){if(!PROF[pid])return;skillProf=pid;const nb=nextBoxIn(pid);SKILL_SEL=nb?nb.id:null;openWin('skills')}
+function nearTrainer(pid){if(!groundWorld||groundMode!=='play')return null;return groundWorld.placements.find(p=>trainsOf(p).includes(pid)&&Math.hypot(p.x-play.x,p.z-play.z)<14)||null}
+function findTrainer(pid){if(!groundWorld)return null;let best=null,bd=Infinity;for(const p of groundWorld.placements)if(trainsOf(p).includes(pid)){const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=p}}return best}
 function boxState(b){const own=CH.skills.includes(b.id),reqOk=b.req.every(r=>CH.skills.includes(r)),xpOk=(CH.xp[b.xpType]||0)>=b.xp,ptsOk=pointsUsed(CH)+b.pts<=SKILL_POINTS,crOk=CH.credits>=b.cr;
   const dependents=CH.skills.filter(id=>BOXES[id]&&BOXES[id].req.includes(b.id)),novices=CH.skills.filter(id=>BOXES[id]&&BOXES[id].tier===0).length;
   return{own,reqOk,xpOk,ptsOk,crOk,can:!own&&reqOk&&xpOk&&ptsOk&&crOk,canSurrender:own&&!dependents.length&&(b.tier!==0||novices>1)}}
 const FX_TEXT={assembly:'crafting quality',food:'food and drink',harvesters:'harvester count and upkeep',survey:'survey range and sample yield',damage:'damage',defense:'defense',heal:'healing',hunting:'creature harvesting',survival:'health and regeneration',performance:'performance XP'};
 function winSkillTree(B){$('#gwTitle').textContent='Skills';const used=pointsUsed(CH);skillProf=skillProf||CH.prof;const P=PROF[skillProf];
   const owned=Object.keys(PROF).filter(pid=>CH.skills.some(id=>BOXES[id]&&BOXES[id].prof===pid));
+  // the trainer you are standing at: its disciplines are marked in the list, and Learn works for any of them
+  const here=groundWorld&&groundMode==='play'?groundWorld.placements.find(p=>p.trainer&&Math.hypot(p.x-play.x,p.z-play.z)<14):null,taught=here?trainsOf(here):[];
   const xpTypes=Object.keys(CH.xp).filter(t=>CH.xp[t]);
   const cell=b=>{const st=boxState(b),cls=st.own?'own':st.can?'can':st.reqOk?'next':'';return`<button class="sk ${cls}${SKILL_SEL===b.id?' sel':''}" data-box="${b.id}" data-tip-k="box:${b.id}">${esc(b.tier===0?'Novice':b.tier===5?'Master':ROMAN[b.tier-1])}</button>`};
   const sel=SKILL_SEL&&BOXES[SKILL_SEL]&&BOXES[SKILL_SEL].prof===skillProf?BOXES[SKILL_SEL]:null,st=sel&&boxState(sel),tr=sel&&nearTrainer(sel.prof);
   const CAT={crafting:'Crafting',combat:'Combat',science:'Medical',outdoors:'Outdoors',social:'Social'};
   B.innerHTML=`<div class="gw-sk-head"><span>Skill points <b>${used}</b> / ${SKILL_POINTS}</span><span><b>${CH.credits.toLocaleString()}</b> credits</span>${xpTypes.map(t=>`<span>${esc(xpName(t))} <b>${CH.xp[t].toLocaleString()}</b></span>`).join('')}</div>
-   <div class="gw-sk"><nav class="gw-sk-list">${Object.keys(CAT).map(cat=>`<small>${CAT[cat]}</small>${Object.entries(PROF).filter(([,p])=>p.cat===cat).sort((a,b)=>b[1].start-a[1].start||a[1].name.localeCompare(b[1].name)).map(([pid,p])=>`<button data-prof="${pid}" aria-pressed="${pid===skillProf}" style="--c:${p.color}">${esc(p.name)}${p.start?'':'<em>Elite</em>'}${owned.includes(pid)?'<i>●</i>':''}</button>`).join('')}`).join('')}</nav>
+   <div class="gw-sk"><nav class="gw-sk-list">${Object.keys(CAT).map(cat=>`<small>${CAT[cat]}</small>${Object.entries(PROF).filter(([,p])=>p.cat===cat).sort((a,b)=>b[1].start-a[1].start||a[1].name.localeCompare(b[1].name)).map(([pid,p])=>`<button data-prof="${pid}" aria-pressed="${pid===skillProf}" style="--c:${p.color}">${esc(p.name)}${p.start?'':'<em>Elite</em>'}${owned.includes(pid)?'<i>●</i>':''}${taught.includes(pid)?'<i title="Taught by the trainer here" style="color:#8fd18f">✦</i>':''}</button>`).join('')}`).join('')}</nav>
    <div class="gw-sk-tree" style="--c:${P.color}"><h3>${esc(P.name)}${P.start?' <em>Starting profession</em>':' <em>Elite profession</em>'}</h3>
      ${P.req.length?`<p class="gw-note">Novice requires ${P.req.map(r=>`<b class="${CH.skills.includes(r)?'ok':'no'}">${esc(BOXES[r]?BOXES[r].name+' ('+PROF[BOXES[r].prof].name+')':r)}</b>`).join(' and ')}.</p>`:''}
      ${cell(BOXES[P.novice])}<div class="gw-branches">${P.branches.map(b=>`<div><small>${esc(b.label)}</small>${b.boxes.map(id=>cell(BOXES[id])).join('')}</div>`).join('')}</div>${cell(BOXES[P.master])}
@@ -2074,7 +2095,7 @@ function harvestCorpse(p,kind='meat'){const all=planetRes().filter(r=>r.t===-1);
 function incapacitate(){combat.p=null;let best=null,bd=Infinity;for(const q of groundWorld.pois)if(q.cat==='city'){const d=Math.hypot(q.x-play.x,q.z-play.z);if(d<bd){bd=d;best=q}}
   CH.hp=charStats().maxHp*.6;const home=structsHere().find(s=>s.type==='house');if(home){play.x=home.x+9;play.z=home.z;best={name:'your house'}}else if(best){play.x=best.x+5;play.z=best.z}toast(`You were incapacitated and cloned at ${best?best.name:'the nearest cloning facility'}.`);markDirty()}
 function npcActions(box,p){const acts=box.querySelector('.acts');if(!acts||groundMode!=='play'||!CH)return;const mk=(t,fn,pri)=>{const b=document.createElement('button');b.className='btn'+(pri?' primary':'');b.textContent=t;b.onclick=fn;acts.append(b)};
-  if(p.trainer){mk(`Train ${PROF[p.trainer].name}`,()=>{skillProf=p.trainer;SKILL_SEL=null;openWin('skills')},true);return}if(!p.g)return;
+  if(p.trainer){trainsOf(p).forEach((pid,i)=>mk(`Train ${PROF[pid].name}`,()=>openTraining(pid),i===0));return}if(!p.g)return;
   if(p.dead&&p.corpse&&p.g.kind!=='friendly'){mk('Harvest meat',()=>harvestCorpse(p,'meat'),true);mk('Hide',()=>harvestCorpse(p,'hide'));mk('Bone',()=>harvestCorpse(p,'bone'))}
   else if(!p.dead&&p.g.kind!=='friendly'){mk(combat.p===p?'Fighting…':'Attack',()=>startAttack(p),true);if(HUNT.test(p.g.cat||'')&&(hasBox('outdoors_creaturehandler_novice')||hasBox('outdoors_scout_tools_01')))mk('Tame',()=>tameCreature(p))}
   else if(p.g.kind==='friendly')mk('Perform',()=>perform(),false);if(p.dead)acts.insertAdjacentHTML('afterbegin','<small style="color:var(--muted)">Defeated</small>')}
@@ -4001,7 +4022,10 @@ function waterDepth(w,x,z){const G2=w&&w.surfGrid;if(!G2||!w.waterLv||!G2.water)
 /* ---------------- trainers: the six starting trainers in every city, elite trainers in each planet's two largest ---------------- */
 function addTrainers(w){if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
   cities.forEach((q,ci)=>{const list=ci<2?starts.concat(elites.filter((_,i)=>i%2===ci)):starts,R=Math.min(70,Math.max(24,q.r*.18)),off=(strHash(q.name)%628)/100;
-    list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})})})}
+    list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})});
+    // the class trainers: an inner ring, one per class, each teaching every profession that fits the class
+    const cl=Object.keys(CLASS_TRAINS).filter(c=>CLASS[c]),R2=Math.max(14,R-9);
+    cl.forEach((c,k)=>{const a=off+.3+k/cl.length*TAU;w.placements.push({t:'trainer_class_'+c,k:'npc',x:q.x+Math.cos(a)*R2,z:q.z+Math.sin(a)*R2,trainer:CLASS_TRAINS[c][0],trains:CLASS_TRAINS[c].slice(),classTrainer:c})})})}
 
 /* ================= Grudge Realms: the nine Warlords zones as planets (objectstore api/v1 warlords-zones.json) ================= */
 // new surface palettes for the realm biomes
@@ -5723,7 +5747,7 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),planetBiomes:w=>planetBiomes(w),vfx:(k,x,y,z,n,o)=>{if(typeof vfxEmit==='function')vfxEmit(k,x,y,z,n,o)},combatTarget:()=>{const p=combat.p;if(!p||!groundWorld)return null;const o=npcToons.get(groundWorld.placements.indexOf(p));return{p,u:o&&o.userData}},hurtPlayer:(dm,msg)=>{if(!CH||CH.hp<=0)return;CH.hp-=Math.max(1,Math.round(dm));if(msg)floatMsg(msg);if(play.model&&Math.random()<.3)toonOneShot(play.model,'hit');renderHud();if(CH.hp<=0)incapacitate()},planetLore:(w,x,z)=>{const fid=(w.faction||(typeof PLANET_FACTION!=='undefined'&&PLANET_FACTION[w.id]))||'',F=FACTION[fid]||{},L=FACTION_LORE[fid]||{},q=nearestPoi(w,x,z);
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),planetBiomes:w=>planetBiomes(w),vfx:(k,x,y,z,n,o)=>{if(typeof vfxEmit==='function')vfxEmit(k,x,y,z,n,o)},combatTarget:()=>{const p=combat.p;if(!p||!groundWorld)return null;const o=npcToons.get(groundWorld.placements.indexOf(p));return{p,u:o&&o.userData}},hurtPlayer:(dm,msg)=>{if(!CH||CH.hp<=0)return;CH.hp-=Math.max(1,Math.round(dm));if(msg)floatMsg(msg);if(play.model&&Math.random()<.3)toonOneShot(play.model,'hit');renderHud();if(CH.hp<=0)incapacitate()},trainsOf:p=>trainsOf(p),openTraining:pid=>openTraining(pid),trainingFor:pid=>{const P=PROF[pid],b=nextBoxIn(pid),st=b&&CH?boxState(b):null;return{id:pid,name:P?P.name:pid,elite:P?!P.start:false,next:b?{id:b.id,name:b.name,xp:b.xp,xpType:xpName(b.xpType),have:CH?(CH.xp[b.xpType]||0):0,cr:b.cr,pts:b.pts,can:!!(st&&st.can),reqOk:!!(st&&st.reqOk),needs:b&&st&&!st.reqOk?b.req.filter(r=>!hasBox(r)).map(r=>BOXES[r]?BOXES[r].name+' ('+PROF[BOXES[r].prof].name+')':r):[],xpOk:!!(st&&st.xpOk),crOk:!!(st&&st.crOk),ptsOk:!!(st&&st.ptsOk)}:null,done:!b}},classTrains:c=>(CLASS_TRAINS[c]||[]).slice(),className:c=>(CLASS[c]||{}).name||c,planetLore:(w,x,z)=>{const fid=(w.faction||(typeof PLANET_FACTION!=='undefined'&&PLANET_FACTION[w.id]))||'',F=FACTION[fid]||{},L=FACTION_LORE[fid]||{},q=nearestPoi(w,x,z);
   return{planet:(typeof planetName==='function'?planetName(w):w.name),desc:w.desc||'',lore:w.lore||'',faction:{id:fid,name:F.name||fid,emblem:L.emblem||'',lore:L.lore||''},
     town:q?{name:q.name,cat:q.cat,lore:q.lore||'',sub:q.sub||''}:null,landmarks:(w.landmarks||[]).slice(0,3),camps:(w.camps||[]).slice(0,3)}},unregisterMaterial:m=>{if(typeof PBR!=='undefined'&&PBR.mats)PBR.mats.delete(m)},padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),

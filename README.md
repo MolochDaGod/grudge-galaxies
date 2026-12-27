@@ -139,6 +139,31 @@ In the playtest build: **F8** files a report (screenshot, planet, position, anim
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
 
+## Class trainers, world terrain data, combat and cities (27 Dec)
+
+- **Class trainers.** Every city now has one trainer per class (inner ring of the trainer plaza). Each teaches every
+  profession that fits the class, through the existing skill boxes: the Ranger trainer teaches Marksman, Scout, Brawler,
+  Rifleman, Carbineer, Pistoleer, Pikeman, Ranger, Bounty Hunter, Squad Leader and Commando; Warriors get the melee lines,
+  Mages and Priests the medical and social ones, and so on (`CLASS_TRAINS` in `public/legacy/game.js`). Talking to one
+  lists each discipline with the next box and what it still needs (XP, credits, points, or the boxes it requires), and
+  puts the best pick first ("Learn Novice Scout"). Profession trainers still teach their one profession.
+- **Training fixes.** "Show me what you can teach" now opens the skill book on the trainer's profession with the next
+  learnable box selected (it used to open whatever page was last open). The dialog names the profession instead of its
+  internal id. "Learn" and "Find trainer" accept any trainer that teaches the profession, and the skill book marks
+  (✦) the disciplines taught by the trainer you are standing at.
+- **World DB terrain layer.** Each planet file can hold `terrain`: a `seed`, hand-placed `roads`, `tunnels` and tree
+  rules (`density`, `minGap`, clearings around towns and camps). New CLI commands: `set-seed`, `add-road`, `add-tunnel`,
+  `set-trees`, `import-terrain` (from `copy(GG_WORLDDB.exportTerrain())` in the game) and `remove-terrain`; every one
+  validates before writing. Tunnels now run on a straight grade between the portals, through the hill. Tatooine ships
+  two road tunnels. Same seed, same world: a headless check builds a planet twice and compares a hash of roads, trees,
+  placements, terrain heights and hazards (identical on Tatooine and Mustafar).
+- **Combat.** Tab targeting (facing first), auto-target after a kill or an unanswered hit, Weapon 1 / Weapon 2 slots
+  with automatic ranged/melee switching (X swaps), a target ring and chevron, dodgeable telegraphs with knockback,
+  flying, tunnelling and rare giant monsters, and a boss slam.
+- **World.** Lava pools on volcanic worlds, frozen caves with a Frost Warden on ice worlds, boss arenas, textured
+  ground (Poly Haven CC0), walled cities with gates, watchtowers, lamps and market stalls, residents who live in houses,
+  and foot IK on slopes. The backquote key auto-travels to the selected waypoint.
+
 ## Terrain, harvesting, HUD and getting started (26 Dec, night)
 
 - **Detail terrain** (`src/terrain/detail.ts`): a 640 m patch at 2.5 m spacing follows the player. Ground is a smooth
