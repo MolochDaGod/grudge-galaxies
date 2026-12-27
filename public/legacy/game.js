@@ -4245,6 +4245,39 @@ function groundMaterial(w,geo,pa){const B=planetBiomes(w).slice(0,4),n=pa.count,
        float d=vBw.x*gl(gd0,gm0,uv)+vBw.y*gl(gd1,gm1,uv*1.07)+vBw.z*gl(gd2,gm2,uv*.93)+vBw.w*gl(gd3,gm3,uv*1.13);float s=vBw.x+vBw.y+vBw.z+vBw.w;d=s>0.?d/s:1.;
        diffuseColor.rgb*=mix(1.,clamp(.45+.55*d,.55,1.4),f*.75);}`)};
   return m}
+/* ---- textured ground (27 Dec): real ground textures with normal maps near the camera. Each of the planet's four biome
+   slots gets a texture set (Poly Haven, CC0: rocky terrain, river stones, sand, forest floor, forest mud; snow made from the
+   sand grain), blended by the same biome weights as the colours; albedo is tinted to the biome palette so the far ground
+   and the near ground agree, and the normal map gives the surface relief. Fades out from 70 m to 360 m. ---- */
+const TERRAIN_SET={ice:'snow',desert:'sand',glass:'sand',tropical:'sand',badlands:'rock',volcanic:'rock',red:'stones',storm:'stones',forest:'forest',jungle:'forest',abyss:'mud',swamp:'mud',
+  temperate:'forest',grass:'forest',ethereal:'forest'};
+const TERRAIN_MEAN={rock:[.313,.307,.11],stones:[.427,.368,.275],sand:[.552,.424,.328],forest:[.631,.502,.343],mud:[.209,.143,.074],snow:[.819,.851,.894]};
+const TERRAIN_TEX={};
+function terrainTex(set,kind){const k=set+'_'+kind;if(TERRAIN_TEX[k])return TERRAIN_TEX[k];const t=new THREE.TextureLoader().load('kits/terrain/'+k+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t._keep=true;return TERRAIN_TEX[k]=t}
+{const _gm=groundMaterial;groundMaterial=function(w,geo,pa){const m=_gm(w,geo,pa);if(/[?&]notex\b/.test(location.search))return m;
+  const B=planetBiomes(w).slice(0,4),U={};for(let k=0;k<4;k++){const b=B[k]||B[0],set=TERRAIN_SET[b.key]||(b.land==='mountains'?'rock':'stones');
+    U['tc'+k]={value:terrainTex(set,'c')};U['tn'+k]={value:terrainTex(set,'n')};U['tm'+k]={value:new THREE.Vector3(...TERRAIN_MEAN[set])}}
+  const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);Object.assign(sh.uniforms,U);for(let k=0;k<4;k++)sh.uniforms['gm'+k]={value:0}; /* the old crackle detail is replaced by the real textures */
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGN;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvGN=objectNormal;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D tc0,tc1,tc2,tc3,tn0,tn1,tn2,tn3;uniform vec3 tm0,tm1,tm2,tm3;varying vec3 vGN;
+vec4 gtW(vec4 b){return b/max(1e-3,b.x+b.y+b.z+b.w);}
+float gtF(float d){return 1.-smoothstep(70.,360.,d);}`)
+      .replace('#include <map_fragment>',`#include <map_fragment>
+      {float f2=gtF(vGD);if(f2>0.){vec2 u=vGX/5.5;vec4 bw=gtW(vBw);
+        vec3 c0=texture2D(tc0,u).rgb,c1=texture2D(tc1,u*1.07).rgb,c2=texture2D(tc2,u*.93).rgb,c3=texture2D(tc3,u*1.13).rgb;
+        vec3 rel=bw.x*c0/max(tm0,vec3(.05))+bw.y*c1/max(tm1,vec3(.05))+bw.z*c2/max(tm2,vec3(.05))+bw.w*c3/max(tm3,vec3(.05));
+        vec3 raw=bw.x*c0+bw.y*c1+bw.z*c2+bw.w*c3,mean=bw.x*tm0+bw.y*tm1+bw.z*tm2+bw.w*tm3;
+        float L=dot(diffuseColor.rgb,vec3(.299,.587,.114)),Lm=max(.04,dot(mean,vec3(.299,.587,.114)));
+        vec3 tinted=diffuseColor.rgb*mix(vec3(1.),clamp(rel,0.,2.2),.85);vec3 real=raw*(L/Lm);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(tinted,real,.3),f2);}}`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {float f2=gtF(vGD);if(f2>0.){vec2 u=vGX/5.5;vec4 bw=gtW(vBw);
+        vec3 tn=bw.x*(texture2D(tn0,u).xyz*2.-1.)+bw.y*(texture2D(tn1,u*1.07).xyz*2.-1.)+bw.z*(texture2D(tn2,u*.93).xyz*2.-1.)+bw.w*(texture2D(tn3,u*1.13).xyz*2.-1.);
+        tn.xy*=1.15;tn=normalize(tn);vec3 N=normalize(vGN),T=normalize(vec3(1.,0.,0.)-N*N.x),Bt=cross(T,N);
+        vec3 vn=normalize((viewMatrix*vec4(normalize(T*tn.x+Bt*tn.y+N*tn.z),0.)).xyz);normal=normalize(mix(normal,vn,f2));}}`)};
+  const key=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>key()+'|gtex';m.needsUpdate=true;return m}}
 // hoth: the ice world SWG players remember, generated like the realms
 const HOTH={id:'hoth',name:'Rimehold',kit:'castle',globe:'ice',diff:[4,8],faction:'crusade',regions:UNIQUE_BIOMES.hoth,capital:{name:'Frosthold Base',race:'human',sub:'Insurgent Outpost · Ice Fields'},res:['Ice crystals','Snowstrider hide','Frozen ore'],
   desc:'Frozen world on the rim; the rebels dug Frosthold Base into its glaciers.',lore:'Nothing lives easily on Rimehold. Frost apes hunt the ice caves, snowstriders run the plains, and the shield generator at Frosthold Base hums day and night against the storms.',
