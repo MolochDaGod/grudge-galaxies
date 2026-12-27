@@ -213,7 +213,14 @@ export async function installInteract() {
       ['Trouble (hostiles)', () => way(nearest(w.pois.filter((q: any) => /military|camp|ruin|crash/.test(q.cat))), 'Hostiles')],
     ])];
     const L = lvl();
-    const dialogN = (t: string, r: string, text: string, opts: [string, () => void][]) => dialog(t, r, text, GD && GD.active ? [next, ...opts] : [...opts, next]);
+    // every townsperson can talk about their world: the planet, who holds it and why, and the town they live in
+    const loreOpt: [string, () => void] = ['Tell me about this place', () => {
+      const L = B.fn.planetLore(w, B.play.x, B.play.z);
+      const town = L.town && L.town.cat === 'city' ? `<br><br><b>${esc(L.town.name)}</b>${L.town.sub ? ` · ${esc(L.town.sub)}` : ''}${L.town.lore ? `: ${esc(L.town.lore)}` : ''}` : '';
+      const fac = L.faction.name ? `<br><br>${esc(L.faction.emblem)} <b>${esc(L.faction.name)}</b> hold this world. ${esc(L.faction.lore)}` : '';
+      dialog(name, role, `<b>${esc(L.planet)}</b>. ${esc(L.lore || L.desc)}${fac}${town}`, [['Heard any rumours?', () => rumour(pl, name)]]);
+    }];
+    const dialogN = (t: string, r: string, text: string, opts: [string, () => void][]) => dialog(t, r, text, GD && GD.active ? [next, ...opts, loreOpt] : [...opts, loreOpt, next]);
     switch (role) {
       case 'Trainer':
         return dialogN(name, 'Trainer', `${hello} I teach the ${pl.trainer ? esc(String(pl.trainer)) : 'trade'} skills. Bring me experience and I will turn it into skill.`, [

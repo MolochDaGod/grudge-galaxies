@@ -611,7 +611,7 @@ function scatterFlora(w){
     w.treeCount=w._trees.length;buildTreeImpostors(w);
     // detail props: rock pillars on mesas and mountains, reeds in lowland wetland
     const pil=[],reeds=[];for(let tries=0;tries<90000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z);if(blocked(x,z))continue;
-      if((b.land==='mesas'||b.land==='mountains')&&pil.length<450&&R()<.04)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
+      if(false&&(b.land==='mesas'||b.land==='mountains')&&pil.length<450&&R()<.04)pil.push([x,z,b]); /* no rock pillars (27 Dec) */else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
     if(pil.length){const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,1,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial(),pil.length);
       pil.forEach(([x,z,b],i)=>{const hgt=12+R()*R()*55,wd=3+R()*6;q.setFromAxisAngle(new V3(0,1,0),R()*TAU);ps.set(x,groundH(w,x,z)-1,-z);sc.set(wd,hgt,wd*(.7+R()*.5));M.compose(ps,q,sc);pm.setMatrixAt(i,M);c.copy(b.L.rock||b.L.scree).multiplyScalar(.8+R()*.35);pm.setColorAt(i,c)});
       pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;pm.name='pillars';G.ground.add(pm);w._pillarMesh=pm;w._pillars=pil.map(([x,z],i)=>({x,z,i}))}
@@ -621,7 +621,7 @@ function scatterFlora(w){
   // boulders on talus fans: fewer and bigger (3-15 m), sunk into the slope, every one solid (src/physics streams a collider per
   // boulder near the player and the navmesh routes round them). Drawn as Poly Haven scanned boulders (CC0) once those load;
   // the faceted stand-in mesh stays as the collider source for physics and nav and is hidden then.
-  const bpts=[];for(let tries=0;tries<60000&&bpts.length<1400;tries++){const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*.9||blocked(x,z))continue;
+  const bpts=[];for(let tries=0;tries<0&&bpts.length<1400;tries++){ /* removed 27 Dec (scattered rocks): no talus boulders */const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*.9||blocked(x,z))continue;
     if(bpts.some(b=>Math.abs(b[0]-x)<40&&Math.abs(b[1]-z)<40))continue;bpts.push([x,z])}
   if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length),rec=[];bm.name='boulders';
     bpts.forEach(([x,z],i)=>{const sz=3+R()*R()*12,yaw=R()*TAU,tilt=(R()-.5)*.5;q.setFromEuler(new THREE.Euler(tilt,yaw,(R()-.5)*.4));ps.set(x,groundH(w,x,z)+sz*.15,-z);sc.set(sz,sz*.7,sz*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);
@@ -1625,6 +1625,38 @@ function castleRing(w,poi,emit){
   if(R>70)emit('catapult_orc',{x:poi.x-R*.4,z:poi.z+R*.3,gy:poi.base,yaw:(gateA*180/Math.PI)},{fit:'uni',len:7});
 }
 
+/* ---- generative city dressing (27 Dec): a wall round every city with gates where its roads come in and towers along it,
+   street lamps down the streets, crates and barrels by the doors, and a market stall in front of each shop. The wall sits
+   just outside everything built in the city (so it never cuts a house), cities that already have SWG walls keep them. */
+function cityDress(w,poi,emit,occ,SP){
+  const near=occ.filter(o=>Math.hypot(o.x-poi.x,o.z-poi.z)<poi.r*1.15);
+  const swgWalls=w.placements.filter(p=>/wall|palisade|fence/.test(p.t||'')&&Math.hypot(p.x-poi.x,p.z-poi.z)<poi.r*1.2).length;
+  let R=60;for(const o of near)R=Math.max(R,Math.hypot(o.x-poi.x,o.z-poi.z)+o.r+10);R=Math.min(R,Math.max(90,poi.r*1.1),420);
+  // where roads cross the ring: gates (and the streets inside it get lamps)
+  const roads=(planRoads(w).roads||[]),gates=[];
+  for(const rd of roads)for(let i=1;i<rd.pts.length;i++){const a=rd.pts[i-1],b=rd.pts[i],da=Math.hypot(a.x-poi.x,a.z-poi.z),db=Math.hypot(b.x-poi.x,b.z-poi.z);
+    if((da-R)*(db-R)<=0&&da!==db){const t=(R-da)/(db-da),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;gates.push(Math.atan2(z-poi.z,x-poi.x))}}
+  const angGap=(a,b)=>Math.abs(((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI);
+  if(swgWalls<8&&kitProtoCache.kk_wall_straight){
+    const seg=10,n=Math.max(14,Math.round(TAU*R/seg)),tw=Math.max(6,Math.round(n/8)),gw=TAU/n*1.2;
+    for(let i=0;i<n;i++){const a=i/n*TAU,x=poi.x+Math.cos(a)*R,z=poi.z+Math.sin(a)*R;if(waterDepth(w,x,z)>.5)continue;
+      const gy=groundH(w,x,z),yaw=-(a*180/Math.PI)+90,gate=gates.some(g=>angGap(g,a)<gw);
+      if(gate){if(emit('kk_wall_gate',{x,z,gy,yaw,w:seg*1.08,h:7},{fit:'wall'},-1))SP.gates++;continue}
+      if(gates.some(g=>angGap(g,a)<gw*2.2))continue; // keep the approach to a gate open
+      if(i%tw===0&&kitProtoCache.kk_watchtower){emit('kk_watchtower',{x,z,gy,yaw},{fit:'h',h:14,keep:1},-1);continue}
+      if(emit('kk_wall_straight',{x,z,gy,yaw,w:seg*1.08,h:6},{fit:'wall'},-1))SP.walls++}}
+  // street lamps every 22 m along each road inside the wall, alternating sides
+  if(kitProtoCache.lamp)for(const rd of roads){let acc=0,side=1;for(let i=1;i<rd.pts.length;i++){const a=rd.pts[i-1],b=rd.pts[i],L=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L;
+      for(let s=0;s<L;s+=2){acc+=2;if(acc<22)continue;acc=0;side=-side;const x=a.x+(b.x-a.x)*s/L+nx*side*(rd.w/2+1.4),z=a.z+(b.z-a.z)*s/L+nz*side*(rd.w/2+1.4);
+        if(Math.hypot(x-poi.x,z-poi.z)>R-6)continue;if(emit('lamp',{x,z,gy:groundH(w,x,z),yaw:0},{fit:'h',h:5.5},-1))SP.lamps++}}}
+  // by every generated building's door: a crate and a barrel; in front of shops a market stall
+  const SHOP=/market|armoury|bank|guild|cantina|hospital/;
+  for(const P of (w.genBuildings||[])){if(Math.hypot(P.x-poi.x,P.z-poi.z)>R)continue;const lz=P.b.d/2+1.6,rnd=mulberry(strHash(P.city+P.x.toFixed(0)+P.z.toFixed(0)));
+    const at=(lx,lz2)=>({x:P.x+lx*P.cos+lz2*P.sin,z:P.z+lx*P.sin-lz2*P.cos});
+    for(const [k,lx,len] of [['crate',P.b.w/2-1.2,1.1],['barrel',-(P.b.w/2-1.2),1.1]]){if(!kitProtoCache[k]||rnd()<.35)continue;const q=at(lx,lz);if(emit(k,{x:q.x,z:q.z,gy:groundH(w,q.x,q.z),yaw:rnd()*360},{fit:'uni',len},-1))SP.props++}
+    if(SHOP.test(P.b.kind||'')&&kitProtoCache.kk_market){const q=at(0,lz+4.5);if(emit('kk_market',{x:q.x,z:q.z,gy:groundH(w,q.x,q.z),yaw:-(Math.atan2(P.sin,P.cos)*180/Math.PI)},{fit:'uni',len:5},-1))SP.stalls++}}
+}
+
 const kitMeshes=[],KIT_CELL=640;
 const _kf=new THREE.Frustum(),_km=new THREE.Matrix4();
 function tickKitCull(){if(level!=='ground'||!kitMeshes.length)return;const far0=quality==='low'?1300:quality==='medium'?1900:2600;
@@ -1634,14 +1666,28 @@ function applyKits(w){
   if(!kitReady){kitWaiters.push(()=>{if(groundWorld===w)applyKits(w)});return}
   if(w.kitsApplied)return;w.kitsApplied=true;
   const groups=new Map(),M=new THREE.Matrix4(),hide=[];
-  const emit=(k,p,rule,pidx=-1)=>{const proto=kitProtoCache[k];if(!proto)return;let g=groups.get(k);if(!g)groups.set(k,g={proto,ms:[],pidx:[]});g.ms.push(fitMatrix(p,proto,rule&&rule.k?rule:{...rule,k},new THREE.Matrix4()).toArray());g.pidx.push(pidx)};
+  // spacing (27 Dec): every building-sized kit keeps clear of generated buildings and of the kits placed before it. An
+  // overlapping one is pushed out of the way (up to five nudges) or dropped; a small prop (lamp, crate) inside a generated
+  // building's footprint is dropped. Composite layouts (starports) and walls keep their designed places.
+  const occ=[];for(const P of (w.genBuildings||[]))occ.push({x:P.x,z:P.z,r:Math.max(P.b.w,P.b.d)/2+1.5,gen:1});
+  const SP=window.KIT_SPACING={moved:0,dropped:0,walls:0,gates:0,lamps:0,stalls:0,props:0};
+  const emit=(k,p,rule,pidx=-1)=>{const proto=kitProtoCache[k];if(!proto)return false;const R=rule&&rule.k?rule:{...rule,k},m=fitMatrix(p,proto,R,new THREE.Matrix4()),e=m.elements;
+    if(proto.size&&R.fit!=='wall'&&R.fit!=='wallh'&&!R.keep){const sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]),rad=Math.max(proto.size.x*sx,proto.size.z*sz)/2+.8;
+      let x=e[12],z=-e[14];const x0=x,z0=z;
+      if(rad>1.4){for(let t=0;;t++){const o=occ.find(o=>Math.hypot(o.x-x,o.z-z)<o.r+rad);if(!o)break;if(t>=5){SP.dropped++;return false}
+          const dx=x-o.x,dz=z-o.z,L=Math.hypot(dx,dz)||1,need=o.r+rad-L+.6;x+=dx/L*need;z+=dz/L*need}
+        if(x!==x0||z!==z0){SP.moved++;e[13]+=groundH(w,x,z)-groundH(w,x0,z0);e[12]=x;e[14]=-z}
+        if(!R.comp)occ.push({x,z,r:rad})}
+      else if(occ.some(o=>o.gen&&Math.hypot(o.x-x,o.z-z)<o.r-1)){SP.dropped++;return false}}
+    let g=groups.get(k);if(!g)groups.set(k,g={proto,ms:[],pidx:[]});g.ms.push(m.toArray());g.pidx.push(pidx);return true};
   const pads=[],ports=w.placements.filter(q=>q.k!=='travel'&&/starport|shuttleport/.test(q.t));
   w.placements.forEach((p,i)=>{let r=kitRule(p);if(!r)return;if(p.k==='travel'&&ports.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<160)){hide.push(i);return}if(r.skip){hide.push(i);return}if(r.k&&!kitProtoCache[r.k]){if(!r.alt)return;r=r.alt;if(r.skip){hide.push(i);return}if(r.k&&!kitProtoCache[r.k])return}
     if(r.composite){const base=COMPOSITES[r.composite],yaw=(p.yaw!=null?p.yaw:strHash(p.t)%360)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const gy=p.gy??groundH(w,p.x,p.z);
       const colony=!!kitProtoCache.col_gate;base.forEach(c=>{if(c.pad){pads.push({x:p.x,z:p.z,gy,r:c.pad,i});return}if(c.fallback&&colony)return;const x=p.x+c.dx*cy-c.dz*sy,z=p.z+c.dx*sy+c.dz*cy;
-        emit(c.k,{x,z,gy:groundH(w,x,z)+(c.lift||(c.k==='xwing'?.4:0)),yaw:p.yaw!=null?p.yaw+(c.yaw||0)*57.3:(c.yaw||0)*57.3},{fit:c.h?'h':'uni',h:c.h,len:c.len},i)});hide.push(i);return}
+        emit(c.k,{x,z,gy:groundH(w,x,z)+(c.lift||(c.k==='xwing'?.4:0)),yaw:p.yaw!=null?p.yaw+(c.yaw||0)*57.3:(c.yaw||0)*57.3},{fit:c.h?'h':'uni',h:c.h,len:c.len,keep:1},i)});hide.push(i);return}
     emit(r.k,p,r,i);hide.push(i)});
   w.pois.forEach(poi=>{if(poi.cat==='military')castleRing(w,poi,(k,p,rule)=>emit(k,p,rule,-1))});
+  w.pois.forEach(poi=>{if(poi.cat==='city')try{cityDress(w,poi,emit,occ,SP)}catch(e){console.warn('city dress',poi.name,e)}});
   // split each kit into map cells so far-away and off-screen buildings are skipped (see tickKitCull)
   for(const [k,g] of groups){const cells=new Map();
     g.ms.forEach((m,j)=>{const key=Math.floor(m[12]/KIT_CELL)+','+Math.floor(m[14]/KIT_CELL);(cells.get(key)||cells.set(key,[]).get(key)).push(j)});
@@ -2137,7 +2183,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
   if(k==='escape'&&!gw.hidden){closeWin();e.stopImmediatePropagation();return}
   if(level!=='ground'||groundMode!=='play'||!CH){if(k==='m')openWin('menu');return}
   const map={u:'survey',j:'sample',h:'harvester',i:'inventory',k:'skills',c:'craft',t:'travel',m:'menu',l:'codex',g:'navigate'};if(map[k]&&!(k==='m'&&e.shiftKey)){if(!gw.hidden&&winKind===(map[k]==='harvester'?'harvesters':map[k]))closeWin();else doAction(map[k]);e.preventDefault()}
-  if(k==='tab'){e.preventDefault();let best=null,bd=40;for(const [i] of npcToons){const p=groundWorld.placements[i];if(!p.g||p.g.kind==='friendly'||p.dead)continue;const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=i}}if(best!=null){selectPlacement(best);startAttack(groundWorld.placements[best])}}},true);
+  if(k==='tab'){e.preventDefault();tabCycle(e.shiftKey?-1:1)}},true);
 
 
 
@@ -3089,12 +3135,15 @@ function tickHuntBar(){const t=hunt.cur;if(!t||!hunt.el||hunt.el.hidden)return;i
 /* ---- nature props ---- */
 const PROP_SIZE={Rock_Medium_1:2.2,Rock_Medium_2:2,Rock_Medium_3:1.8,Pebble_Round_1:.45,Pebble_Round_2:.4,Pebble_Square_1:.4,Bush_Common:1.3,Bush_Common_Flowers:1.3,Fern_1:.9,Flower_3_Group:.5,Flower_4_Group:.5,
   Mushroom_Common:.45,Mushroom_Laetiporus:.5,Plant_1:.8,Plant_1_Big:1.8,Plant_7:.9,Plant_7_Big:2,Clover_1:.25,RockPath_Round_Wide:.25,RockPath_Square_Wide:.25,Grass_Wispy_Tall:.9,DeadTree_1:8,DeadTree_2:7.5,DeadTree_3:8.5,TwistedTree_1:7,TwistedTree_2:7};
-const PROP_RECIPE={temperate:{Bush_Common_Flowers:3,Flower_3_Group:3,Flower_4_Group:3,Clover_1:4,Rock_Medium_1:1,Pebble_Round_1:2,Bush_Common:2},grass:{Flower_3_Group:3,Flower_4_Group:2,Clover_1:3,Grass_Wispy_Tall:4,Pebble_Round_2:2,Rock_Medium_2:.6},
-  forest:{Fern_1:6,Mushroom_Common:3,Mushroom_Laetiporus:2,Bush_Common:3,Rock_Medium_3:1,Plant_7:2,Pebble_Round_1:1},jungle:{Plant_1_Big:4,Plant_7_Big:4,Fern_1:5,Plant_1:4,Mushroom_Laetiporus:1},
-  swamp:{Fern_1:3,Plant_7:3,Mushroom_Common:3,Grass_Wispy_Tall:3,DeadTree_2:.3},tropical:{Plant_1_Big:3,Plant_7_Big:2,Plant_1:3,Bush_Common_Flowers:2,Pebble_Round_2:1},
-  desert:{Rock_Medium_1:2,Rock_Medium_2:2,Pebble_Round_1:3,Pebble_Square_1:2,DeadTree_3:.15},badlands:{Rock_Medium_1:3,Rock_Medium_3:3,Pebble_Square_1:3,DeadTree_1:.25},glass:{Rock_Medium_2:2,Pebble_Round_2:3},
-  ice:{Rock_Medium_1:2,Rock_Medium_2:2,Pebble_Round_1:2},volcanic:{Rock_Medium_3:3,Pebble_Square_1:3,DeadTree_1:.4,DeadTree_3:.3},abyss:{Mushroom_Common:3,Mushroom_Laetiporus:3,TwistedTree_2:.4,DeadTree_2:.4,Fern_1:2},
-  ethereal:{Flower_3_Group:3,Flower_4_Group:3,Mushroom_Common:2,TwistedTree_1:.4,Bush_Common_Flowers:2},red:{TwistedTree_1:.5,TwistedTree_2:.5,DeadTree_1:.3,Bush_Common:3,Rock_Medium_3:2},storm:{Rock_Medium_1:2,Pebble_Round_1:2,Grass_Wispy_Tall:4}};
+// ground cover per biome: plants, flowers, grass and the odd dead tree. No scattered rocks or pebbles (removed 27 Dec: the
+// faceted Rock_Medium blobs read as clutter); rock in the world is terrain, cliffs, resource deposits and built stone.
+const PROP_RECIPE={temperate:{Bush_Common_Flowers:3,Flower_3_Group:3,Flower_4_Group:3,Clover_1:4,Bush_Common:2,Grass_Wispy_Tall:3,Fern_1:1},grass:{Flower_3_Group:3,Flower_4_Group:2,Clover_1:3,Grass_Wispy_Tall:6,Bush_Common:1},
+  forest:{Fern_1:6,Mushroom_Common:3,Mushroom_Laetiporus:2,Bush_Common:3,Plant_7:2,Grass_Wispy_Tall:2},jungle:{Plant_1_Big:4,Plant_7_Big:4,Fern_1:5,Plant_1:4,Mushroom_Laetiporus:1},
+  swamp:{Fern_1:3,Plant_7:3,Mushroom_Common:3,Grass_Wispy_Tall:4,DeadTree_2:.3},tropical:{Plant_1_Big:3,Plant_7_Big:2,Plant_1:3,Bush_Common_Flowers:2,Grass_Wispy_Tall:2},
+  desert:{Grass_Wispy_Tall:2,Bush_Common:.6,DeadTree_3:.15},badlands:{Grass_Wispy_Tall:3,Bush_Common:1,DeadTree_1:.25},glass:{Grass_Wispy_Tall:1},
+  ice:{Grass_Wispy_Tall:2},volcanic:{DeadTree_1:.4,DeadTree_3:.3,Grass_Wispy_Tall:.5},abyss:{Mushroom_Common:3,Mushroom_Laetiporus:3,TwistedTree_2:.4,DeadTree_2:.4,Fern_1:2},
+  ethereal:{Flower_3_Group:3,Flower_4_Group:3,Mushroom_Common:2,TwistedTree_1:.4,Bush_Common_Flowers:2},red:{TwistedTree_1:.5,TwistedTree_2:.5,DeadTree_1:.3,Bush_Common:3,Grass_Wispy_Tall:2},storm:{Grass_Wispy_Tall:4,Bush_Common:1}};
+const NO_ROCK=/^(Rock_|Pebble_)/;
 const PROP_TINT={red:[1.25,.75,.65],volcanic:[.55,.5,.5],abyss:[.7,.9,.9],ice:[.95,1,1.1],ethereal:[.9,.8,1.2],glass:[1.1,1.08,1]};
 const propProto={};let propsP=null,propAt=null,propWorld=null;const propMeshes={};
 function loadProps(){if(propsP)return propsP;const L=new THREE.GLTFLoader(),one=f=>loadScript('kits/'+f+'.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_PACK||{})[f];if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_PACK[f];
@@ -3104,8 +3153,8 @@ function loadProps(){if(propsP)return propsP;const L=new THREE.GLTFLoader(),one=
   return propsP=Promise.all([one('nature'),one('qtrees')])}
 function populateProps(w,cx,cz){const R=quality==='low'?60:quality==='medium'?85:110,cell=4,rnd=mulberry((Math.floor(cx/8)*92821)^(Math.floor(cz/8)*68917)),G2=w.surfGrid,buckets={};if(!G2)return;
   for(let gx=-R;gx<=R;gx+=cell)for(let gz=-R;gz<=R;gz+=cell){const x=Math.round((cx+gx)/cell)*cell,z=Math.round((cz+gz)/cell)*cell;if((x-cx)**2+(z-cz)**2>R*R)continue;
-    const h=strHash(x+'|'+z),r1=(h%1000)/1000;if(r1>.22)continue;if(onRoad(w,x,z)||waterDepth(w,x,z)>.3)continue;if(w.pois.some(q=>Math.hypot(q.x-x,q.z-z)<q.r*.95))continue;
-    const b=biomeAt(w,x,z),rec=b.props||PROP_RECIPE[b.key]||PROP_RECIPE.temperate;let tot=0;for(const k in rec)tot+=rec[k];let pick=null,r=((h>>>10)%1000)/1000*tot;for(const k in rec){if((r-=rec[k])<=0){pick=k;break}}
+    const h=strHash(x+'|'+z),r1=(h%1000)/1000;if(r1>.34)continue;if(onRoad(w,x,z)||waterDepth(w,x,z)>.3)continue;if(w.pois.some(q=>Math.hypot(q.x-x,q.z-z)<q.r*.95))continue;
+    const b=biomeAt(w,x,z),rec=b.props||PROP_RECIPE[b.key]||PROP_RECIPE.temperate;let tot=0;for(const k in rec)if(!NO_ROCK.test(k))tot+=rec[k];if(!tot)continue;let pick=null,r=((h>>>10)%1000)/1000*tot;for(const k in rec){if(NO_ROCK.test(k))continue;if((r-=rec[k])<=0){pick=k;break}}
     if(!pick||!propProto[pick])continue;const big=/Tree/.test(pick);if(big&&r1>.012)continue;(buckets[pick]||(buckets[pick]=[])).push([x+((h>>>4)%100/100-.5)*cell,z+((h>>>12)%100/100-.5)*cell,h,b.tint||PROP_TINT[b.key]])}
   // stepping stones along trails near you
   const RR=w._roads;if(RR&&propProto.RockPath_Round_Wide)for(const r of RR.roads){if(r.kind!=='trail')continue;for(let i=1;i<r.pts.length;i++){const p0=r.pts[i-1],p1=r.pts[i],L=Math.hypot(p1.x-p0.x,p1.z-p0.z);if(Math.hypot(p0.x-cx,p0.z-cz)>R+30)continue;
@@ -3352,6 +3401,14 @@ function tickRoute(dt){if(!route||groundMode!=='play')return;while(route.pts.len
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||groundMode!=='play'||!CH)return;const k=e.key.toLowerCase();
   if(k==='n'){if(!route)return toast('Set a route first: open the map (Codex › Realms or the Navigate window).');autoNav=!autoNav;if(!autoNav)keys.delete('w');mmLog(autoNav?`Auto-travel to ${route.label}. Press N or move to stop.`:'Auto-travel off.','sys')}
   else if(autoNav&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){autoNav=false}});
+/* ` (backquote): auto-travel to the waypoint you picked on the map, else the newest active one on this planet (the navigation
+   waypoint the guide, NPC directions and Navigate set first). Press again, or move, to stop. Follows roads like N. */
+addEventListener('keydown',e=>{if(e.code!=='Backquote'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||groundMode!=='play'||!CH||level!=='ground')return;e.preventDefault();
+  if(autoNav){autoNav=false;keys.delete('w');return mmLog('Auto-travel off.','sys')}
+  const here=wpHere(),sel=typeof wm!=='undefined'&&wm.sel?here.find(p=>p.id===wm.sel):null,pick=sel||here.filter(p=>p.nav).pop()||here[here.length-1];
+  if(!pick)return toast('No waypoint here yet. Place one on the map (Shift+M), or ask a townsperson for directions.');
+  if(Math.hypot(pick.x-play.x,pick.z-play.z)<8)return floatMsg(`You are already at ${pick.name}.`);
+  setRoute({x:pick.x,z:pick.z},pick.name);autoNav=true;mmLog(`Auto-travel to ${pick.name} (${fmt(Math.round(routeLen()))} m). Press \` or move to stop.`,'sys')});
 // the Navigate window: every settlement, dungeon, camp and landmark on this world
 function winNavigate(B){$('#gwTitle').textContent='Navigate';if(!groundWorld){B.innerHTML='<p class="gw-note">Land on a world first.</p>';return}
   const w=groundWorld,list=w.pois.map(q=>({q,d:Math.hypot(q.x-play.x,q.z-play.z)})).sort((a,b)=>a.d-b.d),cat=q=>q.dungeon?'Dungeon':q.cat==='city'?(q.capital?'Capital':'Town'):CATS[q.cat]||q.cat;
@@ -3509,10 +3566,10 @@ addEventListener('pointerout',e=>{if(tipEl&&(!e.relatedTarget||!tipEl.contains(e
 
 /* ---- inventory: paper doll, bag grid and resource list, all with icons ---- */
 let invSel=null;
-function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.entries(CH.inv.res).sort((a,b)=>b[1].units-a[1].units),gearSlots=['Helm','Shoulder','Chest','Main hand','Hands','Legs','Ring','Feet','Relic'];
-  const bag=CH.inv.items.filter(i=>!Object.values(CH.gear||{}).includes(i.id)),st=charStats();
+function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.entries(CH.inv.res).sort((a,b)=>b[1].units-a[1].units),gearSlots=['Helm','Shoulder','Chest','Main hand','Hands','Legs','Ring','Feet','Relic','Weapon 1','Weapon 2'];
+  const LO=loadout(),bag=CH.inv.items.filter(i=>!Object.values(CH.gear||{}).includes(i.id)&&i.id!==LO.w1&&i.id!==LO.w2),st=charStats();
   const slot=(it,lbl)=>`<button class="cp-slot${it&&it.tier?' t'+Math.min(8,it.tier):''}${it&&invSel===it.id?' sel':''}" ${it?`data-it="${it.id}" data-tip-k="item:${it.id}"${it.kind==='medicine'||it.kind==='food'?` draggable="true" data-drag="it:${esc(it.name)}"`:''}`:`data-tip-h="${esc(lbl||'Empty')}" data-tip="${lbl?'Nothing equipped.':'Empty bag slot.'}"`}>${it?icon(itemIcon(it),it.name):lbl?`<span class="cp-ghost">${GHOST_SLOT[lbl]?icon(GHOST_SLOT[lbl],''):esc(lbl)}</span>`:''}${it&&it.tier?`<em>T${it.tier}</em>`:''}</button>`;
-  B.innerHTML=`<div class="cp-inv"><section><h3>Equipped</h3><div class="cp-doll">${gearSlots.map(s=>`<div class="cp-dslot"><small>${s}</small>${slot(CH.inv.items.find(i=>i.id===CH.gear[s]),s)}</div>`).join('')}</div>
+  B.innerHTML=`<div class="cp-inv"><section><h3>Equipped</h3><div class="cp-doll">${gearSlots.map(s=>{const id=s==='Weapon 1'?LO.w1:s==='Weapon 2'?LO.w2:CH.gear[s],on=(s==='Weapon 1'||s==='Weapon 2')&&id&&id===CH.gear['Main hand'];return`<div class="cp-dslot${on?' on':''}"><small>${s}${on?' ●':''}</small>${slot(CH.inv.items.find(i=>i.id===id),s)}</div>`}).join('')}</div>
      <div class="cp-stats">${statRow('Level',st.level||combatLevel())}${statRow('Health',st.maxHp)}${statRow('Armour',st.def)}${statRow('Damage',st.dmg)}${st.cs?ggCombatRows(st.cs):''}${statRow('Gear tier',`T${gearTier()} ${tierName(gearTier())}`,tierColor(gearTier()))}${statRow('Credits',CH.credits.toLocaleString(),'var(--cpx-gold)')}</div></section>
    <section><h3>Bag <small>${bag.length} items</small></h3><div class="cp-bag">${bag.map(i=>slot(i)).join('')}${Array.from({length:Math.max(0,24-bag.length)},()=>slot(null)).join('')}</div>
      <div class="cp-actbar" id="invAct"></div></section>
@@ -3524,7 +3581,44 @@ function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.
   B.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>toggleEquip(CH.inv.items.find(i=>i.id===b.dataset.eq)));
   B.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const it=CH.inv.items.find(i=>i.id===b.dataset.use);const st=charStats();const heal=Math.round(150+it.q*.6*(1+(skillMods(CH).heal||0)/100));
     CH.hp=Math.min(st.maxHp,CH.hp+heal);CH.inv.items=CH.inv.items.filter(i=>i!==it);invSel=null;if(it.kind==='medicine')gainXP('medical',60,'healing');toast(`Restored ${heal} health.`);markDirty();renderWin();renderHud()})}
-function toggleEquip(it){if(!it||!it.slot)return;if(CH.gear[it.slot]===it.id)delete CH.gear[it.slot];else CH.gear[it.slot]=it.id;markDirty();syncLook();if(play.model)swapPlayerModel();renderWin();renderHud()}
+function toggleEquip(it){if(!it||!it.slot)return;
+  // weapons go into the weapon set (Weapon 1, then Weapon 2) and the one equipped is the one in your hand ('Main hand')
+  if(it.slot==='Main hand'){const L=loadout();if(L.w1===it.id||L.w2===it.id){if(L.w1===it.id)L.w1=null;else L.w2=null;if(CH.gear['Main hand']===it.id){const o=L.w1||L.w2;if(o)CH.gear['Main hand']=o;else delete CH.gear['Main hand']}}
+    else{if(!L.w1)L.w1=it.id;else if(!L.w2)L.w2=it.id;else if(CH.gear['Main hand']===L.w2)L.w2=it.id;else L.w1=it.id;CH.gear['Main hand']=it.id}}
+  else if(CH.gear[it.slot]===it.id)delete CH.gear[it.slot];else CH.gear[it.slot]=it.id;markDirty();syncLook();if(play.model)swapPlayerModel();renderWin();renderHud()}
+/* ---- weapon set: Weapon 1 and Weapon 2 on the equipment page; X swaps by hand, and in a fight the set switches by itself to
+   the ranged weapon when the target is beyond 9 m and to the melee weapon inside 6 m (2.5 s between switches) ---- */
+function loadout(){if(!CH)return{w1:null,w2:null};if(!CH.loadout){CH.loadout={w1:CH.gear&&CH.gear['Main hand']||null,w2:null}}const L=CH.loadout,has=id=>id&&CH.inv.items.some(i=>i.id===id);if(!has(L.w1))L.w1=null;if(!has(L.w2))L.w2=null;return L}
+const isRangedItem=it=>!!it&&(!!it.gun||/bow|rifle|pistol|carbine|crossbow|blaster|sniper|launcher|staff|wand/i.test(it.name||''));
+let wpnSwapAt=-1e9;
+function swapWeapon(toId,why){if(!toId||CH.gear['Main hand']===toId)return false;const it=CH.inv.items.find(i=>i.id===toId);if(!it)return false;
+  CH.gear['Main hand']=toId;wpnSwapAt=performance.now();markDirty();syncLook();if(play.model)swapPlayerModel();renderHud();if(!$('#gwin').hidden)renderWin();floatMsg(`${why||'Weapon'}: ${it.name}`);return true}
+function tickWeaponSet(){if(!CH||groundMode!=='play'||!combat.p||combat.p.dead)return;const L=loadout();if(!L.w1||!L.w2||performance.now()-wpnSwapAt<2500)return;
+  const a=CH.inv.items.find(i=>i.id===L.w1),b=CH.inv.items.find(i=>i.id===L.w2);if(!a||!b||isRangedItem(a)===isRangedItem(b))return;
+  const rng=isRangedItem(a)?a:b,mel=rng===a?b:a,d=Math.hypot(combat.p.x-play.x,combat.p.z-play.z),cur=CH.gear['Main hand'];
+  if(d>9&&cur!==rng.id)swapWeapon(rng.id,'Ranged');else if(d<6&&cur!==mel.id)swapWeapon(mel.id,'Melee')}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='x'||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||groundMode!=='play'||!CH||play.mount)return;
+  const L=loadout();if(!L.w1||!L.w2)return toast('Put a second weapon in Weapon 2 (Inventory, I) to swap weapons with X.');swapWeapon(CH.gear['Main hand']===L.w1?L.w2:L.w1,'Swapped to')});
+/* ---- tab targeting: Tab picks the enemy you are facing first (nearest within a 60 degree cone), then the rest by distance;
+   pressing Tab again within 4 s rotates through that list, Shift+Tab goes back. Auto-target: when your target dies, or an
+   enemy hits you while you have none, the nearest enemy in front of you (25 m) is selected and attacked. ---- */
+const tabState={list:[],i:-1,at:-1e9};
+function hostilesAround(r){const w=groundWorld,out=[];if(!w)return out;const yaw=play.camYaw??play.yaw??0,fx=-Math.sin(yaw),fz=Math.cos(yaw);
+  for(const [i] of npcToons){const p=w.placements[i];if(!p||!p.g||p.g.kind==='friendly'||p.dead)continue;const dx=p.x-play.x,dz=p.z-play.z,d=Math.hypot(dx,dz);if(d>r)continue;
+    const dot=d>0?(dx*fx+dz*fz)/d:1;out.push({i,p,d,front:dot>.5,score:d+(dot>.5?0:1000)})}
+  return out.sort((a,b)=>a.score-b.score)}
+function tabCycle(dir,auto){const now=performance.now(),r=auto?25:45;let L=tabState.list.filter(c=>!c.p.dead&&Math.hypot(c.p.x-play.x,c.p.z-play.z)<=r);
+  if(auto||now-tabState.at>4000||!L.length){L=hostilesAround(r);tabState.i=-1}
+  tabState.list=L;tabState.at=now;if(!L.length){if(!auto)floatMsg('No enemies in range');return false}
+  let n=(tabState.i+(dir<0?-1:1)+L.length)%L.length;if(L.length>1&&combat.p&&L[n].p===combat.p)n=(n+(dir<0?-1:1)+L.length)%L.length;tabState.i=n;
+  selectPlacement(L[n].i);startAttack(L[n].p);return true}
+let autoTgtT=0,lastHp=null,lastFoughtAt=-1e9;
+function tickAutoTarget(dt){if(!CH||groundMode!=='play'||play.mount||(typeof rts!=='undefined'&&rts.on))return;
+  if(combat.p&&!combat.p.dead)lastFoughtAt=performance.now();
+  const hit=lastHp!=null&&CH.hp<lastHp;lastHp=CH.hp;if((autoTgtT-=dt)>0&&!hit)return;autoTgtT=.4;
+  const none=!combat.p||combat.p.dead;if(!none)return;
+  if(hit||performance.now()-lastFoughtAt<3000)tabCycle(1,true)}
+{const _gtw=gameTick;gameTick=function(dt){_gtw(dt);try{tickAutoTarget(dt);tickWeaponSet()}catch(e){}}}
 
 /* ---- crafting station: schematic list, ingredient slots, quality forecast, assemble sequence ---- */
 let craftSel=null,crafting=null;
@@ -5576,7 +5670,9 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),unregisterMaterial:m=>{if(typeof PBR!=='undefined'&&PBR.mats)PBR.mats.delete(m)},padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),planetLore:(w,x,z)=>{const fid=(w.faction||(typeof PLANET_FACTION!=='undefined'&&PLANET_FACTION[w.id]))||'',F=FACTION[fid]||{},L=FACTION_LORE[fid]||{},q=nearestPoi(w,x,z);
+  return{planet:(typeof planetName==='function'?planetName(w):w.name),desc:w.desc||'',lore:w.lore||'',faction:{id:fid,name:F.name||fid,emblem:L.emblem||'',lore:L.lore||''},
+    town:q?{name:q.name,cat:q.cat,lore:q.lore||'',sub:q.sub||''}:null,landmarks:(w.landmarks||[]).slice(0,3),camps:(w.camps||[]).slice(0,3)}},unregisterMaterial:m=>{if(typeof PBR!=='undefined'&&PBR.mats)PBR.mats.delete(m)},padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},

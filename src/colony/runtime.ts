@@ -27,7 +27,7 @@ const TAVERN = /cantina|tavern|inn|theater/;
 
 interface PlanetColonies { w: any; list: Colony[]; byPoi: Map<number, Colony>; raiders: (c: Colony) => Colony[] }
 
-export const colonyStats = { planets: 0, colonies: 0, steps: 0, directives: 0, events: 0 };
+export const colonyStats = { planets: 0, colonies: 0, steps: 0, directives: 0, events: 0, indoors: 0 };
 
 export function buildColonies(w: any, hour: number): Colony[] {
   const out: Colony[] = [];
@@ -122,6 +122,35 @@ export async function installColonies() {
     return best;
   };
 
+  // ---- houses: generated houses of a city, inside points (just past the door) ----
+  // rebuilt whenever the planet's generated buildings are (a new visit makes a new list)
+  let housesSrc: any = null;
+  const housesOf = new Map<string, { x: number; z: number }[]>();
+  function houseFor(u: any, g: any, w: any, c: Colony): { x: number; z: number } | null {
+    if (housesSrc !== w.genBuildings) { housesSrc = w.genBuildings; housesOf.clear(); }
+    let L = housesOf.get(c.id);
+    if (!L) {
+      L = ((w.genBuildings || []) as any[]).filter((P) => P.b && P.b.kind === 'house' && Math.hypot(P.x - c.x, P.z - c.z) < c.r * 1.1)
+        .map((P) => { const lz = P.b.d / 2 - 1.4; return { x: P.x + lz * P.sin, z: P.z - lz * P.cos }; }); // a step inside the front door
+      housesOf.set(c.id, L);
+    }
+    if (!L.length) return null;
+    let h = 2166136261; const s0 = String(g.name || u.home.x);
+    for (let i = 0; i < s0.length; i++) h = Math.imul(h ^ s0.charCodeAt(i), 16777619);
+    return L[(h >>> 0) % L.length];
+  }
+  // at home: out of sight until the next shift (shown again the moment the colony sends them out)
+  B.wrap('gameTick', (orig) => function (this: unknown, ...a: any[]) {
+    const r = orig.apply(this, a);
+    for (const obj of (B.npcToons as Map<number, any>).values()) {
+      const u = obj.userData, h = u && u.houseAt;
+      const inside = !!(h && u.pos && Math.hypot(u.pos.x - h.x, u.pos.z - h.z) < 1.6);
+      if (inside && obj.visible) { obj.visible = false; u.inHouse = true; colonyStats.indoors++; }
+      else if (!inside && u && u.inHouse) { obj.visible = true; u.inHouse = false; }
+    }
+    return r;
+  });
+
   // ---- residents follow the colony: wrap the legacy daily route ----
   B.wrap('dailyRoute', (orig) => function (this: unknown, u: any, ai: any, g: any, w: any) {
     const r = orig.call(this, u, ai, g, w);
@@ -132,7 +161,12 @@ export async function installColonies() {
     colonyStats.directives++;
     const q = w.pois.find((p: any) => colonyId(w, p) === c.id);
     const seed = (g.name || 'x').length * 131 + Math.floor(B.fn.gameHour());
-    if (d.goal === 'rest' || d.goal === 'curfew') { u.target = { x: u.home.x, z: u.home.z }; u.path = null; ai.goal = 'rest'; return true; }
+    if (d.goal === 'rest' || d.goal === 'curfew') {
+      // residents live in the town's houses: each has one (picked by name), walks in through the door and stays in
+      const h = houseFor(u, g, w, c);
+      u.target = h ? { x: h.x, z: h.z } : { x: u.home.x, z: u.home.z }; u.path = null; ai.goal = 'rest'; u.houseAt = h; return true;
+    }
+    u.houseAt = null;
     if (d.goal === 'gather' && q) {
       const spot = B.fn.citySpot(w, q, shiftAt(B.fn.gameHour()) === 'evening' ? TAVERN : MARKET, seed);
       if (spot) { u.target = spot; u.path = null; ai.goal = 'gather'; return true; }

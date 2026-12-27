@@ -21,7 +21,7 @@ interface Step { k: K; title: string; text: string; keys: string[]; xp: number; 
 const GUIDE_SINCE = Date.UTC(2026, 11, 27, 0, 0, 0);
 
 const STEPS: Step[] = [
-  { k: 'talk', title: 'Talk to a local', text: 'Walk up to anyone in town and press F. Townsfolk give directions, rumours, training and trade.', keys: ['W A S D', 'F'], xp: 20, cr: 50 },
+  { k: 'talk', title: 'Talk to a local', text: 'Walk up to anyone in town and press F (or press \` to auto-travel to the waypoint). Townsfolk give directions, rumours, lore, training and trade.', keys: ['W A S D', 'F', '\`'], xp: 20, cr: 50 },
   { k: 'gather', title: 'Gather a resource', text: 'Follow the waypoint to a resource node (a plant, vent or rock with a pile beside it) and press F. Rock deposits need a Survey Device from a market.', keys: ['F'], xp: 30, cr: 60 },
   { k: 'trade', title: 'Trade with a merchant', text: 'Find a Merchant in town, press F and browse the wares. Resources sell by quality.', keys: ['F', 'I'], xp: 20, cr: 60 },
   { k: 'mission', title: 'Pick up a mission', text: 'Use a mission terminal (F) and accept one of its jobs. Missions pay credits and send you across the planet.', keys: ['F', 'O'], xp: 30, cr: 80 },
@@ -234,9 +234,11 @@ export async function installGuide(): Promise<void> {
       <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump</dd>
       <dt><kbd>Right-click</kbd></dt><dd>Mouselook on / off (frees the cursor for windows)</dd>
       <dt><kbd>F</kbd></dt><dd>Talk, trade, gather, use terminals · <kbd>Shift</kbd><kbd>F</kbd> next thing nearby</dd>
-      <dt><kbd>Tab</kbd></dt><dd>Target the nearest enemy · <kbd>1</kbd>–<kbd>9</kbd> abilities</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Target the enemy in front · again to cycle · <kbd>Shift</kbd><kbd>Tab</kbd> back · <kbd>1</kbd>–<kbd>9</kbd> abilities</dd>
+      <dt><kbd>X</kbd></dt><dd>Swap Weapon 1 / Weapon 2 (in a fight the set picks ranged or melee by distance)</dd>
       <dt><kbd>I</kbd><kbd>K</kbd><kbd>C</kbd></dt><dd>Inventory · Skills · Crafting</dd>
       <dt><kbd>O</kbd><kbd>T</kbd><kbd>G</kbd></dt><dd>Missions · Travel · Navigate (waypoints)</dd>
+      <dt><kbd>\`</kbd></dt><dd>Auto-travel to your selected or newest waypoint (again, or move, to stop)</dd>
       <dt><kbd>Shift</kbd><kbd>M</kbd></dt><dd>Planet map · <kbd>V</kbd> mounts · <kbd>Esc</kbd> menu</dd>
       <dt><kbd>Enter</kbd></dt><dd>Chat · <kbd>/help</kbd> for commands</dd></dl>
       <p>Stuck? Ask any townsperson "What should I do next?". Press <kbd>?</kbd> or <kbd>F1</kbd> to close.</p></div>`;
