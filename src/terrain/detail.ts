@@ -32,7 +32,7 @@ const BIN = 16, NB = Math.ceil(SIZE / BIN) + 1;          // build budget per fra
 export const detailStats = { builds: 0, lastBuildMs: 0, swapMs: 0, sliceMsMax: 0, swaps: 0, roadsInPatch: 0, reseatedTrees: 0, reseatedProps: 0, centre: [0, 0] as [number, number], active: false };
 
 interface Seg { ax: number; az: number; ah: number; bx: number; bz: number; bh: number; w: number }
-interface Tunnel { ax: number; az: number; bx: number; bz: number; w: number; depth: number }
+interface Tunnel { ax: number; az: number; bx: number; bz: number; w: number; depth: number; ha: number; hb: number }
 interface Patch {
   w: any; cx: number; cz: number; H: Float32Array; BW: Float32Array; segs: Seg[]; bins: Map<number, Seg[]>; tunnels: Tunnel[];
   mesh: THREE.Mesh | null; roads: THREE.Mesh[]; roofs: THREE.Object3D | null;
@@ -129,7 +129,7 @@ export async function installDetailTerrain(): Promise<void> {
     // portals far outside it; vertexH then measures the real distance to the segment
     const M = HALF + 100;
     return T.filter((t: any) => !t.disabled && Math.max(t.a.x, t.b.x) > cx - M && Math.min(t.a.x, t.b.x) < cx + M && Math.max(t.a.z, t.b.z) > cz - M && Math.min(t.a.z, t.b.z) < cz + M)
-      .map((t: any) => ({ ax: t.a.x, az: t.a.z, bx: t.b.x, bz: t.b.z, w: t.w || 6, depth: t.depth || 8 }));
+      .map((t: any) => ({ ax: t.a.x, az: t.a.z, bx: t.b.x, bz: t.b.z, w: t.w || 6, depth: t.depth || 8, ha: cubicH(w, t.a.x, t.a.z, B.HALF), hb: cubicH(w, t.b.x, t.b.z, B.HALF) }));
   }
 
   /* ---- one vertex ---- */
@@ -154,8 +154,12 @@ export async function installDetailTerrain(): Promise<void> {
       const { d, t } = segDist(x, z, tn.ax, tn.az, tn.bx, tn.bz);
       if (d > tn.w / 2 + 3) continue;
       const along = Math.min(t, 1 - t) * Math.hypot(tn.bx - tn.ax, tn.bz - tn.az); // metres from the nearer portal
-      const depth = tn.depth * smooth(0, 14, along), k = 1 - smooth(tn.w / 2, tn.w / 2 + 3, d);
-      h -= depth * k;
+      // the floor runs on the straight grade between the portals (through the hill), at least `depth` below the
+      // surface, never more than 30 m down; it eases in over the first 14 m from each portal
+      const grade = tn.ha + (tn.hb - tn.ha) * t, ramp = smooth(0, 14, along);
+      const floor = Math.max(h - 30, Math.min(h - tn.depth * ramp, grade + (h - grade) * (1 - ramp)));
+      const k = 1 - smooth(tn.w / 2, tn.w / 2 + 3, d);
+      h += (floor - h) * k;
     }
     // fine relief, faded out on roads and inside towns and camps
     let calm = kr;
@@ -317,8 +321,8 @@ export async function installDetailTerrain(): Promise<void> {
         holder.position.set(x, floor + Math.min(top - floor - 0.6, 4.6) - t.w / 2 * 0.2, -z);
         holder.rotation.y = yaw;
         grp.add(holder);
-        // a solid slab over the arch, up to the old surface: you can walk over the tunnel, and not fall into the trench
-        const crown = holder.position.y + t.w / 2 + 0.4, ht = Math.max(0.6, top - crown); // slab top flush with the old surface
+        // a solid slab on the vault (its stone thickness): you can walk along the top of the gallery, and not fall in
+        const crown = holder.position.y + t.w / 2 + 0.4, ht = 0.6;
         p.roofBoxes.push({ x, y: crown + ht / 2, z: -z, hx: t.w / 2 + 1.2, hy: ht / 2, hz: L / n / 2 + 0.05, yaw });
       }
       for (const [x, z] of [[t.ax, t.az], [t.bx, t.bz]]) {

@@ -594,13 +594,16 @@ function surfaceLayers(w,H,N,cell,pa){
 }
 function scatterFlora(w){
   const S=w.surf||{},G2=w.surfGrid,R=mulberry(w.seed^0x51f1),near=[];
-  const blocked=(x,z)=>{for(const p of w.pois)if(Math.hypot(x-p.x,z-p.z)<p.r+40)return true;return false};
+  // tree rules from the World DB terrain layer (density multiplier, minimum gap, clearances round towns and camps)
+  const TR=(window.GG_WORLDDB&&GG_WORLDDB.terrainFor&&(GG_WORLDDB.terrainFor(w.id)||{}).trees)||{},TD=TR.density??1,TG=TR.minGap||0,CT=TR.clear&&TR.clear.town,CC=TR.clear&&TR.clear.camp;
+  const gapGrid=new Map(),gapOk=(x,z)=>{if(!TG)return true;const cx=Math.floor(x/TG),cz=Math.floor(z/TG);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=gapGrid.get((cx+a)*65536+(cz+b));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<TG)return false}const k=cx*65536+cz;(gapGrid.get(k)||gapGrid.set(k,[]).get(k)).push([x,z]);return true};
+  const blocked=(x,z)=>{for(const p of w.pois){const pad=p.cat==='city'?(CT??40):p.cat==='camp'?(CC??40):40;if(Math.hypot(x-p.x,z-p.z)<p.r+pad)return true}return false};
   const sample=(x,z,k)=>{const gx=Math.round((x+HALF)/G2.cell),gy=Math.round((z*-1+HALF)/G2.cell);const i=Math.max(0,Math.min(G2.N-1,gy))*G2.N+Math.max(0,Math.min(G2.N-1,gx));return G2.wt[i*2+k]};
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V3(),ps=new V3(),c=new THREE.Color();
   // trees by biome region: each region plants its own species at its own density
   {const BL=planetBiomes(w),groups=new Map();let total=0;w._trees=[];w._treeGrid=null;planRoads(w);
     for(let tries=0;tries<240000&&total<60000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z),T=b.surf.tree||SPARSE_TREE[b.key];if(!T)continue;
-      const grove=smooth(.42,.62,fbm(x*.0009,6,z*.0009,w.seed%1000+3,3));if(R()>(T.sparse?.6:sample(x,z,0))*grove*1.6*T.density||blocked(x,z)||onRoad(w,x,z))continue;
+      const grove=smooth(.42,.62,fbm(x*.0009,6,z*.0009,w.seed%1000+3,3));if(R()>(T.sparse?.6:sample(x,z,0))*grove*1.6*T.density*TD||blocked(x,z)||onRoad(w,x,z)||!gapOk(x,z))continue;
       const key=T.kind+T.color;(groups.get(key)||groups.set(key,{T,pts:[]}).get(key)).pts.push([x,z,b]);total++}
     // every tree is a real species from the start (near: the full model; far: a baked impostor of the same tree).
     // Species follow the biome, heights follow the species (4-30 m), so nothing is drawn as a cone or a blob.
@@ -3285,6 +3288,9 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(const q of P.filter(q=>q.cat==='city')){const gates=q.realmCity?[0,1,2,3].map(k=>k*Math.PI/2):[...new Set(roads.filter(r=>r.a===q||r.b===q).map(r=>Math.round(Math.atan2(r.pts[r.a===q?0:r.pts.length-1].z-q.z,r.pts[r.a===q?0:r.pts.length-1].x-q.x)*4/Math.PI)*Math.PI/4))];
     for(const g of gates){const pts=[];for(let k=0;k<=8;k++){const r=q.r*(.08+.95*k/8);pts.push({x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r})}roads.push({a:q,kind:'street',pts,w:q.realmCity?6:5})}
     if(q.realmCity)for(const rf of [.45,.8]){const pts=[];for(let k=0;k<=48;k++){const an=k/48*TAU;pts.push({x:q.x+Math.cos(an)*q.r*rf,z:q.z+Math.sin(an)*q.r*rf})}roads.push({a:q,kind:'street',pts,w:4.5})}}
+  // World DB terrain layer: when the planet has DB roads, those are its roads (src/world/schema.ts Terrain.roads)
+  {const T=window.GG_WORLDDB&&GG_WORLDDB.terrainFor?GG_WORLDDB.terrainFor(w.id):null;if(T&&Array.isArray(T.roads)&&T.roads.length){roads.length=0;
+    for(const r of T.roads)if(!r.disabled&&r.pts&&r.pts.length>1)roads.push({a:null,b:null,kind:r.kind==='street'?'street':'road',pts:r.pts.map(p=>({x:p.x,z:p.z})),w:r.w,dbId:r.id})}}
   // a coarse mask so ground cover does not grow on roads
   const mask=new Set();for(const r of roads)for(let i=1;i<r.pts.length;i++){const p0=r.pts[i-1],p1=r.pts[i],L=Math.hypot(p1.x-p0.x,p1.z-p0.z),n=Math.ceil(L/2);for(let k=0;k<=n;k++){const x=p0.x+(p1.x-p0.x)*k/n,z=p0.z+(p1.z-p0.z)*k/n;
     for(let o=-r.w/2;o<=r.w/2;o+=2){const nx=-(p1.z-p0.z)/L,nz=(p1.x-p0.x)/L;mask.add(Math.round((x+nx*o)/2.5)*16384+Math.round((z+nz*o)/2.5))}}}

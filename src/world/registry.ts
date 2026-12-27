@@ -49,7 +49,11 @@ function poi(w: any, o: any) {
  * planet or is switched off.
  */
 export function applyWorld(w: any): boolean {
-  if (off || !w || w._campsDone) return false;
+  if (off || !w) return false;
+  // terrain seed: everything scattered on the planet follows the DB seed when it sets one
+  const T0 = DB.planets[w.id]?.terrain;
+  if (T0 && Number.isInteger(T0.seed) && !w._dbSeed) { w.seed = T0.seed; w._dbSeed = 1; }
+  if (w._campsDone) return false;
   const P: Planet | undefined = DB.planets[w.id];
   if (!P) { worldDbStats.skipped.push(w.id); return false; }
   w._campsDone = 1;
@@ -138,4 +142,22 @@ function liveCheck() {
 }
 setTimeout(liveCheck, 8000);
 
-(window as any).GG_WORLDDB = { db: DB, apply: applyWorld, loopsFor, stats: worldDbStats, off };
+/** the planet's terrain layer (seed, roads, tunnels, tree rules), or null */
+export function terrainFor(planet: string) { return off ? null : DB.planets[planet]?.terrain || null; }
+/**
+ * Snapshot a running world's terrain as a DB terrain layer (for `npm run world -- import-terrain`): its seed, every road
+ * of the current road plan, its tunnels, and the default tree rules. Run in the console on a planet: copy(GG_WORLDDB.exportTerrain())
+ */
+function exportTerrain(w?: any) {
+  w = w || (window as any).GG_BRIDGE?.groundWorld;
+  if (!w) return null;
+  const plan = (window as any).GG_BRIDGE.fn.planRoads(w);
+  let n = 0;
+  return {
+    seed: w.seed >>> 0,
+    roads: plan.roads.map((r: any) => ({ id: `${r.kind}-${++n}`, kind: r.kind === 'street' ? 'street' : 'road', w: +r.w.toFixed(2), pts: r.pts.map((p: any) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 })) })),
+    tunnels: (terrainFor(w.id)?.tunnels || []),
+    trees: terrainFor(w.id)?.trees || { density: 1 },
+  };
+}
+(window as any).GG_WORLDDB = { db: DB, apply: applyWorld, loopsFor, stats: worldDbStats, off, terrainFor, exportTerrain };
