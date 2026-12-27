@@ -680,7 +680,8 @@ export async function installPhysics() {
     // knockback (src/combat/monsters.ts): a decaying shove added to this frame's move, so walls and slopes still stop it
     let kx = 0, kz = 0;
     const kb = (p as any).kb;
-    if (kb && !rm) {
+    if (kb && rm) (p as any).kb = null; // riding: the mount takes the hit, no shove is kept for later
+    else if (kb) {
       const st = Math.min(dt, 0.1);
       kx = kb.vx * st; kz = kb.vz * st;
       if (kb.up && !kb.jumped) { P2.jump(); kb.jumped = true; }

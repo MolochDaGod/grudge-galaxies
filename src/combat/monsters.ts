@@ -69,7 +69,9 @@ export async function installMonsters(): Promise<void> {
   }
 
   function knock(fromX: number, fromZ: number, power: number, up: boolean) {
-    const p = B.play as any, dx = p.x - fromX, dz = p.z - fromZ, L = Math.hypot(dx, dz) || 1;
+    const p = B.play as any;
+    if (p.mount) return; // a rider is not thrown (the mount soaks it)
+    const dx = p.x - fromX, dz = p.z - fromZ, L = Math.hypot(dx, dz) || 1;
     p.kb = { vx: (dx / L) * power, vz: (dz / L) * power, up, jumped: false };
     monsterStats.knockbacks++;
   }
