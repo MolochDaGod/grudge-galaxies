@@ -4827,6 +4827,72 @@ function tickGather(dt){const g=gather;if(Math.hypot(play.x-g.x,play.z-g.z)>1.5)
 // R gathers; the prompt sits above the action bar
 {const t=document.createElement('div');t.id='nodeTip';t.hidden=true;t.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:rgba(12,14,18,.82);color:#f1e6c8;font:600 13px system-ui,sans-serif;border:1px solid rgba(240,200,120,.45);pointer-events:none;z-index:30';document.body.append(t)}
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat)return;if(e.key.toLowerCase()!=='r'||level!=='ground'||groundMode!=='play'||!CH)return;if(gather)stopGather('Stopped gathering.');else startGather()});
+
+/* ---- harvest look (KayKit Resource Bits + RPG Tools Bits, CC0, Kay Lousberg; kits/nodes/resbits.js from tools/resbits_build.mjs)
+   Every node shows what it yields: an ore pile in the metal's colour at a mineral deposit, cut logs or fibre at a flora patch,
+   a salvage pile and barrels left by an old tap at gas and geothermal vents, a bucket at a spring. The pile shrinks as the node
+   is worked. While you gather, the right tool is in your hand (pickaxe, knife, wrench, bucket) and your weapon is put away. */
+const RB_PROTO={};let rbLoad=null;
+const RB_H={rb_copper:.42,rb_iron:.42,rb_silver:.42,rb_gold:.42,rb_copper_l:.5,rb_iron_l:.5,rb_silver_l:.5,rb_gold_l:.5,rb_stone_l:.7,rb_stone_s:.35,rb_logs:.85,rb_log:.42,rb_parts:.6,rb_parts_s:.35,rb_fuel:1.05,rb_fibre:.4,
+  tool_pickaxe:.78,tool_axe:.7,tool_shovel:1.1,tool_bucket:.34,tool_wrench:.32,tool_knife:.3,tool_hammer:.36,tool_saw:.62,tool_lantern:.36,tool_torch:.56};
+function loadResBits(){if(rbLoad)return rbLoad;
+  return rbLoad=loadScript('kits/nodes/resbits.js').then(()=>new Promise(res=>{const b64=window.GRUDGE_RESBITS;if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_RESBITS;
+    new THREE.GLTFLoader().parse(buf.buffer,'',g=>{g.scene.updateMatrixWorld(true);for(const n of [...g.scene.children]){if(!/^(rb|tool)_/.test(n.name))continue;
+      const box=new THREE.Box3().setFromObject(n),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),h=Math.max(1e-3,/^tool_/.test(n.name)?Math.max(sz.x,sz.y,sz.z):sz.y),wrap=new THREE.Group(),inner=n.clone(true);
+      // piles stand on y=0; tools are centred on their grip (a quarter of the way up the longest axis)
+      inner.position.sub(/^tool_/.test(n.name)?c:new THREE.Vector3(c.x,box.min.y,c.z));inner.position.divideScalar(h);inner.scale.multiplyScalar(1/h);wrap.add(inner);
+      wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;const m=o.material;if(m&&'metalness' in m){m.metalness=Math.min(m.metalness,.35);m.roughness=Math.max(m.roughness,.55);if(m.map)m.map.encoding=THREE.LinearEncoding}}});
+      wrap.userData.long=sz.y>=sz.x&&sz.y>=sz.z?'y':sz.x>=sz.z?'x':'z';RB_PROTO[n.name]=wrap}res()},e=>{console.warn('resbits',e);res()})})).catch(e=>console.warn('resbits',e))}
+// which pile a node shows: by node kind, and for minerals by the resource's own name and class
+function rbFor(n){const nm=((n.r&&n.r.n)||'')+' '+((n.r&&n.r.c)||'');
+  if(n.kind===6){const m=/copper|bronze|brass|conductive/i.test(nm)?'copper':/gold|precious/i.test(nm)?'gold':/silver|alumin|titan|platin|chrom|non-ferrous|carbonate/i.test(nm)?'silver':/iron|steel|ferrous|ore/i.test(nm)?'iron':null;
+    return m?[n.h>1.8?'rb_'+m+'_l':'rb_'+m,'rb_stone_s']:['rb_stone_l','rb_stone_s']}
+  if(n.kind===3)return /wood|timber|tree|log/i.test(nm)?['rb_logs']:['rb_fibre'];
+  if(n.kind===2)return ['rb_stone_s'];
+  if(n.kind===4||n.kind===5)return ['rb_parts_s','rb_fuel'];
+  if(n.kind===7)return ['tool_bucket'];return []}
+function rbDress(o,n){if(o.userData.rb)return;const ids=rbFor(n);if(!ids.length||!ids.every(id=>RB_PROTO[id]))return;
+  const R=mulberry(strHash(n.id+':rb')),grp=new THREE.Group();grp.name='harvest-yield';
+  ids.forEach((id,i)=>{const p=RB_PROTO[id].clone(true),hh=RB_H[id]||.4,a=R()*TAU,r=.55+R()*.35+i*.25;p.scale.setScalar(hh/n.h);
+    // the parent node is scaled by n.h, so offsets are in node units; set the pile just off the rock's foot
+    p.position.set(Math.cos(a)*r,.02,Math.sin(a)*r);p.rotation.y=R()*TAU;if(id==='tool_bucket'){p.rotation.z=R()<.5?Math.PI/2:0;p.position.y=R()<.5?hh/2/n.h:.02}grp.add(p)});
+  o.add(grp);o.userData.rb=grp;rbShrink(o,n)}
+/* mining camps: the bigger mineral deposits get a worked look from loafbrr's Mines kit (CC0, kits/mines.js): a timber lamp
+   post, an ore cart and a pickaxe left against the rock. Deterministic per node. */
+const MN_PROTO={};let mnLoad=null;const MN_H={mn_WoodPost:3.1,mn_Cart_1:1.1,mn_Cart_2:1.1,mn_PickAxe:.8,mn_Shovel:1.1,mn_Bucket:.4,mn_Rocks_3:.6,mn_Rocks_5:.5,mn_Dynamit:.3,mn_Blockade:1,mn_Rail:.2,mn_Post_1:3,mn_Post_2:3};
+function loadMines(){if(mnLoad)return mnLoad;
+  return mnLoad=loadScript('kits/mines.js').then(()=>new Promise(res=>{const b64=window.GRUDGE_MINES;if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_MINES;
+    new THREE.GLTFLoader().parse(buf.buffer,'',g=>{g.scene.updateMatrixWorld(true);for(const n of [...g.scene.children]){if(!/^mn_/.test(n.name))continue;
+      const box=new THREE.Box3().setFromObject(n),c=box.getCenter(new THREE.Vector3()),h=Math.max(1e-3,box.max.y-box.min.y),wrap=new THREE.Group(),inner=n.clone(true);
+      inner.position.sub(new THREE.Vector3(c.x,box.min.y,c.z));inner.position.divideScalar(h);inner.scale.multiplyScalar(1/h);wrap.add(inner);
+      wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;const m=o.material;if(m&&'metalness' in m){m.metalness=Math.min(m.metalness,.3);m.roughness=Math.max(m.roughness,.6)}}});MN_PROTO[n.name]=wrap}
+      window.GG_MINES=MN_PROTO;res()},e=>{console.warn('mines',e);res()})})).catch(e=>console.warn('mines',e))}
+function mnCamp(o,n){if(o.userData.mn||n.kind!==6)return;const R=mulberry(strHash(n.id+':mn'));if(R()>.4)return;
+  const ids=['mn_WoodPost',R()<.5?'mn_Cart_1':'mn_Cart_2','mn_PickAxe'];if(!ids.every(id=>MN_PROTO[id]))return;const grp=new THREE.Group();grp.name='mining-camp';
+  ids.forEach((id,i)=>{const p=MN_PROTO[id].clone(true),a=R()*TAU,r=1.4+i*.5+R()*.6;p.scale.setScalar((MN_H[id]||1)/n.h);p.position.set(Math.cos(a)*r,0,Math.sin(a)*r);p.rotation.y=R()*TAU;
+    if(id==='mn_PickAxe'){p.position.set(Math.cos(a)*.85,0,Math.sin(a)*.85);p.rotation.z=.35}grp.add(p)});
+  o.add(grp);o.userData.mn=grp}
+function rbShrink(o,n){const g=o.userData.rb;if(!g)return;const f=Math.max(.25,nodeLeft(n)/Math.max(1,n.cap));g.scale.setScalar(.45+.55*f)}
+const GATHER_TOOL={Mining:'tool_pickaxe',Extracting:'tool_wrench',Harvesting:'tool_knife',Siphoning:'tool_wrench',Tapping:'tool_wrench',Collecting:'tool_bucket'};
+function toolOn(id){const m=play.model;if(!m||!RB_PROTO[id])return;toolOff();let hand=m.getObjectByName('R_hand_container');if(!hand)m.traverse(o=>{if(!hand&&o.isBone&&/(Bip001[ _]R[ _]Hand|mixamorig:?RightHand|^RightHand|hand[._]?r)$/i.test(o.name))hand=o});if(!hand)return;
+  const t=RB_PROTO[id].clone(true),len=RB_H[id]||.5;t.userData.isTool=true;m.updateMatrixWorld(true);
+  const hb=hand.parent||hand,fa=hb.parent||hb,a=new THREE.Vector3(),b=new THREE.Vector3();fa.getWorldPosition(a);hb.getWorldPosition(b);
+  const along=b.sub(a).normalize();if(!isFinite(along.x)||along.lengthSq()<.5)along.set(-1,0,0);
+  const up=new THREE.Vector3(0,1,0).addScaledVector(along,-along.y).normalize(),side=new THREE.Vector3().crossVectors(along,up);
+  // the tool's long axis comes out of the fist (up, across the forearm), the business end ahead
+  const L=RB_PROTO[id].userData.long,basis=L==='y'?[side,up,along]:L==='x'?[up,along,side]:[along,side,up];
+  const qw=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(basis[0],basis[1],basis[2])),hq=new THREE.Quaternion();hand.getWorldQuaternion(hq);
+  t.quaternion.copy(hq.invert().multiply(qw));const ws=new THREE.Vector3();hand.getWorldScale(ws);t.scale.setScalar(len/Math.max(1e-4,ws.x));
+  const off=new THREE.Vector3(0,len*.22,0).applyQuaternion(t.quaternion).divideScalar(Math.max(1e-4,ws.x));t.position.copy(off);hand.add(t);
+  const hid=[];m.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.isTool&&!(o.parent&&o.parent.userData&&o.parent.userData.isTool)){const s=typeof toonSlot==='function'?toonSlot(o.name):null;if((s&&(s.slot.startsWith('weapon_')||s.slot==='shield'))||o.userData.isGunPart){o.visible=false;hid.push(o)}}});
+  m.userData.toolObj=t;m.userData.toolHid=hid}
+function toolOff(){const m=play.model;if(!m||!m.userData.toolObj)return;const t=m.userData.toolObj;t.parent&&t.parent.remove(t);for(const o of m.userData.toolHid||[])o.visible=true;m.userData.toolObj=null;m.userData.toolHid=null}
+{const _nm=nodeMesh;nodeMesh=function(n){const o=_nm(n);if(o){loadResBits().then(()=>rbDress(o,n));if(n.kind===6)loadMines().then(()=>mnCamp(o,n))}return o}}
+{const _sg=startGather;startGather=function(){_sg.apply(this,arguments);if(gather){const id=GATHER_TOOL[NODE_KIND[gather.n.kind].verb];if(id)loadResBits().then(()=>{if(gather)toolOn(id)})}}}
+{const _st=stopGather;stopGather=function(){toolOff();return _st.apply(this,arguments)}}
+{const _tg=tickGather;tickGather=function(dt){_tg(dt);if(gather){const o=nodeLive.get(gather.n.id);if(o)rbShrink(o,gather.n)}}}
+// nodes stand on whatever ground is under them now (the detail terrain round the player is finer than when they spawned)
+{let rt=0;const _tn=tickNodes;tickNodes=function(dt){_tn(dt);if((rt-=dt)>0)return;rt=1;const w=groundWorld;if(!w)return;for(const o of nodeLive.values()){const n=o.userData.node;o.position.y=groundH(w,n.x,n.z)-.08*n.h}}}
 {const _gt=gameTick;gameTick=function(dt){_gt(dt);tickNodes(dt)}}
 {const _xp=exitPlay;exitPlay=function(){gather=null;nodesClear();const t=$('#nodeTip');if(t)t.hidden=true;return _xp.apply(this,arguments)}}
 
