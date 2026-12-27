@@ -109,7 +109,7 @@ The client is a Vite + TypeScript project on **three.js r185** (see `docs/MIGRAT
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # World DB build, tsc --noEmit, vite build -> dist/ (what Pages, Cloudflare and the claude.ai artifact serve)
-npm run check      # World DB check + typecheck + vitest (148 tests)
+npm run check      # World DB check + typecheck + vitest (155 tests)
 node tools/verify_play.cjs              # scripted play-through of dist/ in headless Chromium (32 checks; 4 need the store packs)
 npm run world -- check                  # World DB: validate; see docs/WORLD_DB.md for add/move/publish/rollback
 node tools/asset_intake.mjs in.glb --out out.glb [--height m]   # make a downloaded GLB game-ready (metres, meshopt, WebP)
@@ -138,6 +138,20 @@ Two ways to put the game in front of testers:
 In the playtest build: **F8** files a report (screenshot, planet, position, animation state, frame rate, GPU stats, last
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
+
+## Combat, tick and HUD (26 Dec, evening)
+
+- **NPC AI on the fixed tick**: every NPC's decisions, scripted brain, attacks and movement run in the deterministic 60 Hz
+  simulation step (seeded randomness), not once per rendered frame; bodies are drawn between their last two simulated
+  positions, so motion stays smooth on any refresh rate.
+- **One gameplay clock**: ability cooldowns, buffs, debuffs and rally use simulation time (`simNow()`); visuals keep render
+  time. Timers pause with the simulation and replay exactly.
+- **Cooldown sweeps** start full and empty over the cooldown's real length (after cooldown recovery), with seconds left on the
+  slot; sweeps and buff timers update every frame instead of only when something else refreshed the HUD.
+- **HUD** redraws at most once per frame (combat used to redraw it up to 60 times a second).
+- **Combat math is the single source**: every enemy and guard attack goes through `src/combat/math.ts` (dodge, block, crit,
+  armour, level); heals use its formula; caps hold after item perks (crit 60%, dodge 30%, block 40%, attack speed +50%,
+  cooldown recovery 30%), miss chance capped at 60%; the enemy crit flash shows again. Tests: `src/combat/__tests__`.
 
 ## Changes of 26 Dec
 

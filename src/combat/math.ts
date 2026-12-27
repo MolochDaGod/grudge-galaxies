@@ -19,8 +19,10 @@
  *  Damage = weapon(tier, quality) x (1 + power/100) x ability mult x variance(0.9..1.1)
  *           x crit (1.5 + Agi%) x level factor (+/-6% per level, clamped 0.6..1.4)
  *           x (1 - mitigation), mitigation = armour / (armour + 280 + 22 x attacker level)  (magic uses resist)
- *  Hit roll  miss = max(0, 5% + 2% x (defender level - attacker level) - accuracy)
- *           dodge (melee/ranged only, cap 30%), block (front, shield or End, cap 35%: -60% damage), then crit.
+ *  Hit roll  miss = clamp(5% + 2% x (defender level - attacker level) - accuracy, 0, 60%)
+ *           dodge (melee/ranged only, cap 30%), block (front, shield or End, cap 40%: -60% damage), then crit.
+ *  Caps hold after item perks: crit 60%, dodge 30%, block 40%, attack speed +50%, cooldown recovery 30%.
+ *  Heals    base x (1 + healing power / 300), x1.5 on a crit.
  */
 
 export const ATTRS = ['Strength', 'Vitality', 'Endurance', 'Dexterity', 'Agility', 'Intellect', 'Wisdom', 'Tactics'] as const;
@@ -151,12 +153,12 @@ export function derive(o: {
     healPower: a.Wisdom * 3 + a.Intellect,
     crit: 0.05 + a.Dexterity * 0.004 + a.Tactics * 0.003 + (o.setBonus?.crit || 0) / 100,
     critDmg: 1.5 + a.Agility * 0.01,
-    dodge: Math.min(0.3, a.Agility * 0.0035),
-    block: Math.min(0.35, a.Endurance * 0.002 + (o.setBonus?.block || 0) / 100),
+    dodge: a.Agility * 0.0035,
+    block: a.Endurance * 0.002 + (o.setBonus?.block || 0) / 100,
     haste: a.Agility * 0.005,
     accuracy: a.Tactics * 0.005,
     armorPen: a.Strength * 0.002,
-    cdr: Math.min(0.3, a.Tactics * 0.003),
+    cdr: a.Tactics * 0.003,
     weapon: weapon ? weaponDamage(weapon.tier, weapon.q) : weaponDamage(1, 250) * 0.6,
     kind,
     range: kind === 'melee' ? 4.5 : kind === 'ranged' ? 30 : 24,
@@ -169,10 +171,18 @@ export function derive(o: {
     p.apply(s);
     s.perks.push(p.name);
   }
-  s.crit = Math.min(0.6, s.crit);
+  // caps hold after perks (a Stalwart shield must not push block past its cap)
+  s.crit = Math.min(CAPS.crit, s.crit);
+  s.dodge = Math.min(CAPS.dodge, s.dodge);
+  s.block = Math.min(CAPS.block, s.block);
+  s.haste = Math.min(CAPS.haste, s.haste);
+  s.cdr = Math.min(CAPS.cdr, s.cdr);
+  s.armorPen = Math.min(CAPS.armorPen, s.armorPen);
   s.maxHp = Math.round(s.maxHp);
   return s;
 }
+
+export const CAPS = { crit: 0.6, dodge: 0.3, block: 0.4, haste: 0.5, cdr: 0.3, armorPen: 0.6, miss: 0.6 };
 
 export function powerFor(s: Derived, kind: DamageKind) {
   return kind === 'melee' ? s.meleePower : kind === 'ranged' ? s.rangedPower : kind === 'heal' ? s.healPower : s.spellPower;
@@ -196,7 +206,7 @@ export function resolveHit(att: Combatant, def: Combatant, o: { mult?: number; k
   const r = o.rng || Math.random;
   const kind = o.kind || att.s.kind;
   const ld = att.level - def.level;
-  const miss = Math.max(0, 0.05 - 0.02 * ld - att.s.accuracy);
+  const miss = Math.min(CAPS.miss, Math.max(0, 0.05 - 0.02 * ld - att.s.accuracy));
   if (r() < miss) return { outcome: 'miss', dmg: 0, raw: 0, mitigated: 0, kind };
   if (kind !== 'spell' && r() < def.s.dodge) return { outcome: 'dodge', dmg: 0, raw: 0, mitigated: 0, kind };
   let raw = (o.flat ?? att.s.weapon) * (1 + powerFor(att.s, kind) / 100) * (o.mult ?? 1) * (0.9 + r() * 0.2);
@@ -206,7 +216,7 @@ export function resolveHit(att: Combatant, def: Combatant, o: { mult?: number; k
     raw *= att.s.critDmg;
     outcome = 'crit';
   }
-  const mitigStat = kind === 'spell' ? def.s.resist : def.s.armor * (1 - Math.min(0.6, att.s.armorPen));
+  const mitigStat = kind === 'spell' ? def.s.resist : def.s.armor * (1 - Math.min(CAPS.armorPen, att.s.armorPen));
   const mit = mitigStat / (mitigStat + 280 + 22 * att.level);
   let dmg = raw * (1 - mit);
   if (outcome !== 'crit' && o.front !== false && kind !== 'spell' && r() < def.s.block) {
@@ -217,7 +227,7 @@ export function resolveHit(att: Combatant, def: Combatant, o: { mult?: number; k
 }
 
 export function healAmount(s: Derived, base: number, rng: () => number = Math.random) {
-  let h = base * (1 + s.healPower / 120);
+  let h = base * (1 + s.healPower / 300); // the in-game heal scaling (the legacy heal used /300; this is now the only formula)
   if (rng() < s.crit) h *= 1.5;
   return Math.round(h);
 }

@@ -1383,7 +1383,7 @@ function hideMarker(i,hide){if(!markers||!markers.userData.orig)return;const M=n
   const hm=markers.userData.heads,k=hm&&hm.userData.byPlacement.get(i);if(k==null)return;const H=new THREE.Matrix4();if(hide)H.makeScale(0,0,0);else H.fromArray(hm.userData.orig,k*16);hm.setMatrixAt(k,H);hm.instanceMatrix.needsUpdate=true}
 function updateNpcToons(dt){
   if(level!=='ground'||!groundWorld||!markers)return;if(!toonGroup.parent)G.ground.add(toonGroup);
-  for(const c of npcToons.values())thinkCreature(c,dt,groundWorld);
+  for(const c of npcToons.values())drawCreature(c,dt,groundWorld); // thinking happens in the fixed tick (gameTick)
   npcToonT-=dt;if(npcToonT>0)return;npcToonT=.35;
   const far=groundMode==='overhead'&&ctl.dist>480;
   const fx=groundMode==='play'?play.x:groundMode==='roam'?roam.pos.x:ctl.target.x,fz=groundMode==='play'?play.z:groundMode==='roam'?-roam.pos.z:-ctl.target.z,list=[];
@@ -1391,7 +1391,7 @@ function updateNpcToons(dt){
   const near=list.sort((a,b)=>a.d-b.d).slice(0,MAX_CREATURES),want=new Set(near.map(n=>n.i));let spawned=0;
   for(const [i,obj] of npcToons)if(!want.has(i)){toonGroup.remove(obj);npcToons.delete(i);hideMarker(i,false)}
   for(const n of near){if(npcToons.has(n.i))continue;if(spawned>=3)break;spawned++;const spec=creatureFor(n.p);if(!spec)continue;const obj=spawnCreature(n.p,spec);if(!obj)continue;
-    obj.traverse(m=>{m.userData.placement=n.i});toonGroup.add(obj);npcToons.set(n.i,obj);thinkCreature(obj,0,groundWorld);hideMarker(n.i,true)}
+    obj.traverse(m=>{m.userData.placement=n.i});toonGroup.add(obj);npcToons.set(n.i,obj);thinkCreature(obj,0,groundWorld);drawCreature(obj,0,groundWorld);hideMarker(n.i,true)}
 }
 /* skinned clones (NPCs, animals, peers, mounts) each own a bone texture; free it once the clone has left the scene.
    three.js rebuilds it on demand if the same clone is shown again. */
@@ -1679,13 +1679,20 @@ function spawnCreature(p,spec){
   const holder=new THREE.Group();holder.add(obj);holder.scale.setScalar(spec.scale||1);
   holder.userData={p,spec,mixer,acts,home:{x:p.x,z:p.z},pos:{x:p.x,z:p.z},target:null,wait:Math.random()*4,yaw:(strHash(p.t)%628)/100,t:Math.random()*6,gait:obj.userData&&obj.userData._gait||null,toonObj:spec.type==='toon'?obj:null,slime:spec.type==='slime'?obj:null,dragonObj:spec.type==='dragon'?obj:null};
   return holder}
-function thinkCreature(c,dt,w){const u=c.userData;u.t+=dt;aiTick(c,dt,w);const speed=(u.spec.type==='mount'?2.4:1.3)*(u.run||1);
+// Simulation half of an NPC: decisions (aiTick / scripted brain), attacks and movement. Runs in the fixed 60 Hz step
+// (src/core/tick.ts), so AI timers, damage and seeded randomness don't depend on the frame rate. drawCreature() shows it.
+function thinkCreature(c,dt,w){const u=c.userData;if(u.pos){const P=u.prevPos||(u.prevPos={x:u.pos.x,z:u.pos.z,yaw:u.yaw});P.x=u.pos.x;P.z=u.pos.z;P.yaw=u.yaw}u.t+=dt;aiTick(c,dt,w);const speed=(u.spec.type==='mount'?2.4:1.3)*(u.run||1);
   if(u.spec.type!=='mount'||!/catapult|bolt/.test(u.spec.k||'')){
     if(!u.target){u.wait-=dt;if(u.wait<=0&&!u.aiHold){const a=Math.random()*TAU,r=3+Math.random()*9;u.target={x:u.home.x+Math.cos(a)*r,z:u.home.z+Math.sin(a)*r}}}
     else{const dx=u.target.x-u.pos.x,dz=u.target.z-u.pos.z,d=Math.hypot(dx,dz);if(d<.4){u.target=null;u.wait=2+Math.random()*6;if(u.path&&u.path.length){u.target=u.path.shift();u.wait=0}}else{// near the player, src/ai/steer.ts (Yuka) steers: arrive + separation, so crowds and packs spread instead of stacking
       if(!(window.GG_STEER&&window.GG_STEER(c,u,dt,speed))){const st=Math.min(d,speed*dt);u.pos.x+=dx/d*st;u.pos.z+=dz/d*st;
       const want=Math.atan2(dx,-dz);let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*5)}}}}
-  const moving=!!u.target;c.position.set(u.pos.x,groundH(w,u.pos.x,u.pos.z)+(u.slime?Math.abs(Math.sin(u.t*3))*.5*(moving?1:.3):0),-u.pos.z);c.rotation.y=u.yaw;
+  u.moving=!!u.target}
+// Presentation half, every rendered frame: the body sits between its last two simulated positions (Sim.alpha), so motion is
+// smooth on any refresh rate; animations advance with the frame time.
+function drawCreature(c,dt,w){const u=c.userData;if(!u.pos)return;const P=u.prevPos,S=window.GG_SIM,a=S&&P?S.alpha:1;
+  let x=u.pos.x,z=u.pos.z,yaw=u.yaw;if(P&&Math.hypot(u.pos.x-P.x,u.pos.z-P.z)<10){x=P.x+(u.pos.x-P.x)*a;z=P.z+(u.pos.z-P.z)*a;const dy=((u.yaw-P.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;yaw=P.yaw+dy*a}
+  const moving=!!u.moving;c.position.set(x,groundH(w,x,z)+(u.slime?Math.abs(Math.sin(u.t*3))*.5*(moving?1:.3):0),-z);c.rotation.y=yaw;
   if(u.mixer&&u.acts){const want=moving?u.acts.walk:u.acts.idle;if(u.cur!==want){if(u.cur)u.cur.fadeOut(.25);want.reset().fadeIn(.25).play();u.cur=want}u.mixer.update(dt)}
   if(u.gait)gaitTick(u.gait,dt,moving?(u.combat||(u.run||1)>1.5?2:1):0);if(u.toonObj)animateAny(u.toonObj,u.t*7,moving?(u.combat?2:1):0);if(u.dragonObj)dragonTick(u.dragonObj,dt,moving?1:0,false)}
 
@@ -1810,7 +1817,9 @@ document.body.append(hud);
 const ACTIONS=[['survey','Survey','U'],['sample','Sample','J'],['harvester','Harvesters','H'],['inventory','Inventory','I'],['skills','Skills','K'],['craft','Craft','C'],['travel','Travel','T'],['codex','Codex','L'],['menu','Menu','M']];
 $('#ghActions').innerHTML=ACTIONS.map(([id,l,k])=>`<button data-act="${id}"><kbd>${k}</kbd>${l}</button>`).join('');
 $('#ghActions').addEventListener('click',e=>{const b=e.target.closest('button');if(b)doAction(b.dataset.act)});
-function renderHud(){const show=!!CH&&level==='ground'&&groundMode==='play';hud.hidden=!show;if(!show)return;const st=charStats();if(CH.hp==null)CH.hp=st.maxHp;CH.hp=Math.min(CH.hp,st.maxHp);
+let hudQueued=false;
+function renderHud(){if(hudQueued)return;hudQueued=true;requestAnimationFrame(()=>{hudQueued=false;try{renderHudNow()}catch(e){console.warn('hud',e)}})}
+function renderHudNow(){const show=!!CH&&level==='ground'&&groundMode==='play';hud.hidden=!show;if(!show)return;const st=charStats();if(CH.hp==null)CH.hp=st.maxHp;CH.hp=Math.min(CH.hp,st.maxHp);
   $('#ghName').textContent=CH.name;$('#ghProf').textContent=`${RACE[CH.race].name} ${CLASS[CH.cls].name} · ${CH.skills.filter(s=>BOXES[s]).map(s=>BOXES[s]).filter(b=>b.tier===0||b.tier===5).map(b=>b.name).join(', ')}`;
   $('#ghHp').style.width=(100*CH.hp/st.maxHp)+'%';$('#ghHpT').textContent=`${Math.round(CH.hp)} / ${st.maxHp}`;$('#ghCr').textContent=`${CH.credits.toLocaleString()} credits · ${Store.mode==='cloud'?'saved to your account':'saved in this browser'}`;
   const t=combat.p;$('#ghTarget').hidden=!t;if(t){$('#ghTName').textContent=`${t.g.name} · T${t.g.tier}`;$('#ghTHp').style.width=(100*Math.max(0,t.g.hp)/t.g.maxHp)+'%'}mmHud()}
@@ -2110,7 +2119,7 @@ async function saveNow(){if(!CH)return;if(groundMode==='play'&&groundWorld){CH.p
 setInterval(()=>{if(dirty)saveNow()},30000);addEventListener('pagehide',()=>{if(dirty)saveNow()});
 
 /* ---- per-frame game tick and keys ---- */
-let gtT=0;function gameTick(dt){mmFrame(dt);tickWhales(dt);if(waterMat)waterMat.uniforms.t.value+=dt;if(!CH||level!=='ground'||groundMode!=='play'||!groundWorld)return;tickCombat(dt);tickSample(dt);tickPerform(dt);gtT-=dt;
+let gtT=0;function gameTick(dt){if(level==='ground'&&groundWorld&&markers)for(const c of npcToons.values())thinkCreature(c,dt,groundWorld);mmFrame(dt);tickWhales(dt);if(waterMat)waterMat.uniforms.t.value+=dt;if(!CH||level!=='ground'||groundMode!=='play'||!groundWorld)return;tickCombat(dt);tickSample(dt);tickPerform(dt);gtT-=dt;
   if(gtT<=0){gtT=1;tickAllHarvesters();tickExplore();const tp=nearTravel();$('#ghPrompt').hidden=!tp;if(tp)$('#ghPrompt').textContent=`${tp.star?'Starport':'Shuttleport'}: ${tp.name} · press T to travel`;renderHud()}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
   if(k==='escape'&&!gw.hidden){closeWin();e.stopImmediatePropagation();return}
@@ -2226,7 +2235,10 @@ function tickWild(dt){wildT-=dt;if(wildT>0||!groundWorld)return;wildT=2.5;const 
   if(cat==='dragons')mmLog(`A ${e.name} has been sighted nearby.`,'combat')}
 
 /* ================= MMO layer: intro, planet select, shoulder camera, MMO HUD, abilities, missions, Command (RTS) mode, multiplayer, save files ================= */
-const now=()=>performance.now()/1000;
+const now=()=>performance.now()/1000; // render time: visuals (shaders, idle bobbing, holograms)
+// Simulation time (fixed 60 Hz steps): every gameplay timer (ability cooldowns, buffs, debuffs, rally) uses this, so timers stay
+// in step with combat, pause with the simulation when the tab is hidden and replay exactly.
+const simNow=()=>window.GG_SIM?window.GG_SIM.step/60:now();
 const titleCase=s=>String(s||'').replace(/(^|[\s_])([a-z])/g,(m,a,b)=>(a?' ':'')+b.toUpperCase());
 const PLANET_NAMES={tatooine:'Sarrak',naboo:'Veylara',corellia:'Coraxis',talus:'Talvern',rori:'Rhosmire',dantooine:'Dawnreach',lok:'Scoria',yavin4:'Verdance IV',endor:'Eldermoon',dathomir:'Crimsona',kashyyyk:'Vashtar',mustafar:'Pyraxis',hoth:'Rimehold'};
 const planetName=w=>{if(!w)return'';const id=typeof w==='string'?w:w.id;return PLANET_NAMES[id]||titleCase((typeof w==='object'&&w.name)||id)};
@@ -2237,10 +2249,10 @@ const boxesIn=pid=>CH?CH.skills.filter(id=>BOXES[id]&&BOXES[id].prof===pid).leng
 
 /* ---------------- buffs and the Health / Action / Mind pools ---------------- */
 let buffs=[];
-function addBuff(id,name,secs,mods,icon){buffs=buffs.filter(b=>b.id!==id);buffs.push({id,name,until:now()+secs,mods,icon});mmHud()}
-const buffMul=k=>buffs.reduce((a,b)=>a*(b.until>now()&&b.mods[k]?b.mods[k]:1),1);
+function addBuff(id,name,secs,mods,icon){buffs=buffs.filter(b=>b.id!==id);buffs.push({id,name,until:simNow()+secs,dur:secs,mods,icon});mmHud()}
+const buffMul=k=>{const t=simNow();return buffs.reduce((a,b)=>a*(b.until>t&&b.mods[k]?b.mods[k]:1),1)};
 const mmDmgMul=()=>buffMul('dmg'),mmSpeedMul=()=>buffMul('speed'),mmXpMul=()=>buffMul('xp'),mmDefMul=()=>buffMul('def');
-const enemyMul=p=>p&&p.g&&p.g.weakUntil>now()?.65:1;
+const enemyMul=p=>p&&p.g&&p.g.weakUntil>simNow()?.65:1;
 function hamMax(){const st=charStats(),m=st.m||{},combatN=['brawler','marksman'].filter(hasProf).length;
   return{h:st.maxHp,a:Math.round(320+(m.damage||0)*3+combatN*80+boxesIn('scout')*15),m:Math.round(320+((m.heal||0)+(m.performance||0)+(m.assembly||0))*2+boxesIn('medic')*20)}}
 function tickHam(dt){if(!CH)return;const M=hamMax();if(CH.act==null)CH.act=M.a;if(CH.mind==null)CH.mind=M.m;const inC=!!combat.p,r=(inC?.012:.045)*buffMul('regen');
@@ -2264,28 +2276,28 @@ const ABILITIES=[
   {id:'perform',name:'Perform',icon:'♫',req:['entertainer',-1],cd:12,run:()=>perform(),desc:'Perform for nearby townsfolk to earn Dance, Music and Healing XP.'},
   {id:'survey',name:'Survey',icon:'⌖',req:['artisan',-1],run:()=>openWin('survey'),desc:'Open the survey device.'},
   {id:'sample',name:'Sample',icon:'⛏',req:['artisan',-1],run:()=>sampling?stopSample():startSample(),desc:'Sample the resource you surveyed (toggle).'},
-  {id:'rally',name:'Rally',icon:'⚑',req:['squadleader',-1],cost:{a:60},cd:40,run:()=>{addBuff('rally','Rallied',15,{dmg:1.2});units.forEach(u=>u.rally=now()+15);floatMsg('Your squad rallies: +30% unit damage for 15 s.')},desc:'+20% damage for you and +30% for your units for 15 s.'},
+  {id:'rally',name:'Rally',icon:'⚑',req:['squadleader',-1],cost:{a:60},cd:40,run:()=>{addBuff('rally','Rallied',15,{dmg:1.2});units.forEach(u=>u.rally=simNow()+15);floatMsg('Your squad rallies: +30% unit damage for 15 s.')},desc:'+20% damage for you and +30% for your units for 15 s.'},
 ];
 function eliteAbilities(){if(!CH)return[];return Object.keys(PROF).filter(pid=>!PROF[pid].start&&hasBox(PROF[pid].novice)).map(pid=>({id:'elite_'+pid,name:PROF[pid].name+' Signature',icon:'★',cost:{a:100},cd:18,
   hit:{mult:3,range:/rifle|carbine|pistol|commando|bounty|smuggler|squad/.test(pid)?34:null,melee:/sword|polearm|unarmed|brawl/.test(pid)},desc:`The ${PROF[pid].name}'s signature attack for 300% damage.`}))}
 function knownAbilities(){if(!CH)return[];return ABILITIES.filter(a=>a.always||hasBox(bx(...a.req))).concat(eliteAbilities()).slice(0,10)}
-const cds={};
+const cds={},cdDur={}; // ability id -> cooldown end (sim seconds) and its real length after cooldown recovery
 function currentTarget(){if(combat.p&&!combat.p.dead)return combat.p;return selPlacement&&selPlacement.g&&!selPlacement.dead?selPlacement:null}
 function targetPos(p){const e=[...npcToons.entries()].find(([i])=>groundWorld.placements[i]===p);return e?e[1].userData.pos:{x:p.x,z:p.z}}
-function useAbility(a){if(!CH||groundMode!=='play')return;if(rts.on)return;const t=now();if(cds[a.id]>t)return floatMsg(`${a.name} is cooling down (${Math.ceil(cds[a.id]-t)} s).`);
+function useAbility(a){if(!CH||groundMode!=='play')return;if(rts.on)return;const t=simNow();if(cds[a.id]>t)return floatMsg(`${a.name} is cooling down (${Math.ceil(cds[a.id]-t)} s).`);
   if(a.id==='attack'){const p=currentTarget();if(combat.p){combat.p=null;floatMsg('Auto-attack off');return mmHud()}if(hunt.auto){hunt.auto=null;floatMsg('Auto-attack off');return mmHud()}if(!p||p.g.kind==='friendly'){const an=nearestAnimal(play.x,play.z,Math.max(14,charStats().range+3));if(an){hunt.auto=an;hunt.swing=0;hunt.cur=an;huntBar();floatMsg(`Hunting the ${HUNT_NAME(an.h.id).toLowerCase()}`);return}return floatMsg('Select an enemy first (Tab or click), or walk up to a wild animal to hunt it.')}return startAttack(p)}
   const c=a.cost||{};if(c.a&&CH.act<c.a)return floatMsg(`Not enough Action for ${a.name}.`);if(c.m&&CH.mind<c.m)return floatMsg(`Not enough Mind for ${a.name}.`);
-  if(a.hit||a.debuff){const p=currentTarget();if((!p||p.g.kind==='friendly')&&a.hit){const an=nearestAnimal(play.x,play.z,a.hit.range||14);if(an){if(c.a)CH.act-=c.a;if(c.m)CH.mind-=c.m;cds[a.id]=t+(a.cd||0);return huntStrike(an,a.hit.mult,abilAnim(a)||'attack')}}if(!p||p.g.kind==='friendly')return floatMsg(`${a.name} needs an enemy target.`);npcStats(p);const tp=targetPos(p),d=Math.hypot(tp.x-play.x,tp.z-play.z),st=charStats(),range=a.hit&&a.hit.range||st.range+2;
+  if(a.hit||a.debuff){const p=currentTarget();if((!p||p.g.kind==='friendly')&&a.hit){const an=nearestAnimal(play.x,play.z,a.hit.range||14);if(an){if(c.a)CH.act-=c.a;if(c.m)CH.mind-=c.m;cds[a.id]=t+(a.cd||0);cdDur[a.id]=a.cd||0;return huntStrike(an,a.hit.mult,abilAnim(a)||'attack')}}if(!p||p.g.kind==='friendly')return floatMsg(`${a.name} needs an enemy target.`);npcStats(p);const tp=targetPos(p),d=Math.hypot(tp.x-play.x,tp.z-play.z),st=charStats(),range=a.hit&&a.hit.range||st.range+2;
     if(d>range)return floatMsg(`Out of range (${Math.round(d)} m, need ${Math.round(range)} m).`);
     if(a.hit){const R=ggHit(p.g,a.hit.mult*mmDmgMul(),a.hit.melee?'melee':undefined),dmg=R.dmg;p.g.hp-=dmg;floatMsg(R.dmg?`${a.name} ${R.outcome==='crit'?'CRITS':'hits'} ${p.g.name} for ${dmg}`:ggHitText('You',p.g.name,R));if(!combat.p)startAttack(p);
       const xpT=CLASS_WEAPON_XP[CH.cls]||'combat';if(Math.random()<.3)gainXP(xpT,8,'');if(p.g.hp<=0)killNpc(p)}
-    if(a.debuff){p.g.weakUntil=now()+a.debuff;floatMsg(`${p.g.name} is weakened for ${a.debuff} s`);if(!combat.p)startAttack(p)}
+    if(a.debuff){p.g.weakUntil=simNow()+a.debuff;floatMsg(`${p.g.name} is weakened for ${a.debuff} s`);if(!combat.p)startAttack(p)}
     if(play.model)toonOneShot(play.model,abilAnim(a)||'attack')}
-  if(a.heal){const M=hamMax(),stim=a.id==='stim'&&CH.inv.items.find(i=>i.kind==='medicine');let h=M.h*a.heal*(stim?2:1);{const cs=charStats().cs;if(cs)h=h*(1+cs.healPower/300)*(Math.random()<cs.crit?1.5:1)}if(stim){CH.inv.items=CH.inv.items.filter(i=>i!==stim);markDirty()}
+  if(a.heal){const M=hamMax(),stim=a.id==='stim'&&CH.inv.items.find(i=>i.kind==='medicine');let h=M.h*a.heal*(stim?2:1);{const cs=charStats().cs;if(cs&&window.GG_COMBAT)h=window.GG_COMBAT.healAmount(cs,h)}if(stim){CH.inv.items=CH.inv.items.filter(i=>i!==stim);markDirty()}
     CH.hp=Math.min(M.h,(CH.hp||0)+h);floatMsg(`You heal ${Math.round(h)}${stim?' using a Stimpack':''}`);gainXP('medical',20,'healing');if(play.model)toonOneShot(play.model,abilAnim(a)||'cast')}
   if(a.buff){addBuff(...a.buff,a.icon);floatMsg(`${a.buff[1]} for ${a.buff[2]} s`);if((a.anim||abilAnim(a))&&play.model)toonOneShot(play.model,a.anim||abilAnim(a))}
   if(a.run)a.run();
-  if(c.a)CH.act-=c.a;if(c.m)CH.mind-=c.m;if(a.cd)cds[a.id]=t+a.cd*(1-((charStats().cs||{}).cdr||0));mmHud()}
+  if(c.a)CH.act-=c.a;if(c.m)CH.mind-=c.m;if(a.cd){const dur=a.cd*(1-((charStats().cs||{}).cdr||0));cds[a.id]=t+dur;cdDur[a.id]=dur}mmHud()}
 
 /* ---------------- shoulder camera: free look with the mouse, right-click toggles mouselook ---------------- */
 let mouselook=false;
@@ -2336,7 +2348,7 @@ function conColor(t){const d=t-Math.ceil(combatLevel()/11);return d>=2?'#ff5b4d'
 let lastTActs=null;
 function mmHud(){if(hud.hidden||!CH)return;const M=hamMax();if(CH.act==null)CH.act=M.a;if(CH.mind==null)CH.mind=M.m;drawPortrait();
   $('#mmLvl').textContent='CL '+combatLevel();$('#mmAct').style.width=(100*CH.act/M.a)+'%';$('#mmActT').textContent=`${Math.round(CH.act)} / ${M.a}`;$('#mmMind').style.width=(100*CH.mind/M.m)+'%';$('#mmMindT').textContent=`${Math.round(CH.mind)} / ${M.m}`;
-  const t=now();buffs=buffs.filter(b=>b.until>t);$('#mmBuffs').innerHTML=buffs.map(b=>`<span title="${esc(b.name)}">${b.icon||'✦'}<i>${Math.ceil(b.until-t)}</i></span>`).join('');
+  const t=simNow();updateBuffTimers();
   // target frame: combat target, or the NPC you clicked
   const p=currentTarget();$('#ghTarget').hidden=!p;if(p){npcStats(p);const tp=targetPos(p),d=Math.hypot(tp.x-play.x,tp.z-play.z);$('#ghTName').textContent=p.g.name;$('#mmTCon').textContent=p.g.kind==='friendly'?(p.g.role||'Citizen'):'T'+p.g.tier;
     $('#mmTCon').style.color=p.g.kind==='friendly'?'#8fd0ff':conColor(p.g.tier);$('#ghTHp').style.width=(100*Math.max(0,p.g.hp)/p.g.maxHp)+'%';$('#mmTHpT').textContent=`${Math.max(0,Math.round(p.g.hp))} / ${p.g.maxHp}`;
@@ -2445,7 +2457,7 @@ function despawnUnits(){units.forEach(u=>G.ground.remove(u.obj));units=[];rts.se
 function hostilesNear(x,z,r){const out=[];for(const [i,h] of npcToons){const p=groundWorld.placements[i];if(!p.g||p.g.kind==='friendly'||p.dead)continue;const pos=h.userData.pos;const d=Math.hypot(pos.x-x,pos.z-z);if(d<r)out.push({p,pos,d,h})}return out.sort((a,b)=>a.d-b.d)}
 function unitAttack(u,p,dt,pos){const T=UNIT_TYPES[u.d.type]||{dmg:u.d.dmg||18,range:3.5};const d=Math.hypot(pos.x-u.x,pos.z-u.z),range=T.range||3.5;
   if(d>range){moveUnit(u,pos.x,pos.z,dt,range*.8);return}u.yaw=Math.atan2(-(pos.x-u.x),pos.z-u.z);u.moving=0;u.cd-=dt;
-  if(u.cd<=0){u.cd=1.8;npcStats(p);const dmg=Math.round((T.dmg||u.d.dmg||18)*(1+(u.d.tier||0)*.1)*(u.rally>now()?1.3:1)*(.8+Math.random()*.4));p.g.hp-=dmg;if(u.obj.userData.mixer)toonOneShot(u.obj,'attack');
+  if(u.cd<=0){u.cd=1.8;npcStats(p);const dmg=Math.round((T.dmg||u.d.dmg||18)*(1+(u.d.tier||0)*.1)*(u.rally>simNow()?1.3:1)*(.8+Math.random()*.4));p.g.hp-=dmg;if(u.obj.userData.mixer)toonOneShot(u.obj,'attack');
     const h=[...npcToons.entries()].find(([i])=>groundWorld.placements[i]===p);if(h){const cu=h[1].userData;cu.target={x:u.x,z:u.z};cu.combat=true}
     if(p.g.hp<=0){mmLog(`${u.d.name} defeated ${p.g.name}`,'combat');killNpc(p);gainXP(u.d.type==='pet'?'creaturehandler':'squadleader',30,'')}}
   // the creature hits back
@@ -3449,7 +3461,7 @@ const KIND_NAME={tool:'Tool',deed:'Structure deed',medicine:'Medicine',food:'Foo
 const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
 const statRow=(k,v,c)=>`<div class="tp-row"><span>${k}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
 const TIPS={
-  ab(id){const a=knownAbilities().find(x=>x.id===id)||ABILITIES.find(x=>x.id===id);if(!a)return'';const c=a.cost||{},i=knownAbilities().indexOf(a),left=Math.max(0,(cds[a.id]||0)-now());
+  ab(id){const a=knownAbilities().find(x=>x.id===id)||ABILITIES.find(x=>x.id===id);if(!a)return'';const c=a.cost||{},i=knownAbilities().indexOf(a),left=Math.max(0,(cds[a.id]||0)-simNow());
     return`<h4>${a.icon} ${esc(a.name)}</h4>${i>=0?`<small>Hotbar key ${(i+1)%10}</small>`:''}<p>${esc(a.desc)}</p>${c.a?statRow('Action',c.a,'#f2c14a'):''}${c.m?statRow('Mind',c.m,'#5aa6f2'):''}${a.cd?statRow('Cooldown',a.cd+' s'):''}${a.hit&&a.hit.range?statRow('Range',a.hit.range+' m'):''}
       ${left?`<p class="tp-warn">Ready in ${Math.ceil(left)} s</p>`:''}${a.req?`<small>Granted by ${esc((BOXES[bx(...a.req)]||{}).name||'')}</small>`:''}`},
   item(id){const it=CH&&CH.inv.items.find(i=>i.id===id);if(!it)return'';const eq=Object.values(CH.gear||{}).includes(it.id),t=it.tier;
@@ -3656,8 +3668,15 @@ function slotHtml(b,i){const v=bars()[b][i],s=slotInfo(v),key=(b?'⇧':'')+((i+1
 let barSig='';
 function renderBars(){if(!CH)return;const B=bars(),sig=JSON.stringify(B)+CH.inv.items.length+CH.skills.length;
   if(sig!==barSig){barSig=sig;$('#mmBar').innerHTML=B[0].map((_,i)=>slotHtml(0,i)).join('');$('#mmBar2').innerHTML=B[1].map((_,i)=>slotHtml(1,i)).join('')}
-  const t=now();hud.querySelectorAll('[data-slot]').forEach(el=>{const [b,i]=el.dataset.slot.split(':').map(Number),s=slotInfo(B[b][i]);if(!s||s.kind!=='ab')return;const a=s.a,c=a.cost||{},left=Math.max(0,(cds[a.id]||0)-t);
-    const cd=el.querySelector('.cd');if(cd)cd.style.setProperty('--p',a.cd?left/a.cd:0);el.classList.toggle('on',a.id==='attack'&&!!(combat.p||hunt.auto));el.classList.toggle('poor',!!((c.a&&CH.act<c.a)||(c.m&&CH.mind<c.m)))})}
+  updateSlotTimers(B)}
+/* Cooldown sweeps, seconds left, the auto-attack glow and "not enough Action/Mind", drawn every frame from simulation time.
+   The sweep is remaining / the cooldown's real length (after cooldown recovery), so it starts full and empties smoothly. */
+function updateSlotTimers(B=bars()){const t=simNow();hud.querySelectorAll('[data-slot]').forEach(el=>{const [b,i]=el.dataset.slot.split(':').map(Number),s=slotInfo(B[b][i]);if(!s||s.kind!=='ab')return;const a=s.a,c=a.cost||{},left=Math.max(0,(cds[a.id]||0)-t),dur=cdDur[a.id]||a.cd||0;
+    const cd=el.querySelector('.cd');if(cd){const p=dur&&left>0?Math.min(1,left/dur):0;if(cd._p!==p){cd._p=p;cd.style.setProperty('--p',p)}const txt=left>0?(left<10?left.toFixed(1):Math.ceil(left)+''):'';if(cd.textContent!==txt)cd.textContent=txt}
+    el.classList.toggle('on',a.id==='attack'&&!!(combat.p||hunt.auto));el.classList.toggle('poor',!!((c.a&&CH.act<c.a)||(c.m&&CH.mind<c.m)));el.classList.toggle('cooling',left>0)})}
+let buffSig='';function updateBuffTimers(){const t=simNow();buffs=buffs.filter(b=>b.until>t);const sig=buffs.map(b=>b.id+Math.ceil(b.until-t)).join('|');if(sig===buffSig)return;buffSig=sig;
+  $('#mmBuffs').innerHTML=buffs.map(b=>`<span title="${esc(b.name)}" style="--p:${b.dur?Math.min(1,(b.until-t)/b.dur):1}">${b.icon||'✦'}<i>${Math.ceil(b.until-t)}</i></span>`).join('')}
+(function hudTimers(){requestAnimationFrame(hudTimers);if(hud.hidden||!CH||level!=='ground'||groundMode!=='play')return;try{updateSlotTimers();updateBuffTimers()}catch(e){}})();
 hud.addEventListener('click',e=>{const el=e.target.closest('[data-slot]');if(!el)return;const [b,i]=el.dataset.slot.split(':').map(Number);useSlot(b,i)});
 hud.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-slot]');if(!el)return;e.preventDefault();const [b,i]=el.dataset.slot.split(':').map(Number);bars()[b][i]=null;markDirty();renderBars()});
 // drag and drop between slots, from the skill book and from the inventory
@@ -3736,7 +3755,7 @@ const g=p.g,playing=CH&&groundMode==='play'&&level==='ground',px=play.x,pz=play.
       const hostileToPlayer=playing&&st<=-1000&&dP<22;
       if(hostileToPlayer&&(!foe||dP<fd)){if(ai.state!=='arrest'){ai.state='arrest';mmLog(`${g.name}: "Halt! Enemy of ${(FACTION[f]||{name:'the city'}).name}!"`,'combat')}
         u.target=dP>2.5?{x:px-(px-u.pos.x)/dP*2,z:pz-(pz-u.pos.z)/dP*2}:null;u.run=2.4;u.combat=true;ai.cd=(ai.cd||0)-dt;
-        if(dP<3&&ai.cd<=0){ai.cd=2;const dm=Math.round((14+g.tier*8)*(600/(600+charStats().def))/mmDefMul());CH.hp-=dm;floatMsg(`${g.name} strikes you for ${dm}`);if(u.toonObj)toonOneShot(u.toonObj,'attack');if(CH.hp<=0)incapacitate()}return}
+        if(dP<3&&ai.cd<=0){ai.cd=2;const ER=ggEnemyHit({...g,kind:'hostile',cat:'humanoids',dmg:14+g.tier*8},1/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText(g.name,ER));renderHud();if(u.toonObj)toonOneShot(u.toonObj,'attack');if(CH.hp<=0)incapacitate()}return}
       if(foe){ai.state='fight';u.combat=true;u.run=2.2;const d=fd;u.target=d>2.5?{x:foe.pos.x,z:foe.pos.z}:null;ai.cd=(ai.cd||0)-dt;
         if(d<3.2&&ai.cd<=0){ai.cd=1.8;npcStats(foe.q);foe.q.g.hp-=Math.round(25+g.tier*12);if(u.toonObj)toonOneShot(u.toonObj,'attack');
           if(foe.q.g.hp<=0){foe.q.dead=true;foe.q.corpse={t:Date.now()};npcToons.delete(w.placements.indexOf(foe.q));npcDie(foe.h);setTimeout(()=>{foe.q.dead=false;foe.q.g.hp=foe.q.g.maxHp},300000);if(dP<60)mmLog(`${g.name} cuts down the ${foe.q.g.name}.`,'combat')}}return}
@@ -3773,11 +3792,11 @@ const g=p.g,playing=CH&&groundMode==='play'&&level==='ground',px=play.x,pz=play.
   if(A.flee&&g.hp<g.maxHp*A.flee&&g.tier<=3){ai.state='flee';ai.t=0;if(combat.p===p)combat.p=null;floatMsg(`The ${g.name} flees!`);return}
   u.combat=true;u.run=(A.slow||1)*2.3*(A.burst&&ai.t<3?A.burst:1);const reach=A.ranged||2.4;u.target=dP>reach?{x:px-(px-u.pos.x)/dP*(reach-.5),z:pz-(pz-u.pos.z)/dP*(reach-.5)}:null;
   if(!u.target){const want=Math.atan2(px-u.pos.x,-(pz-u.pos.z));let dy=((want-u.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;u.yaw+=dy*Math.min(1,dt*6)}
-  ai.cd=(ai.cd||1)-dt;if(combat.p!==p&&dP<=reach+.6&&ai.cd<=0){ai.cd=A.ranged?2.6:2.1;const st=charStats(),dm=Math.round(g.dmg*enemyMul(p)/mmDefMul()*(.7+Math.random()*.6)*(600/(600+st.def)));CH.hp-=dm;
-    floatMsg(`The ${g.name} hits you for ${dm}`);if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,false,A.ranged);if(CH.hp<=0){incapacitate();ai.state='return'}}}
+  ai.cd=(ai.cd||1)-dt;if(combat.p!==p&&dP<=reach+.6&&ai.cd<=0){ai.cd=A.ranged?2.6:2.1;npcStats(p);const ER=ggEnemyHit(g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;
+    floatMsg(ggTakenText('The '+g.name,ER));if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,ER.outcome==='crit',A.ranged);renderHud();if(CH.hp<=0){incapacitate();ai.state='return'}}}
 
 
-function npcStrike(p,u){const g=p.g;npcStats(p);const ER=ggEnemyHit(g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText('The '+g.name,ER));if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,ER&&ER.crit);
+function npcStrike(p,u){const g=p.g;npcStats(p);const ER=ggEnemyHit(g,enemyMul(p)/mmDefMul()),dm=ER.dmg;CH.hp-=dm;floatMsg(ggTakenText('The '+g.name,ER));if(u.toonObj)toonOneShot(u.toonObj,'attack');enemyAttackFx(p,u,dm,ER&&ER.outcome==='crit');
   if(play.model&&dm>0&&Math.random()<.5)setTimeout(()=>play.model&&toonOneShot(play.model,dm>charStats().maxHp*.12?'stagger':'hit'),220);renderHud();if(CH.hp<=0)incapacitate();return ER}
 /* What an enemy's attack looks like, timed to land with its swing: a bolt from casters and archers, a strike flash on you for melee,
    bigger on a crit. At most a few at once, so a pack fight stays readable. */
