@@ -551,7 +551,7 @@ function groundH(w,x,z){
   if(a)for(const p of a){const d=Math.hypot(x-p.x,z-p.z),k=1-smooth(p.r+30,p.r+Math.min(1200,250+Math.abs(p.base-h)*6),d);if(k>best){best=k;bh=p.base}}
   return h+(bh-h)*best;
 }
-let skyMesh=null;
+let skyMesh=null;let groundRaw=null,hGridCoarse=null,padAt=null; // set by the terrain wrappers below
 function blur(src,N,r){const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
   for(let y=0;y<N;y++){let acc=0,c=0;for(let x=-r;x<N+r;x++){if(x+r<N){acc+=src[y*N+Math.min(N-1,x+r)];c++}if(x-r-1>=0){acc-=src[y*N+x-r-1];c--}if(x>=0)tmp[y*N+x]=acc/c}}
   for(let x=0;x<N;x++){let acc=0,c=0;for(let y=-r;y<N+r;y++){if(y+r<N){acc+=tmp[Math.min(N-1,y+r)*N+x];c++}if(y-r-1>=0){acc-=tmp[(y-r-1)*N+x];c--}if(y>=0)out[y*N+x]=acc/c}}
@@ -606,7 +606,7 @@ function scatterFlora(w){
     // Species follow the biome, heights follow the species (4-30 m), so nothing is drawn as a cone or a blob.
     for(const {pts} of groups.values())for(const [x,z,bk] of pts){const t={x,z,y:groundH(w,x,z),rot:R()*TAU,b:bk};t.sp=speciesFor(t);t.h=treeHeight(t.sp,t,bk);w._trees.push(t)}
     // SWG flora and orchard placements become real trees too (they used to be the KayKit stand-in)
-    for(const pl of w.placements)if(isTreePlacement(pl)){const bk=biomeAt(w,pl.x,pl.z),t={x:pl.x,z:pl.z,y:groundH(w,pl.x,pl.z),rot:R()*TAU,b:bk,swg:1};
+    for(const pl of w.placements)if(isTreePlacement(pl)&&!onRoad(w,pl.x,pl.z)){const bk=biomeAt(w,pl.x,pl.z),t={x:pl.x,z:pl.z,y:groundH(w,pl.x,pl.z),rot:R()*TAU,b:bk,swg:1};
       if(!(bk.trees||TREE_SPECIES[bk.key]))continue;t.sp=speciesFor(t);t.h=/orchard/i.test(pl.t)?4+R()*2:treeHeight(t.sp,t,bk);w._trees.push(t)}
     w.treeCount=w._trees.length;buildTreeImpostors(w);
     // detail props: rock pillars on mesas and mountains, reeds in lowland wetland
@@ -659,7 +659,7 @@ function buildGround(w){
   for(let i=0;i<pa.count;i++){H[i]=groundH(w,pa.getX(i),-pa.getZ(i));pa.setY(i,H[i])}
   const surf=surfaceLayers(w,H,N,cell,pa);w.surfGrid={N,cell,wt:surf.wt,water:surf.wa,bio:surf.bio,cols:surf.cols};w.hGrid={H,N,cell};
   geo.setAttribute('color',new THREE.BufferAttribute(surf.cols,3));geo.computeVertexNormals();
-  G.ground.add(new THREE.Mesh(geo,groundMaterial(w,geo,pa)));
+  {const gm=new THREE.Mesh(geo,groundMaterial(w,geo,pa));w.groundMesh=gm;G.ground.add(gm)} // the detail patch cuts its hole in this
   buildWater(w,H,N,cell,pa,surf);
   scatterFlora(w);buildRoads(w);clearTravellers();route=null;routeLine=null;autoNav=false;
   {const N2=N,img=document.createElement('canvas');img.width=img.height=N2;const ix=img.getContext('2d'),id=ix.createImageData(N2,N2);
@@ -2372,7 +2372,7 @@ let room=null,peerModels=new Map(),presT=0;
   r.on('emote',m=>{const d=m.data||{};const pm=peerModels.get(m.peer);if(pm&&pm.obj&&EMOTES[d.e])toonOneShot(pm.obj,d.e)})}).catch(()=>{});
 function dropPeer(id){const pm=peerModels.get(id);if(!pm)return;if(pm.obj)G.ground.remove(pm.obj);if(pm.mount)G.ground.remove(pm.mount);if(pm.el)pm.el.remove();peerModels.delete(id)}
 function tickPeers(dt){if(!room)return;presT-=dt;const playing=CH&&level==='ground'&&groundMode==='play'&&groundWorld;
-  if(presT<=0){presT=.25;room.presence(playing?{v:1,pl:groundWorld.id,x:Math.round(play.x*10)/10,z:Math.round(play.z*10)/10,y:Math.round(play.yaw*100)/100,n:CH.name.slice(0,24),r:CH.race,c:CH.cls,s:CH.set,pr:PROF[CH.prof].name,m:play.moving||0,mt:play.mount?play.mount.id:null,a:Math.round(play.alt||0)}:{v:1,pl:null}).catch(()=>{})}
+  if(presT<=0){presT=.25;room.presence(playing?{v:1,pl:groundWorld.id,x:Math.round(play.x*10)/10,z:Math.round(play.z*10)/10,y:Math.round((((play.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI)*100)/100,n:CH.name.slice(0,24),r:CH.race,c:CH.cls,s:CH.set,pr:PROF[CH.prof].name,m:play.moving||0,mt:play.mount?play.mount.id:null,a:Math.round(play.alt||0)}:{v:1,pl:null}).catch(()=>{})}
   const peers=room.peers(),seen=new Set();
   for(const p of peers){const s=p.presence||{};if(p.sameTab||!playing||s.pl!==groundWorld.id||!isFinite(s.x)||!isFinite(s.z))continue;seen.add(p.peer);let pm=peerModels.get(p.peer);
     if(!pm){const race=RACE[s.r]?s.r:'human',cls=CLASS[s.c]?s.c:'warrior';const obj=toonInstance(race,{race,cls,set:GD.armorSets.includes(s.s)?s.s:GD.armorSets[0],tier:1},{lit:'lambert'});if(!obj)continue;
@@ -3234,7 +3234,7 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(let i=0;i<nodes.length;i++)if(adj[i].length<=1)for(let j=0;j<nodes.length;j++){if(i===j)continue;const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].z-nodes[j].z);if(d<40&&!adj[i].some(e=>e[0]===j)){adj[i].push([j,d]);adj[j].push([i,d])}}
   return w._roads={roads,mask,nodes,adj}}
 const onRoad=(w,x,z)=>!!(w._roads&&w._roads.mask.has(Math.round(x/2.5)*16384+Math.round(z/2.5)));
-function buildRoads(w){const R=planRoads(w);if(!w.hGrid)return;const mats={road:null,street:null};
+function buildRoads(w){const R=planRoads(w);w.roadMeshes=[];if(!w.hGrid)return;const mats={road:null,street:null};
   const mk=kind=>new THREE.MeshLambertMaterial({map:roadTexture(w,kind==='street'?'cobble':'dirt'),side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const groups={};for(const r of R.roads){const kind=r.kind==='street'?'street':'road';(groups[kind]||(groups[kind]={pos:[],uv:[],idx:[]}));const G2=groups[kind];
     const pts=[];for(let i=0;i<r.pts.length;i++){if(i){const a=r.pts[i-1],b=r.pts[i],L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/9);for(let k=1;k<n;k++)pts.push({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n})}pts.push(r.pts[i])}
@@ -3243,7 +3243,7 @@ function buildRoads(w){const R=planRoads(w);if(!w.hGrid)return;const mats={road:
       for(const s of [-1,1]){const x=p.x+nx*s*r.w/2,z=p.z+nz*s*r.w/2;G2.pos.push(x,hGridAt(w,x,z)+.22,-z);G2.uv.push(s<0?0:1,v)}
       if(i){const k=base+i*2;G2.idx.push(k-2,k-1,k,k-1,k+1,k)}})}
   for(const kind in groups){const G2=groups[kind],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G2.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(G2.uv,2));g.setIndex(G2.idx);
-    g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(G2.pos.length).fill(0).map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mk(kind));m.renderOrder=1;m.frustumCulled=false;G.ground.add(m)}}
+    g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(G2.pos.length).fill(0).map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mk(kind));m.renderOrder=1;m.frustumCulled=false;m.userData.roadKind=kind;G.ground.add(m);(w.roadMeshes||(w.roadMeshes=[])).push(m)}}
 
 /* ---- city navigation grid from a top-down height render ---- */
 const NAV_HMAT=new THREE.ShaderMaterial({uniforms:{base:{value:0}},vertexShader:`uniform float base;varying float vH;
@@ -5012,13 +5012,25 @@ function buildPads(w){const cell=EXT/(TERRAIN_RES[quality]||288),bins=new Map();
     const b0x=Math.floor((p.x-pad.outer)/512),b1x=Math.floor((p.x+pad.outer)/512),b0z=Math.floor((p.z-pad.outer)/512),b1z=Math.floor((p.z+pad.outer)/512);
     for(let bx=b0x;bx<=b1x;bx++)for(let bz=b0z;bz<=b1z;bz++){const k=bx+','+bz;(bins.get(k)||bins.set(k,[]).get(k)).push(pad)}}
   w._pads=bins;return n}
-{const _gh=groundH;groundH=function(w,x,z){
+{const _gh=groundH;
+/* the full-detail terrain function: noise + SWG height samples + town plateaus + building pads, never the coarse mesh.
+   src/terrain/detail.ts samples it (plus road beds and micro relief) for the patch round the player. */
+/* building pad at (x,z): weight k (1 on the pad, easing to 0 at its outer ring) and the pad's level */
+padAt=function(w,x,z){const B=w&&w._pads;if(!B)return null;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return null;
+  let best=0,bh=0;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
+  return best>0?{k:best,base:bh}:null};
+groundRaw=function(w,x,z){const h=_gh(w,x,z);const B=w&&w._pads;if(!B)return h;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return h;
+  let best=0,bh=h;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
+  return h+(bh-h)*best};
+groundH=function(w,x,z){
   if(w&&w.floorAt){const f=w.floorAt(x,z);if(f!=null)return f} // generated building floors win over the terrain grid
   if(w&&w.hGrid)return hGridAt(w,x,z);
   const h=_gh(w,x,z);const B=w&&w._pads;if(!B)return h;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return h;
   let best=0,bh=h;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
   return h+(bh-h)*best}}
-{const _hg=hGridAt;hGridAt=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);return _hg(w,x,z)}}
+{const _hg=hGridAt;hGridCoarse=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);return _hg(w,x,z)};
+  // inside the detail patch (src/terrain/detail.ts) heights come from its 2.5 m grid; outside, from the coarse mesh
+  hGridAt=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);const D=w.detail;if(D&&D.ready){const h=D.sample(x,z);if(h!==null)return h}return _hg(w,x,z)}}
 {const _bg=buildGround;buildGround=function(w){if(groundWorld===w)return _bg(w);
   w.hGrid=null;w._pads=null;indexPois(w);w._padRaw=(x,z)=>groundH(w,x,z);buildPads(w);
   const r=_bg(w);w._meshH=true;return r}}
@@ -5485,7 +5497,7 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},

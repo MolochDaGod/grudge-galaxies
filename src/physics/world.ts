@@ -136,7 +136,10 @@ export class PlanetPhysics {
   vy = 0;
   grounded = true;
   acc = 0;
+  /** the live terrain collider: the detail patch round the player when there is one (src/terrain/detail.ts), else the coarse grid */
   terrain: RAPIER.Collider | null = null;
+  terrainCoarse: RAPIER.Collider | null = null;
+  terrainPatch: RAPIER.Collider | null = null;
   cells = new Map<THREE.InstancedMesh, CellColliders>();
   lastStream = new THREE.Vector2(1e9, 1e9);
   lastNature = new THREE.Vector2(1e9, 1e9);
@@ -175,6 +178,7 @@ export class PlanetPhysics {
       heights[c * N + r] = Number.isFinite(v) ? v : 0;
     }
     this.terrain = this.world.createCollider(RAPIER.ColliderDesc.heightfield(n, n, heights, { x: EXT, y: 1, z: EXT }).setFriction(0.9));
+    this.terrainCoarse = this.terrain;
   }
 
   /** stream building/kit colliders in and out by map cell around the player */
@@ -245,6 +249,31 @@ export class PlanetPhysics {
     for (const v of this.bld.values()) n += v.length;
     for (const v of this.cells.values()) for (const cols of v.live.values()) n += cols.length;
     this.stats.colliders = n;
+  }
+
+  /**
+   * Detail terrain (src/terrain/detail.ts): a size x size metre heightfield centred on legacy (cx, cz), rows along legacy z
+   * from cz - size/2, N x N heights. While it is set, the coarse grid is disabled; null goes back to the coarse grid.
+   */
+  setTerrainPatch(p: { cx: number; cz: number; size: number; N: number; H: Float32Array } | null): void {
+    if (this.terrainPatch) { this.world.removeCollider(this.terrainPatch, false); this.terrainPatch = null; }
+    if (!p) { if (this.terrainCoarse) { this.terrainCoarse.setEnabled(true); this.terrain = this.terrainCoarse; } return; }
+    const N = p.N, heights = new Float32Array(N * N);
+    // Rapier: rows along three z (ascending), columns along x, column-major. Three z ascending = legacy z descending.
+    for (let r3 = 0; r3 < N; r3++) for (let c = 0; c < N; c++) {
+      const v = p.H[(N - 1 - r3) * N + c];
+      heights[c * N + r3] = Number.isFinite(v) ? v : 0;
+    }
+    this.terrainPatch = this.world.createCollider(RAPIER.ColliderDesc.heightfield(N - 1, N - 1, heights, { x: p.size, y: 1, z: p.size }).setTranslation(p.cx, 0, -p.cz).setFriction(0.9));
+    if (this.terrainCoarse) this.terrainCoarse.setEnabled(false);
+    this.terrain = this.terrainPatch;
+  }
+  /** drop and re-stream every kit and nature collider (after the detail terrain re-seated props and trees) */
+  restatic(): void {
+    for (const cell of this.cells.values()) this.dropCell(cell);
+    for (const c of this.nature.values()) this.world.removeCollider(c, false);
+    this.nature.clear();
+    this.stream(true);
   }
 
   private dropCell(cell: CellColliders) {
@@ -475,6 +504,13 @@ export class PlanetPhysics {
       return true;
     });
     return n;
+  }
+  /** debug: first solid straight down from y=top at legacy (x, z); what it hit */
+  rayDown(x: number, z: number, top = 600): { y: number; what: string } | null {
+    const h = this.world.castRay(new RAPIER.Ray({ x, y: top, z: -z }, { x: 0, y: -1, z: 0 }), top + 400, true, undefined, undefined, this.collider);
+    if (!h) return null;
+    const c = h.collider;
+    return { y: +(top - h.timeOfImpact).toFixed(2), what: c === this.terrainPatch ? 'patch' : c === this.terrainCoarse ? 'coarse' : c.isSensor() ? 'sensor' : 'solid' };
   }
   /** shut in: a roof overhead and walls close on (nearly) every side, e.g. inside a sealed kit shell */
   enclosed(x: number, z: number): boolean {
