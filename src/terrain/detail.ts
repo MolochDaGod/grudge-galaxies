@@ -304,7 +304,8 @@ export async function installDetailTerrain(): Promise<void> {
     const mat = new THREE.MeshLambertMaterial({ color: 0x6b6258, side: THREE.DoubleSide });
     const ring = new THREE.MeshLambertMaterial({ color: 0x8a7f70 });
     for (const t of p.tunnels) {
-      const L = Math.hypot(t.bx - t.ax, t.bz - t.az), yaw = Math.atan2(t.bx - t.ax, t.bz - t.az), n = Math.max(2, Math.ceil(L / 6));
+      // yaw in three space (z = -legacy z): a rotation about +y that points local +z along the tunnel
+      const L = Math.hypot(t.bx - t.ax, t.bz - t.az), yaw = Math.atan2(t.bx - t.ax, -(t.bz - t.az)), n = Math.max(2, Math.ceil(L / 6));
       for (let k = 0; k < n; k++) {
         const f0 = k / n, f1 = (k + 1) / n, fm = (f0 + f1) / 2, x = t.ax + (t.bx - t.ax) * fm, z = t.az + (t.bz - t.az) * fm;
         const floor = sample(p, x, z), top = B.fn.groundRaw(p.w, x, z);
@@ -317,7 +318,7 @@ export async function installDetailTerrain(): Promise<void> {
         holder.rotation.y = yaw;
         grp.add(holder);
         // a solid slab over the arch, up to the old surface: you can walk over the tunnel, and not fall into the trench
-        const crown = holder.position.y + t.w / 2 + 0.4, ht = Math.max(0.6, top - crown + 0.3);
+        const crown = holder.position.y + t.w / 2 + 0.4, ht = Math.max(0.6, top - crown); // slab top flush with the old surface
         p.roofBoxes.push({ x, y: crown + ht / 2, z: -z, hx: t.w / 2 + 1.2, hy: ht / 2, hz: L / n / 2 + 0.05, yaw });
       }
       for (const [x, z] of [[t.ax, t.az], [t.bx, t.bz]]) {

@@ -263,6 +263,7 @@ export async function installNav(): Promise<void> {
     if (P.pending.size) { P.gen++; P.pending.clear(); }
     P.debugDirty = true;
     navStats.tiles = P.tiles.size;
+    navStats.ready = [...P.tiles.values()].some((t) => t.ref);
   });
 
   function stream() {

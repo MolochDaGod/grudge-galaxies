@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   { k: 'gather', title: 'Gather a resource', text: 'Follow the waypoint to a resource node (a plant, vent or rock with a pile beside it) and press F. Rock deposits need a Survey Device from a market.', keys: ['F'], xp: 30, cr: 60 },
   { k: 'trade', title: 'Trade with a merchant', text: 'Find a Merchant in town, press F and browse the wares. Resources sell by quality.', keys: ['F', 'I'], xp: 20, cr: 60 },
   { k: 'mission', title: 'Pick up a mission', text: 'Use a mission terminal (F) and accept one of its jobs. Missions pay credits and send you across the planet.', keys: ['F', 'O'], xp: 30, cr: 80 },
-  { k: 'kill', title: 'Defeat a creature', text: 'Head out of town. Tab targets the nearest enemy, 1–9 use your abilities, right-click toggles mouselook.', keys: ['Tab', '1–9'], xp: 50, cr: 100 },
+  { k: 'kill', title: 'Defeat a creature', text: 'Head out of town. Tab targets the enemy in front of you (again to cycle), 1–9 use your abilities, right-click toggles mouselook.', keys: ['Tab', '1–9'], xp: 50, cr: 100 },
   { k: 'craft', title: 'Open the crafting bench', text: 'Press C. Schematics turn resources and creature parts into gear; quality follows your resources.', keys: ['C'], xp: 30, cr: 60 },
   { k: 'travel', title: 'Find the starport', text: 'Follow the waypoint and walk onto the starport. From there you can fly to the other worlds.', keys: ['G', 'T'], xp: 40, cr: 150 },
 ];
@@ -94,10 +94,10 @@ export async function installGuide(): Promise<void> {
   const state = (): { step: number; done?: boolean; hidden?: boolean } | null => {
     const CH = B.CH;
     if (!CH) return null;
+    // only characters who reach the end of the tutorial after the guide shipped: older finished or skipped tutorial records
+    // belong to veterans, who get neither the guide nor its step rewards (checked even when a guide record already exists)
+    if (!CH.tutorial || !(CH.tutorial.at >= GUIDE_SINCE)) return null;
     if (!CH.guide) {
-      // only characters who reach the end of the tutorial after the guide shipped: older finished or skipped tutorial
-      // records belong to veterans, who get neither the guide nor its step rewards
-      if (!CH.tutorial || !(CH.tutorial.at >= GUIDE_SINCE)) return null;
       CH.guide = { step: 0 };
     }
     return CH.guide;
