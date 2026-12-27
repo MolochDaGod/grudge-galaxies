@@ -337,7 +337,6 @@ body.mm-rts .mm-bottom,body.mm-rts .mm-cross{display:none}
 #ghud .mm-bar{grid-template-columns:repeat(10,44px)}#ghud .mm-bar button{height:44px}#ghud .mm-bar em{font-size:17px}#ghud .mm-bar small{font-size:8px;max-width:40px}#ghud .mm-bar kbd{font-size:9px;left:5px;top:3px}
 #ghud .mm-bar2:empty{display:none}#ghud .mm-xp{height:10px}
 #ghud .mm-menu{gap:3px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}#ghud .mm-menu button{font-size:11px;padding:0 3px}
-@media (max-width:1400px){#ghud .mm-menu{grid-template-columns:repeat(6,auto)}#ghud .mm-menu button{font-size:0;gap:0}#ghud .mm-menu button kbd{font-size:11px;padding:2px 3px}}
 @media (max-height:700px){#ghud .mm-log{height:52px}#ghud .mm-player{top:calc(54px + env(safe-area-inset-top,0px))}}
 #nodeTip{display:none!important} /* the F prompt (src/interact) covers resource nodes */
 /* tooltip */
@@ -456,6 +455,9 @@ body.mm-dragging #ghud .mm-bar button{outline:1px dashed rgba(232,196,106,.5);ou
 #ghud .mm-menu button{position:relative;width:44px;height:44px;padding:0!important;border:0!important;border-image:none!important;background:url(ui/craftpix/slots/item_slot.png) 0 0/100% 100% no-repeat!important;display:grid;place-items:center;color:var(--cpx-gold);cursor:pointer;transition:transform .08s,filter .12s}
 #ghud .mm-menu button:hover{filter:brightness(1.35);transform:translateY(-1px)}#ghud .mm-menu button:active{transform:translateY(1px)}
 #ghud .mm-menu button:focus-visible{outline:2px solid var(--cpx-gold);outline-offset:1px}
+/* HUD v2 narrow windows: chat and the menu buttons sit above the action bar instead of beside it (they overlap it below ~1180px) */
+@media (max-width:1180px){#ghud .mm-chat{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  #ghud .mm-menu{grid-template-columns:repeat(4,36px)!important;gap:3px!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}#ghud .mm-menu button{width:36px;height:36px}}
 #ghud .mm-menu kbd{position:absolute;right:3px;bottom:2px;font:600 9px/1 var(--mono);color:var(--cpx-ink);background:rgba(0,0,0,.55);padding:1px 3px;border-radius:2px;border:0}
 .bar .ui-ico{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:6px}
 body.mmo .bar .tools span{display:none}body.mmo .bar .tools .ui-ico{margin:0}body.mmo #loadBtn{display:none}body.mmo .bar .seg button,body.mmo #warlordBtn{padding:6px 9px}

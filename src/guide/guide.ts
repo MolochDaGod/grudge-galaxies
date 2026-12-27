@@ -24,10 +24,10 @@ const STEPS: Step[] = [
   { k: 'talk', title: 'Talk to a local', text: 'Walk up to anyone in town and press F. Townsfolk give directions, rumours, training and trade.', keys: ['W A S D', 'F'], xp: 20, cr: 50 },
   { k: 'gather', title: 'Gather a resource', text: 'Follow the waypoint to a resource node (a plant, vent or rock with a pile beside it) and press F. Rock deposits need a Survey Device from a market.', keys: ['F'], xp: 30, cr: 60 },
   { k: 'trade', title: 'Trade with a merchant', text: 'Find a Merchant in town, press F and browse the wares. Resources sell by quality.', keys: ['F', 'I'], xp: 20, cr: 60 },
-  { k: 'mission', title: 'Pick up a mission', text: 'Use a mission terminal (F) and accept a job. Missions pay credits and send you across the planet.', keys: ['F', 'O'], xp: 30, cr: 80 },
+  { k: 'mission', title: 'Pick up a mission', text: 'Use a mission terminal (F) and accept one of its jobs. Missions pay credits and send you across the planet.', keys: ['F', 'O'], xp: 30, cr: 80 },
   { k: 'kill', title: 'Defeat a creature', text: 'Head out of town. Tab targets the nearest enemy, 1–9 use your abilities, right-click toggles mouselook.', keys: ['Tab', '1–9'], xp: 50, cr: 100 },
   { k: 'craft', title: 'Open the crafting bench', text: 'Press C. Schematics turn resources and creature parts into gear; quality follows your resources.', keys: ['C'], xp: 30, cr: 60 },
-  { k: 'travel', title: 'Find the starport', text: 'Follow the waypoint to the starport. From there you can fly to the other worlds.', keys: ['G', 'T'], xp: 40, cr: 150 },
+  { k: 'travel', title: 'Find the starport', text: 'Follow the waypoint and walk onto the starport. From there you can fly to the other worlds.', keys: ['G', 'T'], xp: 40, cr: 150 },
 ];
 
 const VOICE: Record<string, (s: Step) => string> = {
@@ -124,14 +124,17 @@ export async function installGuide(): Promise<void> {
       default: return null;
     }
   }
-  let wpTry = 0, wpFor = -1, wpPos: { x: number; z: number; label: string } | null = null;
+  // the waypoint belongs to one character, one world and one step: any change clears it
+  let wpTry = 0, wpKey = '', wpPos: { x: number; z: number; label: string } | null = null;
   function waypoint(force = false) {
     const G = state(), s = cur();
     if (!G || !s) return;
-    if (!force && wpFor === G.step && (wpPos || performance.now() - wpTry < 3000)) return;
+    const key = `${B.CH?.name || ''}|${B.CH?.created || ''}|${B.groundWorld?.id || ''}|${G.step}`;
+    if (key !== wpKey) { wpKey = ''; wpPos = null; }
+    if (!force && wpKey === key && (wpPos || performance.now() - wpTry < 3000)) return;
     wpTry = performance.now();
     const t = target(s);
-    wpFor = G.step; wpPos = t;
+    wpKey = key; wpPos = t;
     if (t) B.fn.setWaypoint(t.x, t.z, t.label);
   }
 
@@ -153,7 +156,7 @@ export async function installGuide(): Promise<void> {
   function complete(k: K) {
     const G = state(), s = cur();
     if (!G || !s || s.k !== k) return;
-    B.gainXP('scout', s.xp, 'guide');
+    B.gainXP('scouting', s.xp, 'guide'); // the runtime's Scouting XP key (skill boxes read 'scouting')
     B.CH.credits = (B.CH.credits || 0) + s.cr;
     G.step++;
     if (G.step >= STEPS.length) {
@@ -172,7 +175,8 @@ export async function installGuide(): Promise<void> {
   addEventListener('gg:act', (e: Event) => complete((e as CustomEvent).detail?.k));
   B.wrap('openWin', (orig) => function (this: unknown, kind: string, ...a: any[]) {
     const r = orig.call(this, kind, ...a);
-    const k = ({ vendor: 'trade', missions: 'mission', craft: 'craft', travel: 'travel' } as Record<string, K>)[kind];
+    // trading and crafting count when their window opens; a mission counts when one is accepted, the starport when you reach it
+    const k = ({ vendor: 'trade', craft: 'craft' } as Record<string, K>)[kind];
     if (k) complete(k);
     return r;
   });
@@ -267,10 +271,25 @@ export async function installGuide(): Promise<void> {
     },
   };
 
+  /* steps checked by state: a newly accepted mission, standing at the starport */
+  let missionsAt = -1, missionsStep = -1;
+  function checks() {
+    const G = state(), s = cur();
+    if (!G || !s || B.groundMode !== 'play') return;
+    const n = (B.CH.missions || []).length;
+    if (missionsStep !== G.step) { missionsStep = G.step; missionsAt = n; }
+    if (s.k === 'mission' && n > missionsAt) complete('mission');
+    else if (s.k === 'mission') missionsAt = Math.min(missionsAt, n);
+    if (s.k === 'travel') {
+      const w = B.groundWorld, p = B.play, pads = w ? B.fn.travelPoints(w).filter((t: any) => t.star) : [];
+      if (pads.some((t: any) => Math.hypot(t.x - p.x, t.z - p.z) < 45)) complete('travel');
+    }
+  }
+
   let t = 0;
   (function loop(now: number) {
     requestAnimationFrame(loop);
-    if (now - t > 250) { t = now; if (cur()) waypoint(); render(); }
+    if (now - t > 250) { t = now; if (cur()) { waypoint(); checks(); } render(); }
     callouts(now);
   })(0);
 }

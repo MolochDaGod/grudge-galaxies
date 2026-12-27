@@ -36,6 +36,7 @@ interface Tunnel { ax: number; az: number; bx: number; bz: number; w: number; de
 interface Patch {
   w: any; cx: number; cz: number; H: Float32Array; BW: Float32Array; segs: Seg[]; bins: Map<number, Seg[]>; tunnels: Tunnel[];
   mesh: THREE.Mesh | null; roads: THREE.Mesh[]; roofs: THREE.Object3D | null;
+  roofBoxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[];
 }
 
 /**
@@ -87,7 +88,9 @@ export async function installDetailTerrain(): Promise<void> {
   const B = await bridge();
   const hole = { value: new THREE.Vector4(1e9, 1e9, -1e9, -1e9) };
   let cur: Patch | null = null, job: { p: Patch; row: number; t0: number } | null = null, world: any = null, physApplied: any = null;
-  const kitIdx = new WeakMap<any, { im: THREE.InstancedMesh; i: number; x: number; z: number; y0: number; g0: number }[]>();
+  // kit part instances with their placement height, the ground under their kit's base, and the shared base matrix
+  type KitRec = { im: THREE.InstancedMesh; i: number; bx: number; bz: number; y0: number; g0: number; base: number[] | null; b0: number };
+  let kitIdx: { w: any; first: any; n: number; list: KitRec[] } | null = null;
 
   /* ---- roads and tunnels near a centre ---- */
   function roadSegs(w: any, cx: number, cz: number): Seg[] {
@@ -175,7 +178,7 @@ export async function installDetailTerrain(): Promise<void> {
         const k = bz * NB + bx; let L = bins.get(k); if (!L) bins.set(k, (L = [])); L.push(sg);
       }
     }
-    const p: Patch = { w, cx, cz, H: new Float32Array(N * N), BW: new Float32Array(N * N * 4), segs, bins, tunnels: tunnelsNear(w, cx, cz), mesh: null, roads: [], roofs: null };
+    const p: Patch = { w, cx, cz, H: new Float32Array(N * N), BW: new Float32Array(N * N * 4), segs, bins, tunnels: tunnelsNear(w, cx, cz), mesh: null, roads: [], roofs: null, roofBoxes: [] };
     job = { p, row: 0, t0: performance.now() };
   }
   function stepBuild() {
@@ -313,6 +316,9 @@ export async function installDetailTerrain(): Promise<void> {
         holder.position.set(x, floor + Math.min(top - floor - 0.6, 4.6) - t.w / 2 * 0.2, -z);
         holder.rotation.y = yaw;
         grp.add(holder);
+        // a solid slab over the arch, up to the old surface: you can walk over the tunnel, and not fall into the trench
+        const crown = holder.position.y + t.w / 2 + 0.4, ht = Math.max(0.6, top - crown + 0.3);
+        p.roofBoxes.push({ x, y: crown + ht / 2, z: -z, hx: t.w / 2 + 1.2, hy: ht / 2, hz: L / n / 2 + 0.05, yaw });
       }
       for (const [x, z] of [[t.ax, t.az], [t.bx, t.bz]]) {
         const floor = sample(p, x, z);
@@ -335,22 +341,38 @@ export async function installDetailTerrain(): Promise<void> {
     return tx + ty < 1 ? a + (b - a) * tx + (c - a) * ty : d + (c - d) * (1 - tx) + (b - d) * (1 - ty);
   }
 
+  /** remove a retired patch's objects and free what it owns (geometries, its own materials; shared textures stay) */
+  function retire(pp: Patch) {
+    for (const o of [pp.mesh, ...pp.roads, pp.roofs]) {
+      if (!o) continue;
+      B.G.ground.remove(o);
+      o.traverse((c: any) => {
+        c.geometry?.dispose?.();
+        for (const m of ([] as any[]).concat(c.material || [])) { B.fn.unregisterMaterial?.(m); m.dispose?.(); }
+      });
+    }
+  }
+
   /* ---- re-seat trees and kit props on the new ground ---- */
-  function kitIndexFor(w: any) {
-    let L = kitIdx.get(w);
-    if (L) return L;
-    L = [];
+  function kitIndexFor(w: any): KitRec[] {
+    const K = B.kitMeshes as THREE.InstancedMesh[];
+    // buildGround recreates the kit meshes on every visit: the index is only good for the exact set it was built from
+    if (kitIdx && kitIdx.w === w && kitIdx.first === K[0] && kitIdx.n === K.length) return kitIdx.list;
+    const L: KitRec[] = [], b0s = new Map<number[], number>();
     const M = new THREE.Matrix4();
-    for (const im of B.kitMeshes as THREE.InstancedMesh[]) {
+    for (const im of K) {
       if (!im || !im.isInstancedMesh) continue;
+      const inst = im.userData.inst as number[][] | undefined;
       for (let i = 0; i < im.count; i++) {
         im.getMatrixAt(i, M);
-        const x = M.elements[12], y = M.elements[13], z = -M.elements[14];
-        if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
-        L.push({ im, i, x, z, y0: y, g0: B.fn.hGridCoarse(w, x, z) });
+        const y = M.elements[13], base = inst && inst[i] ? inst[i] : null;
+        const bx = base ? base[12] : M.elements[12], bz = base ? -base[14] : -M.elements[14];
+        if (!Number.isFinite(bx) || !Number.isFinite(bz)) continue;
+        if (base && !b0s.has(base)) b0s.set(base, base[13]);
+        L.push({ im, i, bx, bz, y0: y, g0: B.fn.hGridCoarse(w, bx, bz), base, b0: base ? b0s.get(base)! : 0 });
       }
     }
-    kitIdx.set(w, L);
+    kitIdx = { w, first: K[0], n: K.length, list: L };
     return L;
   }
   function reseat(w: any, rects: { x0: number; z0: number; x1: number; z1: number }[]) {
@@ -369,15 +391,34 @@ export async function installDetailTerrain(): Promise<void> {
     let np = 0;
     const M = new THREE.Matrix4();
     for (const k of kitIndexFor(w)) {
-      if (!inR(k.x, k.z)) continue;
-      const y = k.y0 + (B.groundH(w, k.x, k.z) - k.g0);
+      if (!inR(k.bx, k.bz)) continue;
+      // one ground change per kit instance, measured under its base: every part moves by it, the shared base too
+      const dg = B.groundH(w, k.bx, k.bz) - k.g0, y = k.y0 + dg;
       k.im.getMatrixAt(k.i, M);
       if (Math.abs(M.elements[13] - y) < 0.02) continue;
       M.elements[13] = y;
       k.im.setMatrixAt(k.i, M);
-      const inst = k.im.userData.inst as number[][] | undefined;
-      if (inst && inst[k.i]) inst[k.i][13] = y;
+      if (k.base) k.base[13] = k.b0 + dg;
       dirty.add(k.im); np++;
+    }
+    // talus boulders (collider source, scanned meshes) and mesa pillars: same rule, so rocks and their colliders stay on the ground
+    for (const r of (w._boulders || []) as any[]) {
+      if (!inR(r.x, r.z)) continue;
+      const y = B.groundH(w, r.x, r.z) + r.sz * 0.15, dy = y - r.y;
+      if (Math.abs(dy) < 0.02) continue;
+      r.y = y; np++;
+      for (const [im, k] of [[w._boulderMesh, r.i], ...(r.scan || [])] as [THREE.InstancedMesh, number][]) {
+        if (!im) continue;
+        im.getMatrixAt(k, M); M.elements[13] += dy; im.setMatrixAt(k, M); dirty.add(im);
+      }
+    }
+    const PM = w._pillarMesh as THREE.InstancedMesh | undefined;
+    for (const r of (w._pillars || []) as any[]) {
+      if (!PM || !inR(r.x, r.z)) continue;
+      const y = B.groundH(w, r.x, r.z) - 1;
+      PM.getMatrixAt(r.i, M);
+      if (Math.abs(M.elements[13] - y) < 0.02) continue;
+      M.elements[13] = y; PM.setMatrixAt(r.i, M); dirty.add(PM); np++;
     }
     for (const m of dirty) m.instanceMatrix.needsUpdate = true;
     detailStats.reseatedTrees += nt; detailStats.reseatedProps += np;
@@ -399,24 +440,27 @@ export async function installDetailTerrain(): Promise<void> {
     hole.value.set(p.cx - HALF + 0.5, -(p.cz + HALF) + 0.5, p.cx + HALF - 0.5, -(p.cz - HALF) - 0.5);
     if (w.groundMesh) addHole(w.groundMesh.material, hole);
     for (const m of w.roadMeshes || []) addHole(m.material, hole);
-    if (old) { for (const o of [old.mesh, ...old.roads, old.roofs]) if (o) { B.G.ground.remove(o); (o as any).traverse?.((c: any) => { c.geometry?.dispose?.(); }); } }
+    if (old) retire(old);
     const rects = [{ x0: p.cx - HALF, z0: p.cz - HALF, x1: p.cx + HALF, z1: p.cz + HALF }];
     if (old) rects.push({ x0: old.cx - HALF, z0: old.cz - HALF, x1: old.cx + HALF, z1: old.cz + HALF });
     const moved = reseat(w, rects);
     applyPhysics(moved > 0);
     detailStats.swapMs = Math.round(performance.now() - ts);
     detailStats.swaps++; detailStats.centre = [p.cx, p.cz]; detailStats.active = true;
-    window.dispatchEvent(new CustomEvent('gg:terrain-detail', { detail: { cx: p.cx, cz: p.cz, size: SIZE } }));
+    // the navmesh rebuilds its tiles under the old and the new patch (src/nav/runtime.ts)
+    window.dispatchEvent(new CustomEvent('gg:terrain-detail', { detail: { cx: p.cx, cz: p.cz, size: SIZE, rects } }));
   }
   function applyPhysics(restatic: boolean) {
     const PH = (window as any).GG_PHYSICS?.planet;
     if (!PH || !cur) return;
     PH.setTerrainPatch({ cx: cur.cx, cz: cur.cz, size: SIZE, N, H: cur.H });
+    PH.setTunnelRoofs?.(cur.roofBoxes);
     if (restatic && PH.restatic) PH.restatic();
     physApplied = PH;
   }
   function reset() {
-    if (cur) for (const o of [cur.mesh, ...cur.roads, cur.roofs]) if (o) B.G.ground.remove(o);
+    if (cur) { const rects = [{ x0: cur.cx - HALF, z0: cur.cz - HALF, x1: cur.cx + HALF, z1: cur.cz + HALF }]; retire(cur); dispatchEvent(new CustomEvent('gg:terrain-detail', { detail: { rects } })); }
+    if (physApplied && physApplied.setTunnelRoofs) { try { physApplied.setTunnelRoofs([]); } catch { /* gone */ } }
     // hand the ground back to the coarse collider (drops the patch collider), on the physics the patch was applied to
     if (physApplied && physApplied.setTerrainPatch) { try { physApplied.setTerrainPatch(null); } catch { /* that physics world is gone */ } }
     if (world) world.detail = null;

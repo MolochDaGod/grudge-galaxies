@@ -268,6 +268,18 @@ export class PlanetPhysics {
     if (this.terrainCoarse) this.terrainCoarse.setEnabled(false);
     this.terrain = this.terrainPatch;
   }
+  private roofCols: RAPIER.Collider[] = [];
+  /** solid slabs over detail-terrain tunnels (src/terrain/detail.ts), three-space centres and half extents; [] clears them */
+  setTunnelRoofs(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[]): void {
+    for (const c of this.roofCols) this.world.removeCollider(c, false);
+    this.roofCols = [];
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    for (const b of boxes) {
+      if (![b.x, b.y, b.z, b.hx, b.hy, b.hz, b.yaw].every(Number.isFinite)) continue;
+      q.setFromAxisAngle(up, b.yaw);
+      this.roofCols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }).setFriction(0.8)));
+    }
+  }
   /** drop and re-stream every kit and nature collider (after the detail terrain re-seated props and trees) */
   restatic(): void {
     for (const cell of this.cells.values()) this.dropCell(cell);

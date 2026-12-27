@@ -614,7 +614,7 @@ function scatterFlora(w){
       if((b.land==='mesas'||b.land==='mountains')&&pil.length<450&&R()<.04)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
     if(pil.length){const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,1,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial(),pil.length);
       pil.forEach(([x,z,b],i)=>{const hgt=12+R()*R()*55,wd=3+R()*6;q.setFromAxisAngle(new V3(0,1,0),R()*TAU);ps.set(x,groundH(w,x,z)-1,-z);sc.set(wd,hgt,wd*(.7+R()*.5));M.compose(ps,q,sc);pm.setMatrixAt(i,M);c.copy(b.L.rock||b.L.scree).multiplyScalar(.8+R()*.35);pm.setColorAt(i,c)});
-      pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;G.ground.add(pm)}
+      pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;pm.name='pillars';G.ground.add(pm);w._pillarMesh=pm;w._pillars=pil.map(([x,z],i)=>({x,z,i}))}
     if(reeds.length){const rm=new THREE.InstancedMesh(new THREE.ConeGeometry(.08,1,4).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x5a7a3a}),reeds.length);
       reeds.forEach(([x,z],i)=>{const hgt=1.2+R()*2.2;q.setFromEuler(new THREE.Euler((R()-.5)*.3,R()*3,(R()-.5)*.3));ps.set(x,groundH(w,x,z),-z);sc.set(1+R(),hgt,1+R());M.compose(ps,q,sc);rm.setMatrixAt(i,M)});rm.instanceMatrix.needsUpdate=true;G.ground.add(rm)}
   }
@@ -625,14 +625,14 @@ function scatterFlora(w){
     if(bpts.some(b=>Math.abs(b[0]-x)<40&&Math.abs(b[1]-z)<40))continue;bpts.push([x,z])}
   if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length),rec=[];bm.name='boulders';
     bpts.forEach(([x,z],i)=>{const sz=3+R()*R()*12,yaw=R()*TAU,tilt=(R()-.5)*.5;q.setFromEuler(new THREE.Euler(tilt,yaw,(R()-.5)*.4));ps.set(x,groundH(w,x,z)+sz*.15,-z);sc.set(sz,sz*.7,sz*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);
-      const bb=biomeAt(w,x,z),cc=(bb.L.scree||bb.L.rock||col('#888')).clone().multiplyScalar(.75+R()*.35);bm.setColorAt(i,cc);rec.push({x,z,sz,q:q.clone(),y:ps.y,c:cc,v:Math.floor(R()*3)})});
-    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm);w._boulders=rec;
+      const bb=biomeAt(w,x,z),cc=(bb.L.scree||bb.L.rock||col('#888')).clone().multiplyScalar(.75+R()*.35);bm.setColorAt(i,cc);rec.push({x,z,sz,q:q.clone(),y:ps.y,c:cc,v:Math.floor(R()*3),i,scan:[]})});
+    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm);w._boulders=rec;w._boulderMesh=bm;
     if(typeof loadNodes==='function')loadNodes().then(()=>{if(groundWorld!==w||!bm.parent)return;const ids=['nd_boulder_a','nd_boulder_b','nd_boulder_c'];if(!ids.every(id=>NODE_PROTO[id]))return;
       const Mi=new THREE.Matrix4(),S=new V3(),P=new V3();
       ids.forEach((id,v)=>{const list=rec.filter(r=>r.v===v);if(!list.length)return;const proto=NODE_PROTO[id];proto.updateMatrixWorld(true);
         proto.traverse(o=>{if(!o.isMesh)return;const rel=o.matrixWorld.clone(),im=new THREE.InstancedMesh(o.geometry,o.material.clone(),list.length);im.name='boulders-scan';im.receiveShadow=true;
           list.forEach((r,k)=>{// proto: unit height, base on y=0; fit the stand-in's ellipsoid (2.2 s across, 1.4 s high) and sink the base
-            S.set(r.sz*1.9,r.sz*1.25,r.sz*2.1);P.set(r.x,r.y-r.sz*.62,-r.z);Mi.compose(P,r.q,S).multiply(rel);im.setMatrixAt(k,Mi);im.setColorAt(k,new THREE.Color(1,1,1).lerp(r.c,.45))});
+            S.set(r.sz*1.9,r.sz*1.25,r.sz*2.1);P.set(r.x,r.y-r.sz*.62,-r.z);Mi.compose(P,r.q,S).multiply(rel);im.setMatrixAt(k,Mi);r.scan.push([im,k]);im.setColorAt(k,new THREE.Color(1,1,1).lerp(r.c,.45))});
           im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.computeBoundingSphere();G.ground.add(im)})});
       bm.visible=false})}
 }
@@ -5576,7 +5576,7 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),unregisterMaterial:m=>{if(typeof PBR!=='undefined'&&PBR.mats)PBR.mats.delete(m)},padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},

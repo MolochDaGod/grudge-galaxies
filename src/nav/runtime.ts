@@ -248,6 +248,23 @@ export async function installNav(): Promise<void> {
     }
   }
 
+  // detail terrain swapped (src/terrain/detail.ts): ground and props moved under the old and new patch, so drop those tiles
+  // (they rebuild from the new heights on the next stream) and anything in flight, which may have read the old ground
+  addEventListener('gg:terrain-detail', (e: Event) => {
+    const rects = ((e as CustomEvent).detail?.rects || []) as { x0: number; z0: number; x1: number; z1: number }[];
+    if (!P || !rects.length) return;
+    P.nature = null; P.kitIndex = null;
+    for (const [k, t] of P.tiles) {
+      const [tx, ty] = k.split(',').map(Number), b = tileBounds(tx, ty);
+      // tile bounds are three space (z = -legacy z)
+      const hit = rects.some((r) => b.x1 >= r.x0 && b.x0 <= r.x1 && -b.z0 >= r.z0 && -b.z1 <= r.z1);
+      if (hit) { if (t.ref) P.nm.removeTile(t.ref); P.tiles.delete(k); }
+    }
+    if (P.pending.size) { P.gen++; P.pending.clear(); }
+    P.debugDirty = true;
+    navStats.tiles = P.tiles.size;
+  });
+
   function stream() {
     const w = B.groundWorld;
     if (B.level !== 'ground' || !w) { if (P) reset(null); return; }

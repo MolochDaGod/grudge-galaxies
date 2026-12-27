@@ -54,7 +54,7 @@ export interface Bridge {
     creatureFaction(cat: string): string | undefined; mmLog(m: string, kind?: string): void; toonOneShot(o: any, k: string): void; incapacitated(): boolean;
     kitSync(k: string): any; toonMaterial(m: any, glow?: any): any; mountDef(id: string): any;
     gameHour(): number; citySpot(w: any, q: any, re: RegExp, seed: number): { x: number; z: number } | null;
-    groundRaw(w: any, x: number, z: number): number; padAt(w: any, x: number, z: number): { k: number; base: number } | null; hGridCoarse(w: any, x: number, z: number): number; planRoads(w: any): { roads: { kind: string; w: number; pts: { x: number; z: number }[] }[] };
+    groundRaw(w: any, x: number, z: number): number; unregisterMaterial?(m: any): void; padAt(w: any, x: number, z: number): { k: number; base: number } | null; hGridCoarse(w: any, x: number, z: number): number; planRoads(w: any): { roads: { kind: string; w: number; pts: { x: number; z: number }[] }[] };
     groundMaterial(w: any, geo: any, pa: any): any; roadTexture(w: any, kind: string): any; fbm(x: number, y: number, z: number, seed: number, oct: number): number; biomeAt(w: any, x: number, z: number): any; biomeWeights(w: any, x: number, z: number): number[];
   };
   planetName(w: any): string;
