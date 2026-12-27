@@ -611,18 +611,30 @@ function scatterFlora(w){
     w.treeCount=w._trees.length;buildTreeImpostors(w);
     // detail props: rock pillars on mesas and mountains, reeds in lowland wetland
     const pil=[],reeds=[];for(let tries=0;tries<90000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z);if(blocked(x,z))continue;
-      if((b.land==='mesas'||b.land==='mountains')&&pil.length<900&&R()<.06)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
+      if((b.land==='mesas'||b.land==='mountains')&&pil.length<450&&R()<.04)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
     if(pil.length){const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,1,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial(),pil.length);
       pil.forEach(([x,z,b],i)=>{const hgt=12+R()*R()*55,wd=3+R()*6;q.setFromAxisAngle(new V3(0,1,0),R()*TAU);ps.set(x,groundH(w,x,z)-1,-z);sc.set(wd,hgt,wd*(.7+R()*.5));M.compose(ps,q,sc);pm.setMatrixAt(i,M);c.copy(b.L.rock||b.L.scree).multiplyScalar(.8+R()*.35);pm.setColorAt(i,c)});
       pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;G.ground.add(pm)}
     if(reeds.length){const rm=new THREE.InstancedMesh(new THREE.ConeGeometry(.08,1,4).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x5a7a3a}),reeds.length);
       reeds.forEach(([x,z],i)=>{const hgt=1.2+R()*2.2;q.setFromEuler(new THREE.Euler((R()-.5)*.3,R()*3,(R()-.5)*.3));ps.set(x,groundH(w,x,z),-z);sc.set(1+R(),hgt,1+R());M.compose(ps,q,sc);rm.setMatrixAt(i,M)});rm.instanceMatrix.needsUpdate=true;G.ground.add(rm)}
   }
-  // boulders on talus fans
-  const bpts=[];for(let tries=0;tries<60000&&bpts.length<5000;tries++){const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*1.4||blocked(x,z))continue;bpts.push([x,z])}
-  if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length);
-    bpts.forEach(([x,z],i)=>{const s=1.5+R()*R()*7;q.setFromEuler(new THREE.Euler(R()*3,R()*3,R()*3));ps.set(x,groundH(w,x,z)+s*.3,-z);sc.set(s,s*.7,s*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);const bb=biomeAt(w,x,z);c.copy(bb.L.scree||bb.L.rock||col('#888')).multiplyScalar(.75+R()*.35);bm.setColorAt(i,c)});
-    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm)}
+  // boulders on talus fans: fewer and bigger (3-15 m), sunk into the slope, every one solid (src/physics streams a collider per
+  // boulder near the player and the navmesh routes round them). Drawn as Poly Haven scanned boulders (CC0) once those load;
+  // the faceted stand-in mesh stays as the collider source for physics and nav and is hidden then.
+  const bpts=[];for(let tries=0;tries<60000&&bpts.length<1400;tries++){const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*.9||blocked(x,z))continue;
+    if(bpts.some(b=>Math.abs(b[0]-x)<40&&Math.abs(b[1]-z)<40))continue;bpts.push([x,z])}
+  if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length),rec=[];bm.name='boulders';
+    bpts.forEach(([x,z],i)=>{const sz=3+R()*R()*12,yaw=R()*TAU,tilt=(R()-.5)*.5;q.setFromEuler(new THREE.Euler(tilt,yaw,(R()-.5)*.4));ps.set(x,groundH(w,x,z)+sz*.15,-z);sc.set(sz,sz*.7,sz*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);
+      const bb=biomeAt(w,x,z),cc=(bb.L.scree||bb.L.rock||col('#888')).clone().multiplyScalar(.75+R()*.35);bm.setColorAt(i,cc);rec.push({x,z,sz,q:q.clone(),y:ps.y,c:cc,v:Math.floor(R()*3)})});
+    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm);w._boulders=rec;
+    if(typeof loadNodes==='function')loadNodes().then(()=>{if(groundWorld!==w||!bm.parent)return;const ids=['nd_boulder_a','nd_boulder_b','nd_boulder_c'];if(!ids.every(id=>NODE_PROTO[id]))return;
+      const Mi=new THREE.Matrix4(),S=new V3(),P=new V3();
+      ids.forEach((id,v)=>{const list=rec.filter(r=>r.v===v);if(!list.length)return;const proto=NODE_PROTO[id];proto.updateMatrixWorld(true);
+        proto.traverse(o=>{if(!o.isMesh)return;const rel=o.matrixWorld.clone(),im=new THREE.InstancedMesh(o.geometry,o.material.clone(),list.length);im.name='boulders-scan';im.receiveShadow=true;
+          list.forEach((r,k)=>{// proto: unit height, base on y=0; fit the stand-in's ellipsoid (2.2 s across, 1.4 s high) and sink the base
+            S.set(r.sz*1.9,r.sz*1.25,r.sz*2.1);P.set(r.x,r.y-r.sz*.62,-r.z);Mi.compose(P,r.q,S).multiply(rel);im.setMatrixAt(k,Mi);im.setColorAt(k,new THREE.Color(1,1,1).lerp(r.c,.45))});
+          im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.computeBoundingSphere();G.ground.add(im)})});
+      bm.visible=false})}
 }
 function skyDome(hex){
   const g=new THREE.SphereGeometry(30000,32,16),pos=g.attributes.position,cs=new Float32Array(pos.count*3);
@@ -4820,7 +4832,7 @@ function stopGather(msg){if(!gather)return;gather=null;if(msg)floatMsg(msg);if(t
 function tickGather(dt){const g=gather;if(Math.hypot(play.x-g.x,play.z-g.z)>1.5)return stopGather('You moved, so gathering stopped');
   g.t+=dt;if(g.t<3)return;g.t=0;const n=g.n,m=skillMods(CH);let left=nodeLeft(n);if(left<=0)return stopGather('The node is spent.');
   let units=Math.max(1,Math.round(n.c/12*(1+(m.survey||0)/40)*(1+Math.random()*.8)));if(Math.random()<.06){units*=2;floatMsg('A rich pocket!')}
-  units=Math.min(units,left);left-=units;addRes(n.r,units);gainXP('surveying',Math.round(4+n.c/8),'');floatMsg(`+${units} ${n.r.n}`);
+  units=Math.min(units,left);left-=units;addRes(n.r,units);dispatchEvent(new CustomEvent('gg:act',{detail:{k:'gather'}}));gainXP('surveying',Math.round(4+n.c/8),'');floatMsg(`+${units} ${n.r.n}`);
   vfxEmit('impacts',n.x,groundH(groundWorld,n.x,n.z)+n.h*.5,n.z,6,{color:NODE_KIND[n.kind].glow||'#d8c8a8',scale:.6});
   const st={left,until:left<=0?Date.now()+NODE_REGROW:0};nodeState.set(n.id,st);if(typeof room!=='undefined'&&room)room.emit('node',{id:n.id,left,until:st.until}).catch(()=>{});
   if(left<=0){const o=nodeLive.get(n.id);if(o){nodeG.remove(o);nodeDispose(o);nodeLive.delete(n.id)}stopGather(`You exhausted the ${NODE_KIND[n.kind].name.toLowerCase()}.`)}}
@@ -4894,6 +4906,7 @@ function toolOff(){const m=play.model;if(!m||!m.userData.toolObj)return;const t=
 // nodes stand on whatever ground is under them now (the detail terrain round the player is finer than when they spawned)
 {let rt=0;const _tn=tickNodes;tickNodes=function(dt){_tn(dt);if((rt-=dt)>0)return;rt=1;const w=groundWorld;if(!w)return;for(const o of nodeLive.values()){const n=o.userData.node;o.position.y=groundH(w,n.x,n.z)-.08*n.h}}}
 {const _gt=gameTick;gameTick=function(dt){_gt(dt);tickNodes(dt)}}
+window.GG_NODES={live:()=>[...nodeLive.values()].map(o=>o.userData.node)};
 {const _xp=exitPlay;exitPlay=function(){gather=null;nodesClear();const t=$('#nodeTip');if(t)t.hidden=true;return _xp.apply(this,arguments)}}
 
 /* ================= Glow whales v2 and the light-speed jump =================

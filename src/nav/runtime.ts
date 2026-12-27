@@ -176,7 +176,7 @@ function natureInstances(B: Bridge): { x: number; y: number; z: number; r: numbe
       o.getMatrixAt(i, M);
       M.decompose(pos, q, s);
       if (![pos.x, pos.y, pos.z, s.x, s.y, s.z].every(Number.isFinite) || s.y < 0.8) continue;
-      if (kind === 'boulder') { const r = Math.max(0.4, Math.min(s.x, s.z) * 0.85); out.push({ x: pos.x, y: pos.y - r, z: pos.z, r, h: r * 2 }); }
+      if (kind === 'boulder') { const r = Math.max(0.4, Math.min(s.x, s.z) * 0.75); out.push({ x: pos.x, y: pos.y - r, z: pos.z, r, h: r * 2 }); }
       else out.push({ x: pos.x, y: pos.y, z: pos.z, r: Math.max(s.x, s.z) * 0.8, h: s.y });
     }
   });

@@ -42,6 +42,7 @@ import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('st
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));
 
 loadClassic('legacy/game.js').catch((e) => {

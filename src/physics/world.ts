@@ -367,7 +367,7 @@ export class PlanetPhysics {
           nm.im.getMatrixAt(i, M);
           M.decompose(pos, q, s);
           if (![pos.x, pos.y, pos.z, s.x, s.y, s.z].every(Number.isFinite) || s.y < 0.8) return null;
-          if (nm.kind === 'boulder') return RAPIER.ColliderDesc.ball(Math.max(0.4, Math.min(s.x, s.z) * 0.85)).setTranslation(pos.x, pos.y, pos.z);
+          if (nm.kind === 'boulder') return RAPIER.ColliderDesc.ball(Math.max(0.4, Math.min(s.x, s.z) * 0.75)).setTranslation(pos.x, pos.y, pos.z);
           return RAPIER.ColliderDesc.cylinder(s.y / 2, Math.max(s.x, s.z) * 0.8).setTranslation(pos.x, pos.y + s.y / 2, pos.z);
         });
       }

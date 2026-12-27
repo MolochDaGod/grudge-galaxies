@@ -314,6 +314,32 @@ body.mm-rts .mm-bottom,body.mm-rts .mm-cross{display:none}
 #ghud .mm-chat{opacity:.95;width:300px;box-sizing:border-box}#ghud .mm-log{height:132px}#ghud .mm-bar{grid-template-columns:repeat(10,50px)}#ghud .mm-bar button{height:50px}@media (max-width:1180px){#ghud .mm-chat{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}#ghud .mm-tabs button[aria-pressed="true"]{color:var(--cpx-gold);border-bottom-color:var(--cpx-gold)}#ghud .mm-chat input{background:rgba(0,0,0,.35);border-top-color:var(--cpx-line);color:var(--cpx-ink)}
 #ghud .mm-track b{font-family:var(--cpx-title);color:var(--cpx-gold);text-transform:none}#ghud .mm-track div{border-left-color:var(--cpx-gold);background:rgba(20,14,8,.78)}
 #ghud .mm-compass canvas{border-color:var(--cpx-line)}.gh-prompt{background:rgba(20,14,8,.9)!important;border-color:var(--cpx-gold)!important;color:var(--cpx-gold)!important}
+/* ---- HUD v2 (26 Dec): one frame style for every HUD panel, tighter sizes, nothing overlapping at 1000x600 ----
+   Frame: obsidian glass, a fine gold rule inside a dark rim, small gold corner marks. Replaces the heavy CraftPix borders
+   on the unit frames, chat, action bar and target (windows keep the CraftPix look). */
+:root{--gf-bg:linear-gradient(180deg,rgba(28,22,15,.94),rgba(13,10,7,.92));--gf-rim:#0a0806;--gf-gold:#c9a25a;--gf-gold2:rgba(201,162,90,.35)}
+#ghud .mm-unit,#ghud .mm-chat,#ghud .mm-bottom,#ghud .mm-target,#ghud .mm-cmd{border:1px solid var(--gf-rim)!important;border-image:none!important;border-radius:5px!important;background:var(--gf-bg)!important;
+  box-shadow:inset 0 0 0 1px var(--gf-gold2),inset 0 1px 0 rgba(255,225,170,.10),0 8px 22px rgba(0,0,0,.5)!important;padding:6px 8px!important;position:fixed}
+#ghud .mm-unit::before,#ghud .mm-chat::before,#ghud .mm-bottom::before,#ghud .mm-target::before{content:"";position:absolute;inset:2px;pointer-events:none;border-radius:4px;
+  background:linear-gradient(var(--gf-gold),var(--gf-gold)) 0 0/9px 1px,linear-gradient(var(--gf-gold),var(--gf-gold)) 0 0/1px 9px,linear-gradient(var(--gf-gold),var(--gf-gold)) 100% 0/9px 1px,linear-gradient(var(--gf-gold),var(--gf-gold)) 100% 0/1px 9px,
+  linear-gradient(var(--gf-gold),var(--gf-gold)) 0 100%/9px 1px,linear-gradient(var(--gf-gold),var(--gf-gold)) 0 100%/1px 9px,linear-gradient(var(--gf-gold),var(--gf-gold)) 100% 100%/9px 1px,linear-gradient(var(--gf-gold),var(--gf-gold)) 100% 100%/1px 9px;background-repeat:no-repeat}
+#ghud .mm-player{width:258px;gap:8px;align-items:center}
+#ghud .mm-port{width:50px;height:50px}#ghud .mm-port canvas{width:44px!important;height:44px!important;left:3px;top:3px}#ghud .mm-player canvas{width:44px;height:44px}
+#ghud .mm-uinfo{gap:2px}#ghud .mm-uname b{font-size:15px}#ghud .mm-uname span{font-size:10px}#ghud .mm-uinfo small{font-size:9.5px;line-height:1.25}
+#ghud .mm-pool{height:12px!important;border:1px solid #3a2b1a!important;border-image:none!important;border-radius:2px!important;background:#110c08!important;overflow:hidden!important}
+#ghud .mm-pool i{inset:0 auto 0 0!important;background:linear-gradient(180deg,#e2564c,#8f2620)!important}#ghud .mm-pool.a i{background:linear-gradient(180deg,#f3c450,#9c6c10)!important}#ghud .mm-pool.m i{background:linear-gradient(180deg,#5fa9f2,#1d4f96)!important}
+#ghud .mm-pool span{line-height:10px!important;font-size:9px!important}
+#ghud .mm-buffs span{width:20px;height:20px;font-size:11px}
+#ghud .mm-target{width:270px}
+#ghud .mm-chat{width:290px;bottom:calc(36px + env(safe-area-inset-bottom,0px))}#ghud .mm-log{height:clamp(56px,15vh,120px);font-size:11.5px}
+#ghud .mm-tabs button{font-size:11px;padding:1px 6px}#ghud .mm-chat input{padding:4px 6px;font-size:11.5px}
+#ghud .mm-bottom{padding:4px 6px!important;bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+#ghud .mm-bar{grid-template-columns:repeat(10,44px)}#ghud .mm-bar button{height:44px}#ghud .mm-bar em{font-size:17px}#ghud .mm-bar small{font-size:8px;max-width:40px}#ghud .mm-bar kbd{font-size:9px;left:5px;top:3px}
+#ghud .mm-bar2:empty{display:none}#ghud .mm-xp{height:10px}
+#ghud .mm-menu{gap:3px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}#ghud .mm-menu button{font-size:11px;padding:0 3px}
+@media (max-width:1400px){#ghud .mm-menu{grid-template-columns:repeat(6,auto)}#ghud .mm-menu button{font-size:0;gap:0}#ghud .mm-menu button kbd{font-size:11px;padding:2px 3px}}
+@media (max-height:700px){#ghud .mm-log{height:52px}#ghud .mm-player{top:calc(54px + env(safe-area-inset-top,0px))}}
+#nodeTip{display:none!important} /* the F prompt (src/interact) covers resource nodes */
 /* tooltip */
 #tip{position:fixed;left:0;top:0;z-index:30;max-width:290px;pointer-events:none;color:var(--cpx-ink);border-style:solid;border-width:14px;border-image:url(ui/craftpix/frames/complete_container.png) 30 fill / 14px stretch;padding:0 4px;font-size:12.5px;line-height:1.45;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
 #tip h4{margin:0 0 2px;font-family:var(--cpx-title);font-size:15px;color:var(--cpx-gold);letter-spacing:.02em}#tip p{margin:4px 0}#tip small{display:block;color:var(--cpx-dim);font-size:11px}

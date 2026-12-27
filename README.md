@@ -139,6 +139,27 @@ In the playtest build: **F8** files a report (screenshot, planet, position, anim
 errors; saved to the feedback store or downloaded as JSON), **F3** toggles the performance overlay, and first-time players get
 a "what to test" card (Menu → Playtest to reopen). A crash inside one system is logged and no longer freezes the frame loop.
 
+## Terrain, harvesting, HUD and getting started (26 Dec, night)
+
+- **Detail terrain** (`src/terrain/detail.ts`): a 640 m patch at 2.5 m spacing follows the player. Ground is a smooth
+  bicubic through the planet grid (no 57 m facets), roads sit in graded beds with shoulders, building pads stay level, fine
+  relief fades out on roads and in towns, and the last 40 m blend exactly into the far ground (seam < 0.31 m). The physics
+  uses the patch as its heightfield, so feet, NPCs, nodes and props stand on what you see. Built a few milliseconds per frame;
+  `?nodetail` turns it off, `GG_DETAIL.stats` reports it. Tunnels from the World DB cut a trench with a lined roof.
+- **Rocks**: talus boulders are fewer (about 450 per world, at least 40 m apart) and bigger (3–15 m), drawn as Poly Haven
+  scanned boulders, and every one is solid (physics collider and navmesh obstacle). Mesa pillars halved.
+- **Harvesting**: every resource node shows what it yields (ore piles in the metal's colour, logs, fibre, salvage and fuel
+  barrels at vents, a bucket at springs) and the pile shrinks as you work it. You hold the right tool while gathering
+  (pickaxe, knife, wrench, bucket). Bigger mineral deposits get a mining camp (lamp post, ore cart, pickaxe). Assets: KayKit
+  Resource Bits and RPG Tools Bits (CC0, Kay Lousberg) built by `tools/resbits_build.mjs`; loafbrr's Mines kit (CC0) built by
+  `tools/mines_build.mjs`.
+- **HUD v2**: one obsidian-and-gold frame style for the character, target, chat and action bar; the character frame, chat
+  and bars are smaller and no longer overlap at 1000×600; the old R prompt for nodes is gone (F does everything).
+- **Getting started** (`src/guide/guide.ts`): after the tutorial, a card on the right always shows the next step (talk to a
+  local, gather, trade, take a mission, defeat a creature, craft, find the starport) with its keys, a waypoint and the
+  distance. Townsfolk call out to new players, and every NPC answers "What should I do next?" in their own voice and marks
+  the way. `?` or `F1` shows the controls.
+
 ## Combat, tick and HUD (26 Dec, evening)
 
 - **NPC AI on the fixed tick**: every NPC's decisions, scripted brain, attacks and movement run in the deterministic 60 Hz
