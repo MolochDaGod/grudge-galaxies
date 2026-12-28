@@ -108,6 +108,20 @@ export interface Structure {
   disabled?: boolean;
 }
 
+/** a road in the DB: polyline in legacy metres; kind 'road' (dirt) or 'street' (cobble) */
+export interface Road { id: string; kind: 'road' | 'street'; w: number; pts: { x: number; z: number }[]; disabled?: boolean }
+/** a cut-and-cover tunnel: the detail terrain cuts a trench a..b and roofs it (src/terrain/detail.ts) */
+export interface Tunnel { id: string; a: { x: number; z: number }; b: { x: number; z: number }; w?: number; depth?: number; disabled?: boolean; note?: string }
+/** the terrain layer of a planet: the seed everything is scattered from, roads, tunnels and tree-spread rules */
+export interface Terrain {
+  /** overrides the planet's generated seed (every scatter, road plan and placement follows it) */
+  seed?: number;
+  /** when present, these are the planet's roads (replacing the generated road plan) */
+  roads?: Road[];
+  tunnels?: Tunnel[];
+  trees?: { density?: number; minGap?: number; clear?: { road?: number; town?: number; camp?: number } };
+}
+
 export interface Planet {
   schema: number;
   id: string;
@@ -117,6 +131,7 @@ export interface Planet {
   landmarks: Landmark[];
   structures: Structure[];
   loops?: DeepPartial<Loops>;
+  terrain?: Terrain;
 }
 
 export interface CampArchetype {
@@ -368,6 +383,37 @@ export function validatePlanet(p: Planet, c: Catalog, known?: { templates?: Set<
       st.push({ s, w });
     }
   });
+  // terrain layer
+  const T = p.terrain;
+  if (T !== undefined) {
+    if (typeof T !== 'object' || T === null) E('terrain', 'must be an object');
+    else {
+      if (T.seed !== undefined && (!Number.isInteger(T.seed) || T.seed < 0 || T.seed > 0xffffffff)) E('terrain.seed', 'must be a 32-bit unsigned integer');
+      const tids = new Set<string>();
+      (T.roads || []).forEach((r, i) => {
+        const w = `terrain.roads[${i}]${r?.id ? ' ' + r.id : ''}`;
+        if (!str(r?.id)) E(w, 'needs an id'); else if (tids.has(r.id)) E(w, `duplicate id ${r.id}`); else tids.add(r.id);
+        if (r.kind !== 'road' && r.kind !== 'street') E(w, "kind must be 'road' or 'street'");
+        if (!(r.w > 1 && r.w <= 16)) E(w, 'width w must be 1..16 m');
+        if (!Array.isArray(r.pts) || r.pts.length < 2) E(w, 'needs at least 2 points');
+        else r.pts.forEach((q, k) => { if (!Number.isFinite(q?.x) || !Number.isFinite(q?.z)) E(`${w}.pts[${k}]`, 'x and z must be numbers'); else if (!inWorld(q.x, q.z)) E(`${w}.pts[${k}]`, 'outside the world'); });
+      });
+      (T.tunnels || []).forEach((t, i) => {
+        const w = `terrain.tunnels[${i}]${t?.id ? ' ' + t.id : ''}`;
+        if (!str(t?.id)) E(w, 'needs an id'); else if (tids.has(t.id)) E(w, `duplicate id ${t.id}`); else tids.add(t.id);
+        for (const k of ['a', 'b'] as const) { const q = t?.[k]; if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z)) E(`${w}.${k}`, 'x and z must be numbers'); else if (!inWorld(q.x, q.z)) E(`${w}.${k}`, 'outside the world'); }
+        if (t?.a && t?.b) { const L = Math.hypot(t.b.x - t.a.x, t.b.z - t.a.z); if (L < 30) E(w, 'shorter than 30 m'); if (L > 2000) W(w, 'longer than 2 km'); }
+        if (t?.w !== undefined && !(t.w >= 3 && t.w <= 16)) E(w, 'width w must be 3..16 m');
+        if (t?.depth !== undefined && !(t.depth >= 3 && t.depth <= 30)) E(w, 'depth must be 3..30 m');
+      });
+      const tr = T.trees;
+      if (tr) {
+        if (tr.density !== undefined && !(tr.density >= 0 && tr.density <= 4)) E('terrain.trees.density', 'must be 0..4 (1 = normal)');
+        if (tr.minGap !== undefined && !(tr.minGap >= 0 && tr.minGap <= 60)) E('terrain.trees.minGap', 'must be 0..60 m');
+        for (const k of ['road', 'town', 'camp'] as const) { const v = tr.clear?.[k]; if (v !== undefined && !(v >= 0 && v <= 400)) E(`terrain.trees.clear.${k}`, 'must be 0..400 m'); }
+      }
+    }
+  }
   return out;
 }
 

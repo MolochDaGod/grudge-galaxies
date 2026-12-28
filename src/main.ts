@@ -26,7 +26,9 @@ function loadClassic(src: string): Promise<void> {
 // installed as soon as the runtime's bridge is up; ?nophysics in the address keeps the legacy movement for comparison.
 if (!/[?&]nophysics\b/.test(location.search)) {
   import('./core/tick').then((m) => m.installFixedTick()).catch((e) => console.warn('fixed tick unavailable', e));
-  import('./physics/world').then((m) => m.installPhysics()).catch((e) => console.warn('physics unavailable', e));
+  // foot IK runs after physics has placed the body each frame, so it is installed once physics has wrapped updatePlay
+  import('./physics/world').then((m) => m.installPhysics()).catch((e) => console.warn('physics unavailable', e))
+    .then(() => import('./anim/footik')).then((m) => m.installFootIk()).catch((e) => console.warn('foot IK unavailable', e));
 }
 // scripted creature brains (templates + Core3 state graph + patrol queues)
 import('./script/runtime').then((m) => m.installScripts()).catch((e) => console.warn('scripts unavailable', e));
@@ -35,11 +37,18 @@ import('./interact/interact').then((m) => m.installInteract()).catch((e) => cons
 import('./buildings/runtime').then((m) => m.installBuildings()).catch((e) => console.warn('generated buildings unavailable', e));
 // Yuka steering for NPCs near the player (arrive + separation + herd cohesion) and living colonies (economy, shifts, raids)
 // Recast/Detour navmesh: streaming 32 m tiles built in a worker from the physics solids; NPC paths and steering use it
+// detail terrain: a 640 m, 2.5 m patch round the player with road beds, tunnels and fine relief (src/terrain/detail.ts)
+import('./terrain/detail').then((m) => m.installDetailTerrain()).catch((e) => console.warn('detail terrain unavailable', e));
 import('./nav/runtime').then((m) => m.installNav()).catch((e) => console.warn('navmesh unavailable', e));
 import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('steering unavailable', e));
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+// lava fields, frozen caves and boss arenas (src/world/hazards.ts)
+// flyers, tunnellers, rare giants, boss slams, dodgeable telegraphs, knockback (src/combat/monsters.ts)
+import('./combat/monsters').then((m) => m.installMonsters()).catch((e) => console.warn('monsters unavailable', e));
+import('./world/hazards').then((m) => m.installHazards()).catch((e) => console.warn('hazards unavailable', e));
+import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));
 
 loadClassic('legacy/game.js').catch((e) => {

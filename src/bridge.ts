@@ -54,13 +54,17 @@ export interface Bridge {
     creatureFaction(cat: string): string | undefined; mmLog(m: string, kind?: string): void; toonOneShot(o: any, k: string): void; incapacitated(): boolean;
     kitSync(k: string): any; toonMaterial(m: any, glow?: any): any; mountDef(id: string): any;
     gameHour(): number; citySpot(w: any, q: any, re: RegExp, seed: number): { x: number; z: number } | null;
+    trainsOf(p: any): string[]; openTraining(pid: string): void; classTrains(cls: string): string[]; className(cls: string): string;
+    trainingFor(pid: string): { id: string; name: string; elite: boolean; done: boolean; next: { id: string; name: string; xp: number; xpType: string; have: number; cr: number; pts: number; can: boolean; reqOk: boolean; needs: string[]; xpOk: boolean; crOk: boolean; ptsOk: boolean } | null };
+    groundRaw(w: any, x: number, z: number): number; combatTarget?(): { p: any; u: any } | null; planetBiomes?(w: any): any[]; vfx?(kind: string, x: number, y: number, z: number, n: number, o?: any): void; hurtPlayer(dm: number, msg?: string): void; planetLore(w: any, x: number, z: number): { planet: string; desc: string; lore: string; faction: { id: string; name: string; emblem: string; lore: string }; town: { name: string; cat: string; lore: string; sub: string } | null; landmarks: any[]; camps: any[] }; unregisterMaterial?(m: any): void; padAt(w: any, x: number, z: number): { k: number; base: number } | null; hGridCoarse(w: any, x: number, z: number): number; planRoads(w: any): { roads: { kind: string; w: number; pts: { x: number; z: number }[] }[] };
+    groundMaterial(w: any, geo: any, pa: any): any; roadTexture(w: any, kind: string): any; fbm(x: number, y: number, z: number, seed: number, oct: number): number; biomeAt(w: any, x: number, z: number): any; biomeWeights(w: any, x: number, z: number): number[];
   };
   planetName(w: any): string;
   nearestPoi(w: any, x: number, z: number): any;
   floatMsg(m: string): void;
   wrap(
     name:
-      | 'updatePlay' | 'gameTick' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature' | 'dailyRoute' | 'navPath'
+      | 'updatePlay' | 'gameTick' | 'drawCreature' | 'buildGround' | 'applyKits' | 'rideUpdate' | 'playCharacter' | 'thinkCreature' | 'dailyRoute' | 'navPath'
       | 'useAbility' | 'makeMountObj' | 'killNpc' | 'huntKill' | 'openWin' | 'toggleEquip' | 'startSample' | 'tickInteract',
     make: (orig: (...a: any[]) => any) => (...a: any[]) => any,
   ): void;

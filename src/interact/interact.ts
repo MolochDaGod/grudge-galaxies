@@ -200,6 +200,10 @@ export async function installInteract() {
 
   function talk(pl: any, u: any, role: string) {
     const g = pl.g, name = g.name || role, w = B.groundWorld;
+    dispatchEvent(new CustomEvent('gg:act', { detail: { k: 'talk', role } }));
+    // every townsperson can say what a newcomer should do next (src/guide)
+    const GD = (window as any).GG_GUIDE;
+    const next: [string, () => void] = ['What should I do next?', () => dialog(name, role, esc(GD ? GD.advise(role) : 'Explore, traveller. Talk to people, take missions, gather what the land gives.'), [])];
     if (u && u.toonObj) B.toonOneShot(u.toonObj, 'wave');
     const hello = greet(g.race);
     const directions: [string, () => void] = ['Where can I find…', () => dialog(name, role, 'What are you looking for?', [
@@ -209,38 +213,66 @@ export async function installInteract() {
       ['Trouble (hostiles)', () => way(nearest(w.pois.filter((q: any) => /military|camp|ruin|crash/.test(q.cat))), 'Hostiles')],
     ])];
     const L = lvl();
+    // every townsperson can talk about their world: the planet, who holds it and why, and the town they live in
+    const loreOpt: [string, () => void] = ['Tell me about this place', () => {
+      const L = B.fn.planetLore(w, B.play.x, B.play.z);
+      const town = L.town && L.town.cat === 'city' ? `<br><br><b>${esc(L.town.name)}</b>${L.town.sub ? ` · ${esc(L.town.sub)}` : ''}${L.town.lore ? `: ${esc(L.town.lore)}` : ''}` : '';
+      const fac = L.faction.name ? `<br><br>${esc(L.faction.emblem)} <b>${esc(L.faction.name)}</b> hold this world. ${esc(L.faction.lore)}` : '';
+      dialog(name, role, `<b>${esc(L.planet)}</b>. ${esc(L.lore || L.desc)}${fac}${town}`, [['Heard any rumours?', () => rumour(pl, name)]]);
+    }];
+    const dialogN = (t: string, r: string, text: string, opts: [string, () => void][]) => dialog(t, r, text, GD && GD.active ? [next, ...opts, loreOpt] : [...opts, loreOpt, next]);
     switch (role) {
-      case 'Trainer':
-        return dialog(name, 'Trainer', `${hello} I teach the ${pl.trainer ? esc(String(pl.trainer)) : 'trade'} skills. Bring me experience and I will turn it into skill.`, [
-          ['Show me what you can teach', () => B.openWin('skills')], directions]);
+      case 'Trainer': {
+        // a class trainer teaches every profession that fits the class; a profession trainer teaches its one
+        const ids: string[] = B.fn.trainsOf(pl);
+        if (!ids.length) return dialogN(name, 'Trainer', `${hello} I have nothing to teach you today.`, [directions]);
+        const T = ids.map((id) => B.fn.trainingFor(id));
+        const mine = pl.classTrainer && CH() && CH().cls === pl.classTrainer;
+        const lead = pl.classTrainer
+          ? `${hello} I train ${esc(B.fn.className(pl.classTrainer))}s${mine ? ', like you' : ''}. These are the disciplines I teach:`
+          : `${hello} I teach ${esc(T[0].name)}. Bring me experience and I will turn it into skill.`;
+        const line = (t: (typeof T)[number]) => {
+          if (t.done) return `<li><b>${esc(t.name)}</b>${t.elite ? ' <small>elite</small>' : ''}: mastered</li>`;
+          const n = t.next!;
+          const why = n.can ? '<b style="color:#8fd18f">ready to learn</b>' : !n.reqOk ? `needs ${esc(n.needs.slice(0, 2).join(', '))}` : !n.xpOk ? `${n.have.toLocaleString()} / ${n.xp.toLocaleString()} ${esc(n.xpType)} XP` : !n.crOk ? `needs ${n.cr.toLocaleString()} credits` : !n.ptsOk ? 'not enough skill points' : 'locked';
+          return `<li><b>${esc(t.name)}</b>${t.elite ? ' <small>elite</small>' : ''}: next ${esc(n.name)} · ${why}</li>`;
+        };
+        const ready = T.filter((t) => t.next && t.next.can);
+        const opts: [string, () => void][] = [];
+        // the best pick first: something ready to learn, else the closest to ready
+        const pick = ready[0] || T.filter((t) => t.next && t.next.reqOk).sort((a, b) => b.next!.have / Math.max(1, b.next!.xp) - a.next!.have / Math.max(1, a.next!.xp))[0];
+        if (pick) opts.push([ready.length ? `Learn ${pick.next!.name}` : `Train ${pick.name}`, () => B.fn.openTraining(pick.id)]);
+        for (const t of T) if (t !== pick) opts.push([`Train ${t.name}`, () => B.fn.openTraining(t.id)]);
+        return dialogN(name, 'Trainer', `${lead}<ul style="margin:6px 0 0 16px;padding:0">${T.map(line).join('')}</ul>${ready.length ? `<br>${ready.length} ready to learn now.` : ''}`, [...opts, directions]);
+      }
       case 'Merchant':
       case 'Artisan':
-        return dialog(name, role, `${hello} Coin for goods, goods for coin. Resources sell by quality.`, [
+        return dialogN(name, role, `${hello} Coin for goods, goods for coin. Resources sell by quality.`, [
           ['Browse wares', () => { B.fn.setVendor(name); B.openWin('vendor'); }], ['Crafting bench', () => B.openWin('craft')], directions]);
       case 'Healer':
       case 'Priest': {
         const cost = 20 * L;
-        return dialog(name, role, `${hello} You carry wounds. I can mend them for ${cost} credits.`, [
+        return dialogN(name, role, `${hello} You carry wounds. I can mend them for ${cost} credits.`, [
           [`Heal me fully (${cost} cr)`, () => { if (pay(cost, 'Healing')) { CH().hp = B.fn.hamMax().h; B.floatMsg('Your wounds close.'); B.renderHud(); } }],
           ['Bless me (+10% health regen, 10 min, 60 cr)', () => { if (pay(60, 'A blessing')) B.fn.addBuff('blessed', 'Blessed', 600, { regen: 1.1 }, '✚'); }], directions]);
       }
       case 'Innkeeper':
-        return dialog(name, 'Innkeeper', `${hello} A bed, a meal, and you will learn faster tomorrow.`, [
+        return dialogN(name, 'Innkeeper', `${hello} A bed, a meal, and you will learn faster tomorrow.`, [
           ['Rest here (+10% XP for 20 min, 80 cr)', () => { if (pay(80, 'A room')) { B.fn.addBuff('rested', 'Well Rested', 1200, { xp: 1.1 }, '🍺'); CH().hp = B.fn.hamMax().h; B.renderHud(); } }],
           ['Hear the local news', () => rumour(pl, name)], directions]);
       case 'Bard':
-        return dialog(name, 'Bard', `${hello} A song for the road?`, [
+        return dialogN(name, 'Bard', `${hello} A song for the road?`, [
           ['Request a song (+10% XP, 5 min, 40 cr)', () => { if (pay(40, 'A song')) B.fn.addBuff('inspire', 'Inspired', 300, { xp: 1.1 }, '♪'); }],
           ['Hear a tale', () => rumour(pl, name)]]);
       case 'Guard':
       case 'Captain':
-        return dialog(name, role, `${hello} Keep your weapon sheathed in town. Trouble's out past the walls.`, [directions,
+        return dialogN(name, role, `${hello} Keep your weapon sheathed in town. Trouble's out past the walls.`, [directions,
           ['Any bounties?', () => { const q: any = nearest(w.pois.filter((q: any) => /military|camp|ruin|crash/.test(q.cat))); way(q, q ? `Bounty: ${q.name}` : 'Bounty'); if (q) B.floatMsg('Clear it out and the mission terminals will pay for proof.'); }]]);
       case 'Noble':
-        return dialog(name, 'Noble', `${hello} Influence is earned. The faction terminal keeps the ledger.`, [
+        return dialogN(name, 'Noble', `${hello} Influence is earned. The faction terminal keeps the ledger.`, [
           ['Directions to the faction terminal', () => way(nearest(B.terminals.filter((t: any) => t.kind === 'faction')) || nearest(B.terminals), 'Faction terminal')], directions]);
       default:
-        return dialog(name, role, `${hello}`, [['Heard any rumours?', () => rumour(pl, name)], directions]);
+        return dialogN(name, role, `${hello}`, [['Heard any rumours?', () => rumour(pl, name)], directions]);
     }
   }
 

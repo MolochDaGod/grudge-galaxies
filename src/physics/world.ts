@@ -136,7 +136,10 @@ export class PlanetPhysics {
   vy = 0;
   grounded = true;
   acc = 0;
+  /** the live terrain collider: the detail patch round the player when there is one (src/terrain/detail.ts), else the coarse grid */
   terrain: RAPIER.Collider | null = null;
+  terrainCoarse: RAPIER.Collider | null = null;
+  terrainPatch: RAPIER.Collider | null = null;
   cells = new Map<THREE.InstancedMesh, CellColliders>();
   lastStream = new THREE.Vector2(1e9, 1e9);
   lastNature = new THREE.Vector2(1e9, 1e9);
@@ -175,6 +178,7 @@ export class PlanetPhysics {
       heights[c * N + r] = Number.isFinite(v) ? v : 0;
     }
     this.terrain = this.world.createCollider(RAPIER.ColliderDesc.heightfield(n, n, heights, { x: EXT, y: 1, z: EXT }).setFriction(0.9));
+    this.terrainCoarse = this.terrain;
   }
 
   /** stream building/kit colliders in and out by map cell around the player */
@@ -245,6 +249,55 @@ export class PlanetPhysics {
     for (const v of this.bld.values()) n += v.length;
     for (const v of this.cells.values()) for (const cols of v.live.values()) n += cols.length;
     this.stats.colliders = n;
+  }
+
+  /**
+   * Detail terrain (src/terrain/detail.ts): a size x size metre heightfield centred on legacy (cx, cz), rows along legacy z
+   * from cz - size/2, N x N heights. While it is set, the coarse grid is disabled; null goes back to the coarse grid.
+   */
+  setTerrainPatch(p: { cx: number; cz: number; size: number; N: number; H: Float32Array } | null): void {
+    if (this.terrainPatch) { this.world.removeCollider(this.terrainPatch, false); this.terrainPatch = null; }
+    if (!p) { if (this.terrainCoarse) { this.terrainCoarse.setEnabled(true); this.terrain = this.terrainCoarse; } return; }
+    const N = p.N, heights = new Float32Array(N * N);
+    // Rapier: rows along three z (ascending), columns along x, column-major. Three z ascending = legacy z descending.
+    for (let r3 = 0; r3 < N; r3++) for (let c = 0; c < N; c++) {
+      const v = p.H[(N - 1 - r3) * N + c];
+      heights[c * N + r3] = Number.isFinite(v) ? v : 0;
+    }
+    this.terrainPatch = this.world.createCollider(RAPIER.ColliderDesc.heightfield(N - 1, N - 1, heights, { x: p.size, y: 1, z: p.size }).setTranslation(p.cx, 0, -p.cz).setFriction(0.9));
+    if (this.terrainCoarse) this.terrainCoarse.setEnabled(false);
+    this.terrain = this.terrainPatch;
+  }
+  private extra = new Map<string, RAPIER.Collider[]>();
+  /** named sets of extra solid boxes (src/world/hazards.ts: frozen cave walls, arena pillars); [] clears a set */
+  setSolids(key: string, boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[]): void {
+    for (const c of this.extra.get(key) || []) this.world.removeCollider(c, false);
+    const cols: RAPIER.Collider[] = [], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    for (const b of boxes) {
+      if (![b.x, b.y, b.z, b.hx, b.hy, b.hz, b.yaw].every(Number.isFinite)) continue;
+      q.setFromAxisAngle(up, b.yaw);
+      cols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }).setFriction(0.7)));
+    }
+    this.extra.set(key, cols);
+  }
+  private roofCols: RAPIER.Collider[] = [];
+  /** solid slabs over detail-terrain tunnels (src/terrain/detail.ts), three-space centres and half extents; [] clears them */
+  setTunnelRoofs(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }[]): void {
+    for (const c of this.roofCols) this.world.removeCollider(c, false);
+    this.roofCols = [];
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    for (const b of boxes) {
+      if (![b.x, b.y, b.z, b.hx, b.hy, b.hz, b.yaw].every(Number.isFinite)) continue;
+      q.setFromAxisAngle(up, b.yaw);
+      this.roofCols.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }).setFriction(0.8)));
+    }
+  }
+  /** drop and re-stream every kit and nature collider (after the detail terrain re-seated props and trees) */
+  restatic(): void {
+    for (const cell of this.cells.values()) this.dropCell(cell);
+    for (const c of this.nature.values()) this.world.removeCollider(c, false);
+    this.nature.clear();
+    this.stream(true);
   }
 
   private dropCell(cell: CellColliders) {
@@ -338,7 +391,7 @@ export class PlanetPhysics {
           nm.im.getMatrixAt(i, M);
           M.decompose(pos, q, s);
           if (![pos.x, pos.y, pos.z, s.x, s.y, s.z].every(Number.isFinite) || s.y < 0.8) return null;
-          if (nm.kind === 'boulder') return RAPIER.ColliderDesc.ball(Math.max(0.4, Math.min(s.x, s.z) * 0.85)).setTranslation(pos.x, pos.y, pos.z);
+          if (nm.kind === 'boulder') return RAPIER.ColliderDesc.ball(Math.max(0.4, Math.min(s.x, s.z) * 0.75)).setTranslation(pos.x, pos.y, pos.z);
           return RAPIER.ColliderDesc.cylinder(s.y / 2, Math.max(s.x, s.z) * 0.8).setTranslation(pos.x, pos.y + s.y / 2, pos.z);
         });
       }
@@ -475,6 +528,13 @@ export class PlanetPhysics {
       return true;
     });
     return n;
+  }
+  /** debug: first solid straight down from y=top at legacy (x, z); what it hit */
+  rayDown(x: number, z: number, top = 600): { y: number; what: string } | null {
+    const h = this.world.castRay(new RAPIER.Ray({ x, y: top, z: -z }, { x: 0, y: -1, z: 0 }), top + 400, true, undefined, undefined, this.collider);
+    if (!h) return null;
+    const c = h.collider;
+    return { y: +(top - h.timeOfImpact).toFixed(2), what: c === this.terrainPatch ? 'patch' : c === this.terrainCoarse ? 'coarse' : c.isSensor() ? 'sensor' : 'solid' };
   }
   /** shut in: a roof overhead and walls close on (nearly) every side, e.g. inside a sealed kit shell */
   enclosed(x: number, z: number): boolean {
@@ -617,7 +677,18 @@ export async function installPhysics() {
       p.jy = 0;
       p.jv = 0;
     }
-    const res = P2.move(dx, dz, Math.min(dt, 0.1), { flying, swimDepth: B.waterDepth(B.groundWorld, x0, z0) });
+    // knockback (src/combat/monsters.ts): a decaying shove added to this frame's move, so walls and slopes still stop it
+    let kx = 0, kz = 0;
+    const kb = (p as any).kb;
+    if (kb && rm) (p as any).kb = null; // riding: the mount takes the hit, no shove is kept for later
+    else if (kb) {
+      const st = Math.min(dt, 0.1);
+      kx = kb.vx * st; kz = kb.vz * st;
+      if (kb.up && !kb.jumped) { P2.jump(); kb.jumped = true; }
+      const f = Math.exp(-5.5 * st); kb.vx *= f; kb.vz *= f;
+      if (Math.hypot(kb.vx, kb.vz) < 0.4) (p as any).kb = null;
+    }
+    const res = P2.move(dx + kx, dz + kz, Math.min(dt, 0.1), { flying, swimDepth: B.waterDepth(B.groundWorld, x0, z0) });
     p.x = res.x;
     p.z = res.z;
     p.physY = res.y;
