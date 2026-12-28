@@ -191,7 +191,7 @@ export async function installColonies() {
   const sign = (v: number) => (v > 0.05 ? `<span style="color:#9fd39a">+${v.toFixed(1)}</span>` : v < -0.05 ? `<span style="color:#e59a8a">${v.toFixed(1)}</span>` : '<span style="opacity:.6">±0</span>');
   const bar = (label: string, v: number, colr: string) => {
     const n = Math.max(0, Math.min(100, Math.round(v)));
-    return `${label} <span role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" style="display:inline-block;width:44px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(n * 0.64)}px;height:6px;background:${colr};border-radius:3px"></span></span> ${n}`;
+    return `${label} <span role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" style="display:inline-block;width:44px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(n * 0.44)}px;height:6px;background:${colr};border-radius:3px"></span></span> ${n}`;
   };
   let lastHtml = '';
   function renderCard() {
@@ -215,24 +215,35 @@ export async function installColonies() {
   }
   /** under the compass when there is room; below the player frame / minimap when they reach the middle (narrow screens) */
   function place() {
-    // under the minimap, right edges aligned, the same width (at least 200 px so the lines stay readable)
-    const m = document.querySelector('#mini') as HTMLElement | null;
-    const r = m && !m.hidden && getComputedStyle(m).display !== 'none' ? m.getBoundingClientRect() : null;
-    let top = 96;
-    if (r && r.width && r.height) {
-      const w = Math.max(200, Math.round(r.width));
-      card.style.width = `${w}px`;
-      card.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+    // Under the minimap, right edges aligned, the same width (at least 200 px so the lines stay readable). If something
+    // already lives there (the menu buttons in narrow windows, the mission tracker) or there is no room below, sit to the
+    // minimap's left, level with its top. Always kept inside the window.
+    const vis = (sel: string) => {
+      const e = document.querySelector(sel) as HTMLElement | null;
+      if (!e || e.hidden || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') return null;
+      const r = e.getBoundingClientRect();
+      return r.width && r.height ? r : null;
+    };
+    const r = vis('#mini');
+    const W = innerWidth, H = innerHeight, h = card.offsetHeight || 110;
+    let w = 220, right = 12, top = 96;
+    if (r) {
+      w = Math.min(Math.max(200, Math.round(r.width)), W - 16);
+      right = Math.max(8, Math.round(W - r.right));
       top = r.bottom + 8;
-      // narrow windows put the menu buttons right under the minimap: then sit to the minimap's left, level with its top
-      const g = document.querySelector('#ghActions') as HTMLElement | null, gr = g && getComputedStyle(g).display !== 'none' ? g.getBoundingClientRect() : null;
-      if (gr && gr.width && gr.top < top + card.offsetHeight && gr.bottom > top && gr.left < r.right && gr.right > r.right - w) {
-        card.style.right = `${Math.round(innerWidth - r.left + 8)}px`;
+      const L = W - right - w, below = { l: L, r: L + w, t: top, b: top + h };
+      const hits = ['#ghActions', '#mmTrack'].map(vis).some((o) => o && o.left < below.r && o.right > below.l && o.top < below.b && o.bottom > below.t);
+      if (hits || top + 60 > H - 8) {
+        right = Math.round(W - r.left + 8); // beside the minimap
         top = r.top;
+        if (W - right - w < 8) right = Math.max(8, W - w - 8); // no room on the left either: keep it on screen
       }
-    } else { card.style.width = '220px'; card.style.right = 'calc(12px + env(safe-area-inset-right,0px))'; }
+    }
+    card.style.width = `${w}px`;
+    card.style.right = `${right}px`;
+    top = Math.max(8, Math.min(top, H - 68));
     // never run into the menu buttons / action bar at the bottom right: trim the height instead
-    card.style.maxHeight = `${Math.max(60, innerHeight - top - 190)}px`;
+    card.style.maxHeight = `${Math.max(60, H - top - 190)}px`;
     card.style.top = `${Math.round(top)}px`;
   }
 
