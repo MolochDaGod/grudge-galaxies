@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: refs/tags/${{ github.event.inputs.tag || github.ref_name }} # the tag, never a branch of the same name
       - name: Notes file
         run: test -f "docs/releases/$TAG.md" || { echo "::error::docs/releases/$TAG.md is missing"; exit 1; }
       - uses: actions/setup-node@v4
@@ -47,11 +47,21 @@ jobs:
       - name: Publish deployment release
         if: startsWith(env.TAG, 'v')
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes
-          gh release create "$TAG" out/* --verify-tag --latest --title "Grudge Galaxies $TAG: deployment release" --notes-file "docs/releases/$TAG.md"
+          T="Grudge Galaxies $TAG: deployment release"
+          # a re-run updates the release in place (the old downloads stay up until the new ones replace them)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+            gh release edit "$TAG" --title "$T" --notes-file "docs/releases/$TAG.md" --latest
+          else
+            gh release create "$TAG" out/* --verify-tag --latest --title "$T" --notes-file "docs/releases/$TAG.md"
+          fi
       - name: Publish gameplay release
         if: startsWith(env.TAG, 'gameplay-')
         run: |
           D="${TAG#gameplay-}"
-          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes
-          gh release create "$TAG" --verify-tag --latest=false --title "Gameplay update: $(date -d "$D" '+%-d %b %Y')" --notes-file "docs/releases/$TAG.md"
+          T="Gameplay update: $(date -d "$D" '+%-d %b %Y')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$T" --notes-file "docs/releases/$TAG.md" --latest=false
+          else
+            gh release create "$TAG" --verify-tag --latest=false --title "$T" --notes-file "docs/releases/$TAG.md"
+          fi
