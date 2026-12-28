@@ -34,6 +34,11 @@ player's browser, with no multiplayer.
 | Backend (saves, lobby, World DB revisions) | Railway, root directory `server` | Railway's GitHub integration on push to `main` (section 1) |
 | Playtest with built-in multiplayer | claude.ai artifact | published from `dist/` by hand |
 
+**Releases.** Pushing a tag publishes a GitHub release through `.github/workflows/release.yml`, with notes from
+`docs/releases/<tag>.md`. A `v*` tag (for example `v0.4.0`) makes a deployment release: it builds, runs the tests, and
+attaches the web client zip, the server zip and checksums. A `gameplay-YYYY-MM-DD` tag makes a gameplay release with
+the player patch notes. You can also re-run a release from the Actions tab (Release → Run workflow).
+
 `main` is the single source: work happens on branches and reaches players only through a merge to `main`. Repo
 **Settings → Pages → Source** must be **GitHub Actions**; with *Deploy from a branch*, GitHub also publishes the raw
 repository and players can get a blank page.
