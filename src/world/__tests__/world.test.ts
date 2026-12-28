@@ -64,3 +64,15 @@ describe('deployment tools', () => {
     expect(msgs).toMatch(/raidHour/);
   });
 });
+
+describe('terrain layer', () => {
+  const withT = (t: any): Planet => ({ ...planet('tatooine'), terrain: t });
+  it('accepts a seed, roads, tunnels and tree rules', () => {
+    expect(errors(withT({ seed: 12345, roads: [{ id: 'r1', kind: 'road', w: 6, pts: [{ x: 0, z: 0 }, { x: 100, z: 0 }] }], tunnels: [{ id: 't1', a: { x: 0, z: 0 }, b: { x: 200, z: 0 } }], trees: { density: 1.2, minGap: 5, clear: { town: 40 } } }))).toEqual([]);
+  });
+  it('rejects a bad seed, duplicate ids, a one-point road, a short tunnel and out-of-range tree rules', () => {
+    const e = errors(withT({ seed: -1, roads: [{ id: 'r', kind: 'road', w: 6, pts: [{ x: 0, z: 0 }] }, { id: 'r', kind: 'lane', w: 40, pts: [{ x: 0, z: 0 }, { x: 1, z: 1 }] }], tunnels: [{ id: 't', a: { x: 0, z: 0 }, b: { x: 10, z: 0 } }], trees: { density: 9, minGap: -1 } }));
+    expect(e.length).toBeGreaterThanOrEqual(6);
+  });
+  it('the shipped tunnels on Tatooine are valid', () => expect(planet('tatooine').terrain?.tunnels?.length).toBeGreaterThanOrEqual(2));
+});

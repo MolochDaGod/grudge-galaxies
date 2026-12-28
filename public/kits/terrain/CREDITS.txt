@@ -1,0 +1,1 @@
+Poly Haven (CC0): rocky_terrain_02, rocks_ground_02, park_sand, forest_floor, mud_forest. snow_* derived from park_sand.

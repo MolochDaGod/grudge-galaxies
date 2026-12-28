@@ -19,6 +19,14 @@
 //   npm run world -- rollback <seq> --server <url> make an older revision live again (needs WORLD_ADMIN_KEY)
 //   npm run world -- relayout <planet> <camp id>   re-roll a camp's garrison and props from its archetype
 //
+// Terrain layer (seed, roads, tunnels, tree rules):
+//   npm run world -- set-seed <planet> <n>                        everything on the planet scatters from this seed
+//   npm run world -- add-road <planet> --pts x,z;x,z;... [--kind road|street] [--w m] [--id id]
+//   npm run world -- add-tunnel <planet> --a x,z --b x,z [--w m] [--depth m] [--id id] [--note text]
+//   npm run world -- set-trees <planet> [--density 1.2] [--minGap 6] [--clear-town 40] [--clear-camp 40]
+//   npm run world -- import-terrain <planet> <file.json>         a snapshot from copy(GG_WORLDDB.exportTerrain()) in the game
+//   npm run world -- remove-terrain <planet> <road or tunnel id>
+//
 // Every edit is validated before it is written: a change that breaks the planet is refused and nothing is saved.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -131,6 +139,60 @@ switch (cmd) {
     break;
   }
   case 'show': { const p = loadPlanet(A._[0]); console.log(JSON.stringify(findAny(p, A._[1]).s, null, 1)); break; }
+  case 'set-seed': {
+    const c = cat(), p = loadPlanet(A._[0]), n = num(A._[1], 'seed');
+    if (n === undefined) die('set-seed <planet> <n>');
+    p.terrain = { ...(p.terrain || {}), seed: n >>> 0 };
+    save(p, c, `terrain seed ${p.terrain.seed}`);
+    break;
+  }
+  case 'add-road': {
+    const c = cat(), p = loadPlanet(A._[0]);
+    if (typeof A.pts !== 'string') die('add-road <planet> --pts x,z;x,z;...');
+    const pts = A.pts.split(';').map((q) => xz(q));
+    p.terrain = p.terrain || {}; p.terrain.roads = p.terrain.roads || [];
+    const id = typeof A.id === 'string' ? A.id : `road-${p.terrain.roads.length + 1}`;
+    p.terrain.roads.push({ id, kind: A.kind === 'street' ? 'street' : 'road', w: num(A.w, 'w') ?? 5.5, pts });
+    save(p, c, `added ${A.kind === 'street' ? 'street' : 'road'} ${id} (${pts.length} points)`);
+    break;
+  }
+  case 'add-tunnel': {
+    const c = cat(), p = loadPlanet(A._[0]), a = xz(A.a), b = xz(A.b);
+    if (!a || !b) die('add-tunnel <planet> --a x,z --b x,z');
+    p.terrain = p.terrain || {}; p.terrain.tunnels = p.terrain.tunnels || [];
+    const id = typeof A.id === 'string' ? A.id : `tunnel-${p.terrain.tunnels.length + 1}`;
+    p.terrain.tunnels.push({ id, a, b, ...(A.w ? { w: num(A.w, 'w') } : {}), ...(A.depth ? { depth: num(A.depth, 'depth') } : {}), ...(typeof A.note === 'string' ? { note: A.note } : {}) });
+    save(p, c, `added tunnel ${id} (${Math.round(Math.hypot(b.x - a.x, b.z - a.z))} m)`);
+    break;
+  }
+  case 'set-trees': {
+    const c = cat(), p = loadPlanet(A._[0]);
+    p.terrain = p.terrain || {};
+    const t = { ...(p.terrain.trees || {}) };
+    if (A.density !== undefined) t.density = num(A.density, 'density');
+    if (A.minGap !== undefined) t.minGap = num(A.minGap, 'minGap');
+    if (A['clear-town'] !== undefined || A['clear-camp'] !== undefined) t.clear = { ...(t.clear || {}), ...(A['clear-town'] !== undefined ? { town: num(A['clear-town'], 'clear-town') } : {}), ...(A['clear-camp'] !== undefined ? { camp: num(A['clear-camp'], 'clear-camp') } : {}) };
+    p.terrain.trees = t;
+    save(p, c, `tree rules ${JSON.stringify(t)}`);
+    break;
+  }
+  case 'import-terrain': {
+    const c = cat(), p = loadPlanet(A._[0]);
+    if (!A._[1]) die('import-terrain <planet> <file.json>');
+    const T = read(A._[1]);
+    p.terrain = { ...(p.terrain || {}), ...(T.seed !== undefined ? { seed: T.seed >>> 0 } : {}), ...(T.roads ? { roads: T.roads } : {}), ...(T.tunnels ? { tunnels: T.tunnels } : {}), ...(T.trees ? { trees: T.trees } : {}) };
+    save(p, c, `imported terrain: ${p.terrain.roads?.length || 0} roads, ${p.terrain.tunnels?.length || 0} tunnels`);
+    break;
+  }
+  case 'remove-terrain': {
+    const c = cat(), p = loadPlanet(A._[0]), id = A._[1], T = p.terrain || {};
+    const before = (T.roads?.length || 0) + (T.tunnels?.length || 0);
+    if (T.roads) T.roads = T.roads.filter((r) => r.id !== id);
+    if (T.tunnels) T.tunnels = T.tunnels.filter((t) => t.id !== id);
+    if ((T.roads?.length || 0) + (T.tunnels?.length || 0) === before) die(`no road or tunnel ${id} on ${p.id}`);
+    save(p, c, `removed ${id}`);
+    break;
+  }
   case 'add-camp': {
     const [pid, arch] = A._, c = cat(), p = loadPlanet(pid);
     if (!arch) die('add-camp <planet> <archetype>');

@@ -551,7 +551,7 @@ function groundH(w,x,z){
   if(a)for(const p of a){const d=Math.hypot(x-p.x,z-p.z),k=1-smooth(p.r+30,p.r+Math.min(1200,250+Math.abs(p.base-h)*6),d);if(k>best){best=k;bh=p.base}}
   return h+(bh-h)*best;
 }
-let skyMesh=null;
+let skyMesh=null;let groundRaw=null,hGridCoarse=null,padAt=null; // set by the terrain wrappers below
 function blur(src,N,r){const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
   for(let y=0;y<N;y++){let acc=0,c=0;for(let x=-r;x<N+r;x++){if(x+r<N){acc+=src[y*N+Math.min(N-1,x+r)];c++}if(x-r-1>=0){acc-=src[y*N+x-r-1];c--}if(x>=0)tmp[y*N+x]=acc/c}}
   for(let x=0;x<N;x++){let acc=0,c=0;for(let y=-r;y<N+r;y++){if(y+r<N){acc+=tmp[Math.min(N-1,y+r)*N+x];c++}if(y-r-1>=0){acc-=tmp[(y-r-1)*N+x];c--}if(y>=0)out[y*N+x]=acc/c}}
@@ -594,35 +594,50 @@ function surfaceLayers(w,H,N,cell,pa){
 }
 function scatterFlora(w){
   const S=w.surf||{},G2=w.surfGrid,R=mulberry(w.seed^0x51f1),near=[];
-  const blocked=(x,z)=>{for(const p of w.pois)if(Math.hypot(x-p.x,z-p.z)<p.r+40)return true;return false};
+  // tree rules from the World DB terrain layer (density multiplier, minimum gap, clearances round towns and camps)
+  const TR=(window.GG_WORLDDB&&GG_WORLDDB.terrainFor&&(GG_WORLDDB.terrainFor(w.id)||{}).trees)||{},TD=TR.density??1,TG=TR.minGap||0,CT=TR.clear&&TR.clear.town,CC=TR.clear&&TR.clear.camp;
+  const gapGrid=new Map(),gapOk=(x,z)=>{if(!TG)return true;const cx=Math.floor(x/TG),cz=Math.floor(z/TG);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=gapGrid.get((cx+a)*65536+(cz+b));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<TG)return false}const k=cx*65536+cz;(gapGrid.get(k)||gapGrid.set(k,[]).get(k)).push([x,z]);return true};
+  const blocked=(x,z)=>{for(const p of w.pois){const pad=p.cat==='city'?(CT??40):p.cat==='camp'?(CC??40):40;if(Math.hypot(x-p.x,z-p.z)<p.r+pad)return true}return false};
   const sample=(x,z,k)=>{const gx=Math.round((x+HALF)/G2.cell),gy=Math.round((z*-1+HALF)/G2.cell);const i=Math.max(0,Math.min(G2.N-1,gy))*G2.N+Math.max(0,Math.min(G2.N-1,gx));return G2.wt[i*2+k]};
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V3(),ps=new V3(),c=new THREE.Color();
   // trees by biome region: each region plants its own species at its own density
   {const BL=planetBiomes(w),groups=new Map();let total=0;w._trees=[];w._treeGrid=null;planRoads(w);
     for(let tries=0;tries<240000&&total<60000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z),T=b.surf.tree||SPARSE_TREE[b.key];if(!T)continue;
-      const grove=smooth(.42,.62,fbm(x*.0009,6,z*.0009,w.seed%1000+3,3));if(R()>(T.sparse?.6:sample(x,z,0))*grove*1.6*T.density||blocked(x,z)||onRoad(w,x,z))continue;
+      const grove=smooth(.42,.62,fbm(x*.0009,6,z*.0009,w.seed%1000+3,3));if(R()>(T.sparse?.6:sample(x,z,0))*grove*1.6*T.density*TD||blocked(x,z)||onRoad(w,x,z)||!gapOk(x,z))continue;
       const key=T.kind+T.color;(groups.get(key)||groups.set(key,{T,pts:[]}).get(key)).pts.push([x,z,b]);total++}
     // every tree is a real species from the start (near: the full model; far: a baked impostor of the same tree).
     // Species follow the biome, heights follow the species (4-30 m), so nothing is drawn as a cone or a blob.
     for(const {pts} of groups.values())for(const [x,z,bk] of pts){const t={x,z,y:groundH(w,x,z),rot:R()*TAU,b:bk};t.sp=speciesFor(t);t.h=treeHeight(t.sp,t,bk);w._trees.push(t)}
     // SWG flora and orchard placements become real trees too (they used to be the KayKit stand-in)
-    for(const pl of w.placements)if(isTreePlacement(pl)){const bk=biomeAt(w,pl.x,pl.z),t={x:pl.x,z:pl.z,y:groundH(w,pl.x,pl.z),rot:R()*TAU,b:bk,swg:1};
+    for(const pl of w.placements)if(isTreePlacement(pl)&&!onRoad(w,pl.x,pl.z)){const bk=biomeAt(w,pl.x,pl.z),t={x:pl.x,z:pl.z,y:groundH(w,pl.x,pl.z),rot:R()*TAU,b:bk,swg:1};
       if(!(bk.trees||TREE_SPECIES[bk.key]))continue;t.sp=speciesFor(t);t.h=/orchard/i.test(pl.t)?4+R()*2:treeHeight(t.sp,t,bk);w._trees.push(t)}
     w.treeCount=w._trees.length;buildTreeImpostors(w);
     // detail props: rock pillars on mesas and mountains, reeds in lowland wetland
     const pil=[],reeds=[];for(let tries=0;tries<90000;tries++){const x=(R()*2-1)*HALF*.98,z=(R()*2-1)*HALF*.98,b=biomeAt(w,x,z);if(blocked(x,z))continue;
-      if((b.land==='mesas'||b.land==='mountains')&&pil.length<900&&R()<.06)pil.push([x,z,b]);else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
+      if(false&&(b.land==='mesas'||b.land==='mountains')&&pil.length<450&&R()<.04)pil.push([x,z,b]); /* no rock pillars (27 Dec) */else if(b.land==='lowland'&&reeds.length<6000&&R()<.4&&waterDepth(w,x,z)<1.5)reeds.push([x,z])}
     if(pil.length){const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,1,1,6).translate(0,.5,0),new THREE.MeshLambertMaterial(),pil.length);
       pil.forEach(([x,z,b],i)=>{const hgt=12+R()*R()*55,wd=3+R()*6;q.setFromAxisAngle(new V3(0,1,0),R()*TAU);ps.set(x,groundH(w,x,z)-1,-z);sc.set(wd,hgt,wd*(.7+R()*.5));M.compose(ps,q,sc);pm.setMatrixAt(i,M);c.copy(b.L.rock||b.L.scree).multiplyScalar(.8+R()*.35);pm.setColorAt(i,c)});
-      pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;G.ground.add(pm)}
+      pm.instanceMatrix.needsUpdate=true;if(pm.instanceColor)pm.instanceColor.needsUpdate=true;pm.name='pillars';G.ground.add(pm);w._pillarMesh=pm;w._pillars=pil.map(([x,z],i)=>({x,z,i}))}
     if(reeds.length){const rm=new THREE.InstancedMesh(new THREE.ConeGeometry(.08,1,4).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x5a7a3a}),reeds.length);
       reeds.forEach(([x,z],i)=>{const hgt=1.2+R()*2.2;q.setFromEuler(new THREE.Euler((R()-.5)*.3,R()*3,(R()-.5)*.3));ps.set(x,groundH(w,x,z),-z);sc.set(1+R(),hgt,1+R());M.compose(ps,q,sc);rm.setMatrixAt(i,M)});rm.instanceMatrix.needsUpdate=true;G.ground.add(rm)}
   }
-  // boulders on talus fans
-  const bpts=[];for(let tries=0;tries<60000&&bpts.length<5000;tries++){const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*1.4||blocked(x,z))continue;bpts.push([x,z])}
-  if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length);
-    bpts.forEach(([x,z],i)=>{const s=1.5+R()*R()*7;q.setFromEuler(new THREE.Euler(R()*3,R()*3,R()*3));ps.set(x,groundH(w,x,z)+s*.3,-z);sc.set(s,s*.7,s*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);const bb=biomeAt(w,x,z);c.copy(bb.L.scree||bb.L.rock||col('#888')).multiplyScalar(.75+R()*.35);bm.setColorAt(i,c)});
-    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm)}
+  // boulders on talus fans: fewer and bigger (3-15 m), sunk into the slope, every one solid (src/physics streams a collider per
+  // boulder near the player and the navmesh routes round them). Drawn as Poly Haven scanned boulders (CC0) once those load;
+  // the faceted stand-in mesh stays as the collider source for physics and nav and is hidden then.
+  const bpts=[];for(let tries=0;tries<0&&bpts.length<1400;tries++){ /* removed 27 Dec (scattered rocks): no talus boulders */const x=(R()*2-1)*HALF,z=(R()*2-1)*HALF;if(R()>sample(x,z,1)*.9||blocked(x,z))continue;
+    if(bpts.some(b=>Math.abs(b[0]-x)<40&&Math.abs(b[1]-z)<40))continue;bpts.push([x,z])}
+  if(bpts.length){const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial(),bpts.length),rec=[];bm.name='boulders';
+    bpts.forEach(([x,z],i)=>{const sz=3+R()*R()*12,yaw=R()*TAU,tilt=(R()-.5)*.5;q.setFromEuler(new THREE.Euler(tilt,yaw,(R()-.5)*.4));ps.set(x,groundH(w,x,z)+sz*.15,-z);sc.set(sz,sz*.7,sz*1.1);M.compose(ps,q,sc);bm.setMatrixAt(i,M);
+      const bb=biomeAt(w,x,z),cc=(bb.L.scree||bb.L.rock||col('#888')).clone().multiplyScalar(.75+R()*.35);bm.setColorAt(i,cc);rec.push({x,z,sz,q:q.clone(),y:ps.y,c:cc,v:Math.floor(R()*3),i,scan:[]})});
+    bm.instanceMatrix.needsUpdate=true;if(bm.instanceColor)bm.instanceColor.needsUpdate=true;G.ground.add(bm);w._boulders=rec;w._boulderMesh=bm;
+    if(typeof loadNodes==='function')loadNodes().then(()=>{if(groundWorld!==w||!bm.parent)return;const ids=['nd_boulder_a','nd_boulder_b','nd_boulder_c'];if(!ids.every(id=>NODE_PROTO[id]))return;
+      const Mi=new THREE.Matrix4(),S=new V3(),P=new V3();
+      ids.forEach((id,v)=>{const list=rec.filter(r=>r.v===v);if(!list.length)return;const proto=NODE_PROTO[id];proto.updateMatrixWorld(true);
+        proto.traverse(o=>{if(!o.isMesh)return;const rel=o.matrixWorld.clone(),im=new THREE.InstancedMesh(o.geometry,o.material.clone(),list.length);im.name='boulders-scan';im.receiveShadow=true;
+          list.forEach((r,k)=>{// proto: unit height, base on y=0; fit the stand-in's ellipsoid (2.2 s across, 1.4 s high) and sink the base
+            S.set(r.sz*1.9,r.sz*1.25,r.sz*2.1);P.set(r.x,r.y-r.sz*.62,-r.z);Mi.compose(P,r.q,S).multiply(rel);im.setMatrixAt(k,Mi);r.scan.push([im,k]);im.setColorAt(k,new THREE.Color(1,1,1).lerp(r.c,.45))});
+          im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.computeBoundingSphere();G.ground.add(im)})});
+      bm.visible=false})}
 }
 function skyDome(hex){
   const g=new THREE.SphereGeometry(30000,32,16),pos=g.attributes.position,cs=new Float32Array(pos.count*3);
@@ -659,7 +674,7 @@ function buildGround(w){
   for(let i=0;i<pa.count;i++){H[i]=groundH(w,pa.getX(i),-pa.getZ(i));pa.setY(i,H[i])}
   const surf=surfaceLayers(w,H,N,cell,pa);w.surfGrid={N,cell,wt:surf.wt,water:surf.wa,bio:surf.bio,cols:surf.cols};w.hGrid={H,N,cell};
   geo.setAttribute('color',new THREE.BufferAttribute(surf.cols,3));geo.computeVertexNormals();
-  G.ground.add(new THREE.Mesh(geo,groundMaterial(w,geo,pa)));
+  {const gm=new THREE.Mesh(geo,groundMaterial(w,geo,pa));w.groundMesh=gm;G.ground.add(gm)} // the detail patch cuts its hole in this
   buildWater(w,H,N,cell,pa,surf);
   scatterFlora(w);buildRoads(w);clearTravellers();route=null;routeLine=null;autoNav=false;
   {const N2=N,img=document.createElement('canvas');img.width=img.height=N2;const ix=img.getContext('2d'),id=ix.createImageData(N2,N2);
@@ -1256,8 +1271,8 @@ function mapNpcs(w){
     if(p.rboss&&GD.bosses.length){const b=GD.bosses.reduce((a,c)=>Math.abs((c.tier||1)-p.rboss.tier)<Math.abs((a.tier||1)-p.rboss.tier)?c:a,GD.bosses[0]);p.g={kind:'boss',boss:{...b,name:p.rboss.name,hp:Math.round((b.hp||5000)*(.5+p.rboss.tier*.12))},name:p.rboss.name,tier:p.rboss.tier};continue}
     if(FRIENDLY.test(t)&&!OUTLAW.test(t)){
       const race=p.race&&RACE[p.race]?(h%10<8?p.race:(facRaces[h%facRaces.length]||p.race)):(h%10<7&&facRaces.length)?facRaces[h%facRaces.length]:GD.races[h%GD.races.length].id;
-      const role=(ROLES.find(([re])=>re.test(t))||[0,'Villager'])[1];const cls=role==='Guard'||role==='Captain'?'warrior':role==='Priest'||role==='Healer'?'priest':GD.classes[(h>>>4)%GD.classes.length].id;
-      p.g={kind:'friendly',race,role,cls,faction:p.faction||fac.id,name:p.trainer?`${npcName(h)}, ${PROF[p.trainer].name} trainer`:npcName(h),tier:1+(h>>>7)%3};if(p.trainer)p.g.role='Trainer';continue}
+      const role=(ROLES.find(([re])=>re.test(t))||[0,'Villager'])[1];const cls=p.classTrainer?p.classTrainer:role==='Guard'||role==='Captain'?'warrior':role==='Priest'||role==='Healer'?'priest':GD.classes[(h>>>4)%GD.classes.length].id;
+      p.g={kind:'friendly',race,role,cls,faction:p.faction||fac.id,name:p.classTrainer?`${npcName(h)}, ${CLASS[p.classTrainer].name} trainer`:p.trainer?`${npcName(h)}, ${PROF[p.trainer].name} trainer`:npcName(h),tier:1+(h>>>7)%3};if(p.trainer)p.g.role='Trainer';continue}
     const cat=(HOSTILE.find(([c,re])=>re.test(t))||['beasts'])[0],list=byCat[cat]||byCat.beasts||GD.enemies;
     const want=Math.min(10,realmTier(w,1+Math.floor(nearestCityDist(w,p.x,p.z)/1100)));
     let e=list.reduce((a,b)=>Math.abs(b.tier-want)<Math.abs(a.tier-want)?b:a,list[0]);
@@ -1613,6 +1628,38 @@ function castleRing(w,poi,emit){
   if(R>70)emit('catapult_orc',{x:poi.x-R*.4,z:poi.z+R*.3,gy:poi.base,yaw:(gateA*180/Math.PI)},{fit:'uni',len:7});
 }
 
+/* ---- generative city dressing (27 Dec): a wall round every city with gates where its roads come in and towers along it,
+   street lamps down the streets, crates and barrels by the doors, and a market stall in front of each shop. The wall sits
+   just outside everything built in the city (so it never cuts a house), cities that already have SWG walls keep them. */
+function cityDress(w,poi,emit,occ,SP){
+  const near=occ.filter(o=>Math.hypot(o.x-poi.x,o.z-poi.z)<poi.r*1.15);
+  const swgWalls=w.placements.filter(p=>/wall|palisade|fence/.test(p.t||'')&&Math.hypot(p.x-poi.x,p.z-poi.z)<poi.r*1.2).length;
+  let R=60;for(const o of near)R=Math.max(R,Math.hypot(o.x-poi.x,o.z-poi.z)+o.r+10);R=Math.min(R,Math.max(90,poi.r*1.1),420);
+  // where roads cross the ring: gates (and the streets inside it get lamps)
+  const roads=(planRoads(w).roads||[]),gates=[];
+  for(const rd of roads)for(let i=1;i<rd.pts.length;i++){const a=rd.pts[i-1],b=rd.pts[i],da=Math.hypot(a.x-poi.x,a.z-poi.z),db=Math.hypot(b.x-poi.x,b.z-poi.z);
+    if((da-R)*(db-R)<=0&&da!==db){const t=(R-da)/(db-da),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;gates.push(Math.atan2(z-poi.z,x-poi.x))}}
+  const angGap=(a,b)=>Math.abs(((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI);
+  if(swgWalls<8&&kitProtoCache.kk_wall_straight){
+    const seg=10,n=Math.max(14,Math.round(TAU*R/seg)),tw=Math.max(6,Math.round(n/8)),gw=TAU/n*1.2;
+    for(let i=0;i<n;i++){const a=i/n*TAU,x=poi.x+Math.cos(a)*R,z=poi.z+Math.sin(a)*R;if(waterDepth(w,x,z)>.5)continue;
+      const gy=groundH(w,x,z),yaw=-(a*180/Math.PI)+90,gate=gates.some(g=>angGap(g,a)<gw);
+      if(gate){if(emit('kk_wall_gate',{x,z,gy,yaw,w:seg*1.08,h:7},{fit:'wall'},-1))SP.gates++;continue}
+      if(gates.some(g=>angGap(g,a)<gw*2.2))continue; // keep the approach to a gate open
+      if(i%tw===0&&kitProtoCache.kk_watchtower){emit('kk_watchtower',{x,z,gy,yaw},{fit:'h',h:14,keep:1},-1);continue}
+      if(emit('kk_wall_straight',{x,z,gy,yaw,w:seg*1.08,h:6},{fit:'wall'},-1))SP.walls++}}
+  // street lamps every 22 m along each road inside the wall, alternating sides
+  if(kitProtoCache.lamp)for(const rd of roads){let acc=0,side=1;for(let i=1;i<rd.pts.length;i++){const a=rd.pts[i-1],b=rd.pts[i],L=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L;
+      for(let s=0;s<L;s+=2){acc+=2;if(acc<22)continue;acc=0;side=-side;const x=a.x+(b.x-a.x)*s/L+nx*side*(rd.w/2+1.4),z=a.z+(b.z-a.z)*s/L+nz*side*(rd.w/2+1.4);
+        if(Math.hypot(x-poi.x,z-poi.z)>R-6)continue;if(emit('lamp',{x,z,gy:groundH(w,x,z),yaw:0},{fit:'h',h:5.5},-1))SP.lamps++}}}
+  // by every generated building's door: a crate and a barrel; in front of shops a market stall
+  const SHOP=/market|armoury|bank|guild|cantina|hospital/;
+  for(const P of (w.genBuildings||[])){if(Math.hypot(P.x-poi.x,P.z-poi.z)>R)continue;const lz=P.b.d/2+1.6,rnd=mulberry(strHash(P.city+P.x.toFixed(0)+P.z.toFixed(0)));
+    const at=(lx,lz2)=>({x:P.x+lx*P.cos+lz2*P.sin,z:P.z+lx*P.sin-lz2*P.cos});
+    for(const [k,lx,len] of [['crate',P.b.w/2-1.2,1.1],['barrel',-(P.b.w/2-1.2),1.1]]){if(!kitProtoCache[k]||rnd()<.35)continue;const q=at(lx,lz);if(emit(k,{x:q.x,z:q.z,gy:groundH(w,q.x,q.z),yaw:rnd()*360},{fit:'uni',len},-1))SP.props++}
+    if(SHOP.test(P.b.kind||'')&&kitProtoCache.kk_market){const q=at(0,lz+4.5);if(emit('kk_market',{x:q.x,z:q.z,gy:groundH(w,q.x,q.z),yaw:-(Math.atan2(P.sin,P.cos)*180/Math.PI)},{fit:'uni',len:5},-1))SP.stalls++}}
+}
+
 const kitMeshes=[],KIT_CELL=640;
 const _kf=new THREE.Frustum(),_km=new THREE.Matrix4();
 function tickKitCull(){if(level!=='ground'||!kitMeshes.length)return;const far0=quality==='low'?1300:quality==='medium'?1900:2600;
@@ -1622,14 +1669,28 @@ function applyKits(w){
   if(!kitReady){kitWaiters.push(()=>{if(groundWorld===w)applyKits(w)});return}
   if(w.kitsApplied)return;w.kitsApplied=true;
   const groups=new Map(),M=new THREE.Matrix4(),hide=[];
-  const emit=(k,p,rule,pidx=-1)=>{const proto=kitProtoCache[k];if(!proto)return;let g=groups.get(k);if(!g)groups.set(k,g={proto,ms:[],pidx:[]});g.ms.push(fitMatrix(p,proto,rule&&rule.k?rule:{...rule,k},new THREE.Matrix4()).toArray());g.pidx.push(pidx)};
+  // spacing (27 Dec): every building-sized kit keeps clear of generated buildings and of the kits placed before it. An
+  // overlapping one is pushed out of the way (up to five nudges) or dropped; a small prop (lamp, crate) inside a generated
+  // building's footprint is dropped. Composite layouts (starports) and walls keep their designed places.
+  const occ=[];for(const P of (w.genBuildings||[]))occ.push({x:P.x,z:P.z,r:Math.max(P.b.w,P.b.d)/2+1.5,gen:1});
+  const SP=window.KIT_SPACING={moved:0,dropped:0,walls:0,gates:0,lamps:0,stalls:0,props:0};
+  const emit=(k,p,rule,pidx=-1)=>{const proto=kitProtoCache[k];if(!proto)return false;const R=rule&&rule.k?rule:{...rule,k},m=fitMatrix(p,proto,R,new THREE.Matrix4()),e=m.elements;
+    if(proto.size&&R.fit!=='wall'&&R.fit!=='wallh'&&!R.keep){const sx=Math.hypot(e[0],e[1],e[2]),sz=Math.hypot(e[8],e[9],e[10]),rad=Math.max(proto.size.x*sx,proto.size.z*sz)/2+.8;
+      let x=e[12],z=-e[14];const x0=x,z0=z;
+      if(rad>1.4){for(let t=0;;t++){const o=occ.find(o=>Math.hypot(o.x-x,o.z-z)<o.r+rad);if(!o)break;if(t>=5){/* boxed in: keep its SWG place rather than lose it */x=x0;z=z0;SP.kept=(SP.kept||0)+1;break}
+          const dx=x-o.x,dz=z-o.z,L=Math.hypot(dx,dz)||1,need=o.r+rad-L+.6;x+=dx/L*need;z+=dz/L*need}
+        if(x!==x0||z!==z0){SP.moved++;e[13]+=groundH(w,x,z)-groundH(w,x0,z0);e[12]=x;e[14]=-z}
+        if(!R.comp)occ.push({x,z,r:rad})}
+      else if(occ.some(o=>o.gen&&Math.hypot(o.x-x,o.z-z)<o.r-1)){SP.dropped++;return false}}
+    let g=groups.get(k);if(!g)groups.set(k,g={proto,ms:[],pidx:[]});g.ms.push(m.toArray());g.pidx.push(pidx);return true};
   const pads=[],ports=w.placements.filter(q=>q.k!=='travel'&&/starport|shuttleport/.test(q.t));
   w.placements.forEach((p,i)=>{let r=kitRule(p);if(!r)return;if(p.k==='travel'&&ports.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<160)){hide.push(i);return}if(r.skip){hide.push(i);return}if(r.k&&!kitProtoCache[r.k]){if(!r.alt)return;r=r.alt;if(r.skip){hide.push(i);return}if(r.k&&!kitProtoCache[r.k])return}
     if(r.composite){const base=COMPOSITES[r.composite],yaw=(p.yaw!=null?p.yaw:strHash(p.t)%360)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const gy=p.gy??groundH(w,p.x,p.z);
       const colony=!!kitProtoCache.col_gate;base.forEach(c=>{if(c.pad){pads.push({x:p.x,z:p.z,gy,r:c.pad,i});return}if(c.fallback&&colony)return;const x=p.x+c.dx*cy-c.dz*sy,z=p.z+c.dx*sy+c.dz*cy;
-        emit(c.k,{x,z,gy:groundH(w,x,z)+(c.lift||(c.k==='xwing'?.4:0)),yaw:p.yaw!=null?p.yaw+(c.yaw||0)*57.3:(c.yaw||0)*57.3},{fit:c.h?'h':'uni',h:c.h,len:c.len},i)});hide.push(i);return}
+        emit(c.k,{x,z,gy:groundH(w,x,z)+(c.lift||(c.k==='xwing'?.4:0)),yaw:p.yaw!=null?p.yaw+(c.yaw||0)*57.3:(c.yaw||0)*57.3},{fit:c.h?'h':'uni',h:c.h,len:c.len,keep:1},i)});hide.push(i);return}
     emit(r.k,p,r,i);hide.push(i)});
   w.pois.forEach(poi=>{if(poi.cat==='military')castleRing(w,poi,(k,p,rule)=>emit(k,p,rule,-1))});
+  w.pois.forEach(poi=>{if(poi.cat==='city')try{cityDress(w,poi,emit,occ,SP)}catch(e){console.warn('city dress',poi.name,e)}});
   // split each kit into map cells so far-away and off-screen buildings are skipped (see tickKitCull)
   for(const [k,g] of groups){const cells=new Map();
     g.ms.forEach((m,j)=>{const key=Math.floor(m[12]/KIT_CELL)+','+Math.floor(m[14]/KIT_CELL);(cells.get(key)||cells.set(key,[]).get(key)).push(j)});
@@ -1710,6 +1771,23 @@ for(const [pid,P] of Object.entries(PROF)){const el=!P.start;
   P.branches.forEach((b,bi)=>b.boxes.forEach((id,t)=>{BOXES[id]={id,prof:pid,name:`${b.label} ${ROMAN[t]}`,tier:t+1,branch:bi,fx:b.fx,xpType:b.xp,
     xp:el?[4000,6000,9000,13000][t]:[600,1500,3000,5000][t],pts:el?[8,9,10,11][t]:[4,5,6,7][t],cr:el?2000*(t+1):500*(t+1),req:[t?b.boxes[t-1]:P.novice]}}));
   BOXES[P.master]={id:P.master,prof:pid,name:'Master '+P.name,tier:5,branch:-1,xp:el?18000:8000,xpType:P.branches[0].xp,pts:el?12:8,cr:el?15000:5000,req:P.branches.map(b=>b.boxes[3])}}
+// Class trainers: one per class in every city, teaching every profession that fits the class (a ranger trains all the
+// ranged lines plus scouting and the polearm, a warrior every melee line, and so on). Profession trainers still teach their one.
+const CLASS_TRAINS={
+  ranger:['marksman','scout','brawler','rifleman','carbine','pistol','polearm','ranger','bountyhunter','squadleader','commando'],
+  warrior:['brawler','1hsword','2hsword','polearm','unarmed','squadleader','commando','armorsmith'],
+  mage:['medic','entertainer','doctor','combatmedic','bioengineer','imagedesigner','musician'],
+  worge:['brawler','scout','unarmed','2hsword','creaturehandler','ranger','bioengineer'],
+  priest:['medic','doctor','combatmedic','entertainer','musician','politician'],
+  raider:['brawler','2hsword','polearm','commando','marksman','smuggler','bountyhunter'],
+  thief:['brawler','1hsword','pistol','marksman','smuggler','bountyhunter','scout'],
+  verduror:['scout','artisan','ranger','creaturehandler','chef','bioengineer','medic']};
+for(const k in CLASS_TRAINS)CLASS_TRAINS[k]=CLASS_TRAINS[k].filter(pid=>PROF[pid]);
+const trainsOf=p=>p.trains||(p.trainer?[p.trainer]:[]);
+// what this character could learn next in a profession: the first box whose prerequisites they own and they do not
+function nextBoxIn(pid){if(!CH)return null;const P=PROF[pid];if(!P)return null;const ids=[P.novice,...P.branches.flatMap(b=>b.boxes),P.master];
+  for(const id of ids){const b=BOXES[id];if(!b||hasBox(id))continue;if(b.req.every(r=>hasBox(r)))return b}
+  return hasBox(P.master)?null:BOXES[P.novice]&&!hasBox(P.novice)?BOXES[P.novice]:null} // an elite whose entry boxes you lack: its novice, locked
 const SKILL_POINTS=250;
 // Real pre-CU skill data from the SWG client's datatables/skill/skills.iff: credits, skill points, XP type and cost, prerequisites,
 // granted commands and skill mods. XP costs run at a 10x server rate (SWG cost / 10); credits and skill points are exact.
@@ -1836,20 +1914,24 @@ function doAction(a){if(a==='menu')return openWin('menu');if(!CH)return openWin(
   openWin(a)}
 
 let skillProf=null,SKILL_SEL=null;
-function nearTrainer(pid){if(!groundWorld||groundMode!=='play')return null;return groundWorld.placements.find(p=>p.trainer===pid&&Math.hypot(p.x-play.x,p.z-play.z)<14)||null}
-function findTrainer(pid){if(!groundWorld)return null;let best=null,bd=Infinity;for(const p of groundWorld.placements)if(p.trainer===pid){const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=p}}return best}
+// open the skill window on a profession, with the next learnable box picked
+function openTraining(pid){if(!PROF[pid])return;skillProf=pid;const nb=nextBoxIn(pid);SKILL_SEL=nb?nb.id:null;openWin('skills')}
+function nearTrainer(pid){if(!groundWorld||groundMode!=='play')return null;return groundWorld.placements.find(p=>trainsOf(p).includes(pid)&&Math.hypot(p.x-play.x,p.z-play.z)<14)||null}
+function findTrainer(pid){if(!groundWorld)return null;let best=null,bd=Infinity;for(const p of groundWorld.placements)if(trainsOf(p).includes(pid)){const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=p}}return best}
 function boxState(b){const own=CH.skills.includes(b.id),reqOk=b.req.every(r=>CH.skills.includes(r)),xpOk=(CH.xp[b.xpType]||0)>=b.xp,ptsOk=pointsUsed(CH)+b.pts<=SKILL_POINTS,crOk=CH.credits>=b.cr;
   const dependents=CH.skills.filter(id=>BOXES[id]&&BOXES[id].req.includes(b.id)),novices=CH.skills.filter(id=>BOXES[id]&&BOXES[id].tier===0).length;
   return{own,reqOk,xpOk,ptsOk,crOk,can:!own&&reqOk&&xpOk&&ptsOk&&crOk,canSurrender:own&&!dependents.length&&(b.tier!==0||novices>1)}}
 const FX_TEXT={assembly:'crafting quality',food:'food and drink',harvesters:'harvester count and upkeep',survey:'survey range and sample yield',damage:'damage',defense:'defense',heal:'healing',hunting:'creature harvesting',survival:'health and regeneration',performance:'performance XP'};
 function winSkillTree(B){$('#gwTitle').textContent='Skills';const used=pointsUsed(CH);skillProf=skillProf||CH.prof;const P=PROF[skillProf];
   const owned=Object.keys(PROF).filter(pid=>CH.skills.some(id=>BOXES[id]&&BOXES[id].prof===pid));
+  // the trainer you are standing at: its disciplines are marked in the list, and Learn works for any of them
+  const here=groundWorld&&groundMode==='play'?groundWorld.placements.find(p=>p.trainer&&Math.hypot(p.x-play.x,p.z-play.z)<14):null,taught=here?trainsOf(here):[];
   const xpTypes=Object.keys(CH.xp).filter(t=>CH.xp[t]);
   const cell=b=>{const st=boxState(b),cls=st.own?'own':st.can?'can':st.reqOk?'next':'';return`<button class="sk ${cls}${SKILL_SEL===b.id?' sel':''}" data-box="${b.id}" data-tip-k="box:${b.id}">${esc(b.tier===0?'Novice':b.tier===5?'Master':ROMAN[b.tier-1])}</button>`};
   const sel=SKILL_SEL&&BOXES[SKILL_SEL]&&BOXES[SKILL_SEL].prof===skillProf?BOXES[SKILL_SEL]:null,st=sel&&boxState(sel),tr=sel&&nearTrainer(sel.prof);
   const CAT={crafting:'Crafting',combat:'Combat',science:'Medical',outdoors:'Outdoors',social:'Social'};
   B.innerHTML=`<div class="gw-sk-head"><span>Skill points <b>${used}</b> / ${SKILL_POINTS}</span><span><b>${CH.credits.toLocaleString()}</b> credits</span>${xpTypes.map(t=>`<span>${esc(xpName(t))} <b>${CH.xp[t].toLocaleString()}</b></span>`).join('')}</div>
-   <div class="gw-sk"><nav class="gw-sk-list">${Object.keys(CAT).map(cat=>`<small>${CAT[cat]}</small>${Object.entries(PROF).filter(([,p])=>p.cat===cat).sort((a,b)=>b[1].start-a[1].start||a[1].name.localeCompare(b[1].name)).map(([pid,p])=>`<button data-prof="${pid}" aria-pressed="${pid===skillProf}" style="--c:${p.color}">${esc(p.name)}${p.start?'':'<em>Elite</em>'}${owned.includes(pid)?'<i>●</i>':''}</button>`).join('')}`).join('')}</nav>
+   <div class="gw-sk"><nav class="gw-sk-list">${Object.keys(CAT).map(cat=>`<small>${CAT[cat]}</small>${Object.entries(PROF).filter(([,p])=>p.cat===cat).sort((a,b)=>b[1].start-a[1].start||a[1].name.localeCompare(b[1].name)).map(([pid,p])=>`<button data-prof="${pid}" aria-pressed="${pid===skillProf}" style="--c:${p.color}">${esc(p.name)}${p.start?'':'<em>Elite</em>'}${owned.includes(pid)?'<i>●</i>':''}${taught.includes(pid)?'<i title="Taught by the trainer here" style="color:#8fd18f">✦</i>':''}</button>`).join('')}`).join('')}</nav>
    <div class="gw-sk-tree" style="--c:${P.color}"><h3>${esc(P.name)}${P.start?' <em>Starting profession</em>':' <em>Elite profession</em>'}</h3>
      ${P.req.length?`<p class="gw-note">Novice requires ${P.req.map(r=>`<b class="${CH.skills.includes(r)?'ok':'no'}">${esc(BOXES[r]?BOXES[r].name+' ('+PROF[BOXES[r].prof].name+')':r)}</b>`).join(' and ')}.</p>`:''}
      ${cell(BOXES[P.novice])}<div class="gw-branches">${P.branches.map(b=>`<div><small>${esc(b.label)}</small>${b.boxes.map(id=>cell(BOXES[id])).join('')}</div>`).join('')}</div>${cell(BOXES[P.master])}
@@ -1951,7 +2033,7 @@ function drawHarvesters(){harvGroup.clear();if(!CH||!groundWorld)return;if(!harv
 
 /* ---- combat and creature harvesting ---- */
 const combat={p:null,cd:0,ecd:0};
-function npcStats(p){const g=p.g;if(g.maxHp)return;const base=g.kind==='boss'?(g.boss.hp||5000):g.kind==='hostile'?(g.enemy.hp||200):300;g.maxHp=Math.round(base*(.6+g.tier*.25));g.hp=g.maxHp;g.dmg=g.kind==='boss'?60+g.tier*15:g.kind==='hostile'?((g.enemy.damage||12)*1.2):8}
+function npcStats(p){const g=p.g;if(g.maxHp)return;const base=g.kind==='boss'?(g.boss.hp||5000):g.kind==='hostile'?(g.enemy.hp||200):300;g.maxHp=Math.round(base*(.6+g.tier*.25)*(g.hpMul||1));g.hp=g.maxHp;g.dmg=g.kind==='boss'?60+g.tier*15:g.kind==='hostile'?((g.enemy.damage||12)*1.2):8}
 
 /* ---- combat math bridge (src/combat/math.ts): every hit, crit, dodge, block and miss resolves there ---- */
 const OUT_TXT={miss:'misses',dodge:'is dodged by',block:'is blocked by'};
@@ -2013,7 +2095,7 @@ function harvestCorpse(p,kind='meat'){const all=planetRes().filter(r=>r.t===-1);
 function incapacitate(){combat.p=null;let best=null,bd=Infinity;for(const q of groundWorld.pois)if(q.cat==='city'){const d=Math.hypot(q.x-play.x,q.z-play.z);if(d<bd){bd=d;best=q}}
   CH.hp=charStats().maxHp*.6;const home=structsHere().find(s=>s.type==='house');if(home){play.x=home.x+9;play.z=home.z;best={name:'your house'}}else if(best){play.x=best.x+5;play.z=best.z}toast(`You were incapacitated and cloned at ${best?best.name:'the nearest cloning facility'}.`);markDirty()}
 function npcActions(box,p){const acts=box.querySelector('.acts');if(!acts||groundMode!=='play'||!CH)return;const mk=(t,fn,pri)=>{const b=document.createElement('button');b.className='btn'+(pri?' primary':'');b.textContent=t;b.onclick=fn;acts.append(b)};
-  if(p.trainer){mk(`Train ${PROF[p.trainer].name}`,()=>{skillProf=p.trainer;SKILL_SEL=null;openWin('skills')},true);return}if(!p.g)return;
+  if(p.trainer){trainsOf(p).forEach((pid,i)=>mk(`Train ${PROF[pid].name}`,()=>openTraining(pid),i===0));return}if(!p.g)return;
   if(p.dead&&p.corpse&&p.g.kind!=='friendly'){mk('Harvest meat',()=>harvestCorpse(p,'meat'),true);mk('Hide',()=>harvestCorpse(p,'hide'));mk('Bone',()=>harvestCorpse(p,'bone'))}
   else if(!p.dead&&p.g.kind!=='friendly'){mk(combat.p===p?'Fighting…':'Attack',()=>startAttack(p),true);if(HUNT.test(p.g.cat||'')&&(hasBox('outdoors_creaturehandler_novice')||hasBox('outdoors_scout_tools_01')))mk('Tame',()=>tameCreature(p))}
   else if(p.g.kind==='friendly')mk('Perform',()=>perform(),false);if(p.dead)acts.insertAdjacentHTML('afterbegin','<small style="color:var(--muted)">Defeated</small>')}
@@ -2125,7 +2207,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
   if(k==='escape'&&!gw.hidden){closeWin();e.stopImmediatePropagation();return}
   if(level!=='ground'||groundMode!=='play'||!CH){if(k==='m')openWin('menu');return}
   const map={u:'survey',j:'sample',h:'harvester',i:'inventory',k:'skills',c:'craft',t:'travel',m:'menu',l:'codex',g:'navigate'};if(map[k]&&!(k==='m'&&e.shiftKey)){if(!gw.hidden&&winKind===(map[k]==='harvester'?'harvesters':map[k]))closeWin();else doAction(map[k]);e.preventDefault()}
-  if(k==='tab'){e.preventDefault();let best=null,bd=40;for(const [i] of npcToons){const p=groundWorld.placements[i];if(!p.g||p.g.kind==='friendly'||p.dead)continue;const d=Math.hypot(p.x-play.x,p.z-play.z);if(d<bd){bd=d;best=i}}if(best!=null){selectPlacement(best);startAttack(groundWorld.placements[best])}}},true);
+  if(k==='tab'){e.preventDefault();tabCycle(e.shiftKey?-1:1)}},true);
 
 
 
@@ -2372,7 +2454,7 @@ let room=null,peerModels=new Map(),presT=0;
   r.on('emote',m=>{const d=m.data||{};const pm=peerModels.get(m.peer);if(pm&&pm.obj&&EMOTES[d.e])toonOneShot(pm.obj,d.e)})}).catch(()=>{});
 function dropPeer(id){const pm=peerModels.get(id);if(!pm)return;if(pm.obj)G.ground.remove(pm.obj);if(pm.mount)G.ground.remove(pm.mount);if(pm.el)pm.el.remove();peerModels.delete(id)}
 function tickPeers(dt){if(!room)return;presT-=dt;const playing=CH&&level==='ground'&&groundMode==='play'&&groundWorld;
-  if(presT<=0){presT=.25;room.presence(playing?{v:1,pl:groundWorld.id,x:Math.round(play.x*10)/10,z:Math.round(play.z*10)/10,y:Math.round(play.yaw*100)/100,n:CH.name.slice(0,24),r:CH.race,c:CH.cls,s:CH.set,pr:PROF[CH.prof].name,m:play.moving||0,mt:play.mount?play.mount.id:null,a:Math.round(play.alt||0)}:{v:1,pl:null}).catch(()=>{})}
+  if(presT<=0){presT=.25;room.presence(playing?{v:1,pl:groundWorld.id,x:Math.round(play.x*10)/10,z:Math.round(play.z*10)/10,y:Math.round((((play.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI)*100)/100,n:CH.name.slice(0,24),r:CH.race,c:CH.cls,s:CH.set,pr:PROF[CH.prof].name,m:play.moving||0,mt:play.mount?play.mount.id:null,a:Math.round(play.alt||0)}:{v:1,pl:null}).catch(()=>{})}
   const peers=room.peers(),seen=new Set();
   for(const p of peers){const s=p.presence||{};if(p.sameTab||!playing||s.pl!==groundWorld.id||!isFinite(s.x)||!isFinite(s.z))continue;seen.add(p.peer);let pm=peerModels.get(p.peer);
     if(!pm){const race=RACE[s.r]?s.r:'human',cls=CLASS[s.c]?s.c:'warrior';const obj=toonInstance(race,{race,cls,set:GD.armorSets.includes(s.s)?s.s:GD.armorSets[0],tier:1},{lit:'lambert'});if(!obj)continue;
@@ -3077,12 +3159,15 @@ function tickHuntBar(){const t=hunt.cur;if(!t||!hunt.el||hunt.el.hidden)return;i
 /* ---- nature props ---- */
 const PROP_SIZE={Rock_Medium_1:2.2,Rock_Medium_2:2,Rock_Medium_3:1.8,Pebble_Round_1:.45,Pebble_Round_2:.4,Pebble_Square_1:.4,Bush_Common:1.3,Bush_Common_Flowers:1.3,Fern_1:.9,Flower_3_Group:.5,Flower_4_Group:.5,
   Mushroom_Common:.45,Mushroom_Laetiporus:.5,Plant_1:.8,Plant_1_Big:1.8,Plant_7:.9,Plant_7_Big:2,Clover_1:.25,RockPath_Round_Wide:.25,RockPath_Square_Wide:.25,Grass_Wispy_Tall:.9,DeadTree_1:8,DeadTree_2:7.5,DeadTree_3:8.5,TwistedTree_1:7,TwistedTree_2:7};
-const PROP_RECIPE={temperate:{Bush_Common_Flowers:3,Flower_3_Group:3,Flower_4_Group:3,Clover_1:4,Rock_Medium_1:1,Pebble_Round_1:2,Bush_Common:2},grass:{Flower_3_Group:3,Flower_4_Group:2,Clover_1:3,Grass_Wispy_Tall:4,Pebble_Round_2:2,Rock_Medium_2:.6},
-  forest:{Fern_1:6,Mushroom_Common:3,Mushroom_Laetiporus:2,Bush_Common:3,Rock_Medium_3:1,Plant_7:2,Pebble_Round_1:1},jungle:{Plant_1_Big:4,Plant_7_Big:4,Fern_1:5,Plant_1:4,Mushroom_Laetiporus:1},
-  swamp:{Fern_1:3,Plant_7:3,Mushroom_Common:3,Grass_Wispy_Tall:3,DeadTree_2:.3},tropical:{Plant_1_Big:3,Plant_7_Big:2,Plant_1:3,Bush_Common_Flowers:2,Pebble_Round_2:1},
-  desert:{Rock_Medium_1:2,Rock_Medium_2:2,Pebble_Round_1:3,Pebble_Square_1:2,DeadTree_3:.15},badlands:{Rock_Medium_1:3,Rock_Medium_3:3,Pebble_Square_1:3,DeadTree_1:.25},glass:{Rock_Medium_2:2,Pebble_Round_2:3},
-  ice:{Rock_Medium_1:2,Rock_Medium_2:2,Pebble_Round_1:2},volcanic:{Rock_Medium_3:3,Pebble_Square_1:3,DeadTree_1:.4,DeadTree_3:.3},abyss:{Mushroom_Common:3,Mushroom_Laetiporus:3,TwistedTree_2:.4,DeadTree_2:.4,Fern_1:2},
-  ethereal:{Flower_3_Group:3,Flower_4_Group:3,Mushroom_Common:2,TwistedTree_1:.4,Bush_Common_Flowers:2},red:{TwistedTree_1:.5,TwistedTree_2:.5,DeadTree_1:.3,Bush_Common:3,Rock_Medium_3:2},storm:{Rock_Medium_1:2,Pebble_Round_1:2,Grass_Wispy_Tall:4}};
+// ground cover per biome: plants, flowers, grass and the odd dead tree. No scattered rocks or pebbles (removed 27 Dec: the
+// faceted Rock_Medium blobs read as clutter); rock in the world is terrain, cliffs, resource deposits and built stone.
+const PROP_RECIPE={temperate:{Bush_Common_Flowers:3,Flower_3_Group:3,Flower_4_Group:3,Clover_1:4,Bush_Common:2,Grass_Wispy_Tall:3,Fern_1:1},grass:{Flower_3_Group:3,Flower_4_Group:2,Clover_1:3,Grass_Wispy_Tall:6,Bush_Common:1},
+  forest:{Fern_1:6,Mushroom_Common:3,Mushroom_Laetiporus:2,Bush_Common:3,Plant_7:2,Grass_Wispy_Tall:2},jungle:{Plant_1_Big:4,Plant_7_Big:4,Fern_1:5,Plant_1:4,Mushroom_Laetiporus:1},
+  swamp:{Fern_1:3,Plant_7:3,Mushroom_Common:3,Grass_Wispy_Tall:4,DeadTree_2:.3},tropical:{Plant_1_Big:3,Plant_7_Big:2,Plant_1:3,Bush_Common_Flowers:2,Grass_Wispy_Tall:2},
+  desert:{Grass_Wispy_Tall:2,Bush_Common:.6,DeadTree_3:.15},badlands:{Grass_Wispy_Tall:3,Bush_Common:1,DeadTree_1:.25},glass:{Grass_Wispy_Tall:1},
+  ice:{Grass_Wispy_Tall:2},volcanic:{DeadTree_1:.4,DeadTree_3:.3,Grass_Wispy_Tall:.5},abyss:{Mushroom_Common:3,Mushroom_Laetiporus:3,TwistedTree_2:.4,DeadTree_2:.4,Fern_1:2},
+  ethereal:{Flower_3_Group:3,Flower_4_Group:3,Mushroom_Common:2,TwistedTree_1:.4,Bush_Common_Flowers:2},red:{TwistedTree_1:.5,TwistedTree_2:.5,DeadTree_1:.3,Bush_Common:3,Grass_Wispy_Tall:2},storm:{Grass_Wispy_Tall:4,Bush_Common:1}};
+const NO_ROCK=/^(Rock_|Pebble_)/;
 const PROP_TINT={red:[1.25,.75,.65],volcanic:[.55,.5,.5],abyss:[.7,.9,.9],ice:[.95,1,1.1],ethereal:[.9,.8,1.2],glass:[1.1,1.08,1]};
 const propProto={};let propsP=null,propAt=null,propWorld=null;const propMeshes={};
 function loadProps(){if(propsP)return propsP;const L=new THREE.GLTFLoader(),one=f=>loadScript('kits/'+f+'.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_PACK||{})[f];if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_PACK[f];
@@ -3092,8 +3177,8 @@ function loadProps(){if(propsP)return propsP;const L=new THREE.GLTFLoader(),one=
   return propsP=Promise.all([one('nature'),one('qtrees')])}
 function populateProps(w,cx,cz){const R=quality==='low'?60:quality==='medium'?85:110,cell=4,rnd=mulberry((Math.floor(cx/8)*92821)^(Math.floor(cz/8)*68917)),G2=w.surfGrid,buckets={};if(!G2)return;
   for(let gx=-R;gx<=R;gx+=cell)for(let gz=-R;gz<=R;gz+=cell){const x=Math.round((cx+gx)/cell)*cell,z=Math.round((cz+gz)/cell)*cell;if((x-cx)**2+(z-cz)**2>R*R)continue;
-    const h=strHash(x+'|'+z),r1=(h%1000)/1000;if(r1>.22)continue;if(onRoad(w,x,z)||waterDepth(w,x,z)>.3)continue;if(w.pois.some(q=>Math.hypot(q.x-x,q.z-z)<q.r*.95))continue;
-    const b=biomeAt(w,x,z),rec=b.props||PROP_RECIPE[b.key]||PROP_RECIPE.temperate;let tot=0;for(const k in rec)tot+=rec[k];let pick=null,r=((h>>>10)%1000)/1000*tot;for(const k in rec){if((r-=rec[k])<=0){pick=k;break}}
+    const h=strHash(x+'|'+z),r1=(h%1000)/1000;if(r1>.34)continue;if(onRoad(w,x,z)||waterDepth(w,x,z)>.3)continue;if(w.pois.some(q=>Math.hypot(q.x-x,q.z-z)<q.r*.95))continue;if(window.GG_HAZARDS&&GG_HAZARDS.lavaAt(x,z))continue;
+    const b=biomeAt(w,x,z),rec=b.props||PROP_RECIPE[b.key]||PROP_RECIPE.temperate;let tot=0;for(const k in rec)if(!NO_ROCK.test(k))tot+=rec[k];if(!tot)continue;let pick=null,r=((h>>>10)%1000)/1000*tot;for(const k in rec){if(NO_ROCK.test(k))continue;if((r-=rec[k])<=0){pick=k;break}}
     if(!pick||!propProto[pick])continue;const big=/Tree/.test(pick);if(big&&r1>.012)continue;(buckets[pick]||(buckets[pick]=[])).push([x+((h>>>4)%100/100-.5)*cell,z+((h>>>12)%100/100-.5)*cell,h,b.tint||PROP_TINT[b.key]])}
   // stepping stones along trails near you
   const RR=w._roads;if(RR&&propProto.RockPath_Round_Wide)for(const r of RR.roads){if(r.kind!=='trail')continue;for(let i=1;i<r.pts.length;i++){const p0=r.pts[i-1],p1=r.pts[i],L=Math.hypot(p1.x-p0.x,p1.z-p0.z);if(Math.hypot(p0.x-cx,p0.z-cz)>R+30)continue;
@@ -3224,6 +3309,9 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(const q of P.filter(q=>q.cat==='city')){const gates=q.realmCity?[0,1,2,3].map(k=>k*Math.PI/2):[...new Set(roads.filter(r=>r.a===q||r.b===q).map(r=>Math.round(Math.atan2(r.pts[r.a===q?0:r.pts.length-1].z-q.z,r.pts[r.a===q?0:r.pts.length-1].x-q.x)*4/Math.PI)*Math.PI/4))];
     for(const g of gates){const pts=[];for(let k=0;k<=8;k++){const r=q.r*(.08+.95*k/8);pts.push({x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r})}roads.push({a:q,kind:'street',pts,w:q.realmCity?6:5})}
     if(q.realmCity)for(const rf of [.45,.8]){const pts=[];for(let k=0;k<=48;k++){const an=k/48*TAU;pts.push({x:q.x+Math.cos(an)*q.r*rf,z:q.z+Math.sin(an)*q.r*rf})}roads.push({a:q,kind:'street',pts,w:4.5})}}
+  // World DB terrain layer: when the planet has DB roads, those are its roads (src/world/schema.ts Terrain.roads)
+  {const T=window.GG_WORLDDB&&GG_WORLDDB.terrainFor?GG_WORLDDB.terrainFor(w.id):null;if(T&&Array.isArray(T.roads)&&T.roads.length){roads.length=0;
+    for(const r of T.roads)if(!r.disabled&&r.pts&&r.pts.length>1)roads.push({a:null,b:null,kind:r.kind==='street'?'street':'road',pts:r.pts.map(p=>({x:p.x,z:p.z})),w:r.w,dbId:r.id})}}
   // a coarse mask so ground cover does not grow on roads
   const mask=new Set();for(const r of roads)for(let i=1;i<r.pts.length;i++){const p0=r.pts[i-1],p1=r.pts[i],L=Math.hypot(p1.x-p0.x,p1.z-p0.z),n=Math.ceil(L/2);for(let k=0;k<=n;k++){const x=p0.x+(p1.x-p0.x)*k/n,z=p0.z+(p1.z-p0.z)*k/n;
     for(let o=-r.w/2;o<=r.w/2;o+=2){const nx=-(p1.z-p0.z)/L,nz=(p1.x-p0.x)/L;mask.add(Math.round((x+nx*o)/2.5)*16384+Math.round((z+nz*o)/2.5))}}}
@@ -3234,7 +3322,7 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(let i=0;i<nodes.length;i++)if(adj[i].length<=1)for(let j=0;j<nodes.length;j++){if(i===j)continue;const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].z-nodes[j].z);if(d<40&&!adj[i].some(e=>e[0]===j)){adj[i].push([j,d]);adj[j].push([i,d])}}
   return w._roads={roads,mask,nodes,adj}}
 const onRoad=(w,x,z)=>!!(w._roads&&w._roads.mask.has(Math.round(x/2.5)*16384+Math.round(z/2.5)));
-function buildRoads(w){const R=planRoads(w);if(!w.hGrid)return;const mats={road:null,street:null};
+function buildRoads(w){const R=planRoads(w);w.roadMeshes=[];if(!w.hGrid)return;const mats={road:null,street:null};
   const mk=kind=>new THREE.MeshLambertMaterial({map:roadTexture(w,kind==='street'?'cobble':'dirt'),side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const groups={};for(const r of R.roads){const kind=r.kind==='street'?'street':'road';(groups[kind]||(groups[kind]={pos:[],uv:[],idx:[]}));const G2=groups[kind];
     const pts=[];for(let i=0;i<r.pts.length;i++){if(i){const a=r.pts[i-1],b=r.pts[i],L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/9);for(let k=1;k<n;k++)pts.push({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n})}pts.push(r.pts[i])}
@@ -3243,7 +3331,7 @@ function buildRoads(w){const R=planRoads(w);if(!w.hGrid)return;const mats={road:
       for(const s of [-1,1]){const x=p.x+nx*s*r.w/2,z=p.z+nz*s*r.w/2;G2.pos.push(x,hGridAt(w,x,z)+.22,-z);G2.uv.push(s<0?0:1,v)}
       if(i){const k=base+i*2;G2.idx.push(k-2,k-1,k,k-1,k+1,k)}})}
   for(const kind in groups){const G2=groups[kind],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G2.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(G2.uv,2));g.setIndex(G2.idx);
-    g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(G2.pos.length).fill(0).map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mk(kind));m.renderOrder=1;m.frustumCulled=false;G.ground.add(m)}}
+    g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(G2.pos.length).fill(0).map((_,i)=>i%3===1?1:0),3));const m=new THREE.Mesh(g,mk(kind));m.renderOrder=1;m.frustumCulled=false;m.userData.roadKind=kind;G.ground.add(m);(w.roadMeshes||(w.roadMeshes=[])).push(m)}}
 
 /* ---- city navigation grid from a top-down height render ---- */
 const NAV_HMAT=new THREE.ShaderMaterial({uniforms:{base:{value:0}},vertexShader:`uniform float base;varying float vH;
@@ -3340,6 +3428,14 @@ function tickRoute(dt){if(!route||groundMode!=='play')return;while(route.pts.len
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||groundMode!=='play'||!CH)return;const k=e.key.toLowerCase();
   if(k==='n'){if(!route)return toast('Set a route first: open the map (Codex › Realms or the Navigate window).');autoNav=!autoNav;if(!autoNav)keys.delete('w');mmLog(autoNav?`Auto-travel to ${route.label}. Press N or move to stop.`:'Auto-travel off.','sys')}
   else if(autoNav&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){autoNav=false}});
+/* ` (backquote): auto-travel to the waypoint you picked on the map, else the newest active one on this planet (the navigation
+   waypoint the guide, NPC directions and Navigate set first). Press again, or move, to stop. Follows roads like N. */
+addEventListener('keydown',e=>{if(e.code!=='Backquote'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||groundMode!=='play'||!CH||level!=='ground')return;e.preventDefault();
+  if(autoNav){autoNav=false;keys.delete('w');return mmLog('Auto-travel off.','sys')}
+  const here=wpHere(),sel=typeof wm!=='undefined'&&wm.sel?here.find(p=>p.id===wm.sel):null,pick=sel||here.filter(p=>p.nav).pop()||here[here.length-1];
+  if(!pick)return toast('No waypoint here yet. Place one on the map (Shift+M), or ask a townsperson for directions.');
+  if(Math.hypot(pick.x-play.x,pick.z-play.z)<8)return floatMsg(`You are already at ${pick.name}.`);
+  setRoute({x:pick.x,z:pick.z},pick.name);autoNav=true;mmLog(`Auto-travel to ${pick.name} (${fmt(Math.round(routeLen()))} m). Press \` or move to stop.`,'sys')});
 // the Navigate window: every settlement, dungeon, camp and landmark on this world
 function winNavigate(B){$('#gwTitle').textContent='Navigate';if(!groundWorld){B.innerHTML='<p class="gw-note">Land on a world first.</p>';return}
   const w=groundWorld,list=w.pois.map(q=>({q,d:Math.hypot(q.x-play.x,q.z-play.z)})).sort((a,b)=>a.d-b.d),cat=q=>q.dungeon?'Dungeon':q.cat==='city'?(q.capital?'Capital':'Town'):CATS[q.cat]||q.cat;
@@ -3497,10 +3593,10 @@ addEventListener('pointerout',e=>{if(tipEl&&(!e.relatedTarget||!tipEl.contains(e
 
 /* ---- inventory: paper doll, bag grid and resource list, all with icons ---- */
 let invSel=null;
-function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.entries(CH.inv.res).sort((a,b)=>b[1].units-a[1].units),gearSlots=['Helm','Shoulder','Chest','Main hand','Hands','Legs','Ring','Feet','Relic'];
-  const bag=CH.inv.items.filter(i=>!Object.values(CH.gear||{}).includes(i.id)),st=charStats();
+function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.entries(CH.inv.res).sort((a,b)=>b[1].units-a[1].units),gearSlots=['Helm','Shoulder','Chest','Main hand','Hands','Legs','Ring','Feet','Relic','Weapon 1','Weapon 2'];
+  const LO=loadout(),bag=CH.inv.items.filter(i=>!Object.values(CH.gear||{}).includes(i.id)&&i.id!==LO.w1&&i.id!==LO.w2),st=charStats();
   const slot=(it,lbl)=>`<button class="cp-slot${it&&it.tier?' t'+Math.min(8,it.tier):''}${it&&invSel===it.id?' sel':''}" ${it?`data-it="${it.id}" data-tip-k="item:${it.id}"${it.kind==='medicine'||it.kind==='food'?` draggable="true" data-drag="it:${esc(it.name)}"`:''}`:`data-tip-h="${esc(lbl||'Empty')}" data-tip="${lbl?'Nothing equipped.':'Empty bag slot.'}"`}>${it?icon(itemIcon(it),it.name):lbl?`<span class="cp-ghost">${GHOST_SLOT[lbl]?icon(GHOST_SLOT[lbl],''):esc(lbl)}</span>`:''}${it&&it.tier?`<em>T${it.tier}</em>`:''}</button>`;
-  B.innerHTML=`<div class="cp-inv"><section><h3>Equipped</h3><div class="cp-doll">${gearSlots.map(s=>`<div class="cp-dslot"><small>${s}</small>${slot(CH.inv.items.find(i=>i.id===CH.gear[s]),s)}</div>`).join('')}</div>
+  B.innerHTML=`<div class="cp-inv"><section><h3>Equipped</h3><div class="cp-doll">${gearSlots.map(s=>{const id=s==='Weapon 1'?LO.w1:s==='Weapon 2'?LO.w2:CH.gear[s],on=(s==='Weapon 1'||s==='Weapon 2')&&id&&id===CH.gear['Main hand'];return`<div class="cp-dslot${on?' on':''}"><small>${s}${on?' ●':''}</small>${slot(CH.inv.items.find(i=>i.id===id),s)}</div>`}).join('')}</div>
      <div class="cp-stats">${statRow('Level',st.level||combatLevel())}${statRow('Health',st.maxHp)}${statRow('Armour',st.def)}${statRow('Damage',st.dmg)}${st.cs?ggCombatRows(st.cs):''}${statRow('Gear tier',`T${gearTier()} ${tierName(gearTier())}`,tierColor(gearTier()))}${statRow('Credits',CH.credits.toLocaleString(),'var(--cpx-gold)')}</div></section>
    <section><h3>Bag <small>${bag.length} items</small></h3><div class="cp-bag">${bag.map(i=>slot(i)).join('')}${Array.from({length:Math.max(0,24-bag.length)},()=>slot(null)).join('')}</div>
      <div class="cp-actbar" id="invAct"></div></section>
@@ -3512,7 +3608,58 @@ function winInventory(B){$('#gwTitle').textContent='Inventory';const res=Object.
   B.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>toggleEquip(CH.inv.items.find(i=>i.id===b.dataset.eq)));
   B.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const it=CH.inv.items.find(i=>i.id===b.dataset.use);const st=charStats();const heal=Math.round(150+it.q*.6*(1+(skillMods(CH).heal||0)/100));
     CH.hp=Math.min(st.maxHp,CH.hp+heal);CH.inv.items=CH.inv.items.filter(i=>i!==it);invSel=null;if(it.kind==='medicine')gainXP('medical',60,'healing');toast(`Restored ${heal} health.`);markDirty();renderWin();renderHud()})}
-function toggleEquip(it){if(!it||!it.slot)return;if(CH.gear[it.slot]===it.id)delete CH.gear[it.slot];else CH.gear[it.slot]=it.id;markDirty();syncLook();if(play.model)swapPlayerModel();renderWin();renderHud()}
+function toggleEquip(it){if(!it||!it.slot)return;
+  // weapons go into the weapon set (Weapon 1, then Weapon 2) and the one equipped is the one in your hand ('Main hand')
+  if(it.slot==='Main hand'){const L=loadout();if(L.w1===it.id||L.w2===it.id){if(L.w1===it.id)L.w1=null;else L.w2=null;if(CH.gear['Main hand']===it.id){const o=L.w1||L.w2;if(o)CH.gear['Main hand']=o;else delete CH.gear['Main hand']}}
+    else{if(!L.w1)L.w1=it.id;else if(!L.w2)L.w2=it.id;else if(CH.gear['Main hand']===L.w2)L.w2=it.id;else L.w1=it.id;CH.gear['Main hand']=it.id}}
+  else if(CH.gear[it.slot]===it.id)delete CH.gear[it.slot];else CH.gear[it.slot]=it.id;markDirty();syncLook();if(play.model)swapPlayerModel();renderWin();renderHud()}
+/* ---- weapon set: Weapon 1 and Weapon 2 on the equipment page; X swaps by hand, and in a fight the set switches by itself to
+   the ranged weapon when the target is beyond 9 m and to the melee weapon inside 6 m (2.5 s between switches) ---- */
+function loadout(){if(!CH)return{w1:null,w2:null};if(!CH.loadout){CH.loadout={w1:CH.gear&&CH.gear['Main hand']||null,w2:null}}const L=CH.loadout,has=id=>id&&CH.inv.items.some(i=>i.id===id);if(!has(L.w1))L.w1=null;if(!has(L.w2))L.w2=null;return L}
+const isRangedItem=it=>!!it&&(!!it.gun||/bow|rifle|pistol|carbine|crossbow|blaster|sniper|launcher|staff|wand/i.test(it.name||''));
+let wpnSwapAt=-1e9;
+function swapWeapon(toId,why){if(!toId||CH.gear['Main hand']===toId)return false;const it=CH.inv.items.find(i=>i.id===toId);if(!it)return false;
+  CH.gear['Main hand']=toId;wpnSwapAt=performance.now();markDirty();syncLook();if(play.model)swapPlayerModel();renderHud();if(!$('#gwin').hidden)renderWin();floatMsg(`${why||'Weapon'}: ${it.name}`);return true}
+function tickWeaponSet(){if(!CH||groundMode!=='play'||!combat.p||combat.p.dead)return;const L=loadout();if(!L.w1||!L.w2||performance.now()-wpnSwapAt<2500)return;
+  const a=CH.inv.items.find(i=>i.id===L.w1),b=CH.inv.items.find(i=>i.id===L.w2);if(!a||!b||isRangedItem(a)===isRangedItem(b))return;
+  const rng=isRangedItem(a)?a:b,mel=rng===a?b:a,d=Math.hypot(combat.p.x-play.x,combat.p.z-play.z),cur=CH.gear['Main hand'];
+  if(d>9&&cur!==rng.id)swapWeapon(rng.id,'Ranged');else if(d<6&&cur!==mel.id)swapWeapon(mel.id,'Melee')}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='x'||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||groundMode!=='play'||!CH||play.mount)return;
+  const L=loadout();if(!L.w1||!L.w2)return toast('Put a second weapon in Weapon 2 (Inventory, I) to swap weapons with X.');swapWeapon(CH.gear['Main hand']===L.w1?L.w2:L.w1,'Swapped to')});
+/* ---- tab targeting: Tab picks the enemy you are facing first (nearest within a 60 degree cone), then the rest by distance;
+   pressing Tab again within 4 s rotates through that list, Shift+Tab goes back. Auto-target: when your target dies, or an
+   enemy hits you while you have none, the nearest enemy in front of you (25 m) is selected and attacked. ---- */
+const tabState={list:[],i:-1,at:-1e9};
+function hostilesAround(r){const w=groundWorld,out=[];if(!w)return out;const yaw=play.camYaw??play.yaw??0,fx=-Math.sin(yaw),fz=Math.cos(yaw);
+  for(const [i] of npcToons){const p=w.placements[i];if(!p||!p.g||p.g.kind==='friendly'||p.dead)continue;const dx=p.x-play.x,dz=p.z-play.z,d=Math.hypot(dx,dz);if(d>r)continue;
+    const dot=d>0?(dx*fx+dz*fz)/d:1;out.push({i,p,d,front:dot>.5,score:d+(dot>.5?0:1000)})}
+  return out.sort((a,b)=>a.score-b.score)}
+function tabCycle(dir,auto){const now=performance.now(),r=auto?25:45;let L=tabState.list.filter(c=>!c.p.dead&&Math.hypot(c.p.x-play.x,c.p.z-play.z)<=r);
+  if(auto||now-tabState.at>4000||!L.length){L=hostilesAround(r);tabState.i=-1}
+  tabState.list=L;tabState.at=now;if(!L.length){if(!auto)floatMsg('No enemies in range');return false}
+  let n=(tabState.i+(dir<0?-1:1)+L.length)%L.length;if(L.length>1&&combat.p&&L[n].p===combat.p)n=(n+(dir<0?-1:1)+L.length)%L.length;tabState.i=n;
+  selectPlacement(L[n].i);startAttack(L[n].p);return true}
+let autoTgtT=0,lastHp=null,lastFoughtAt=-1e9;
+function tickAutoTarget(dt){if(!CH||groundMode!=='play'||play.mount||(typeof rts!=='undefined'&&rts.on))return;
+  if(combat.p&&!combat.p.dead)lastFoughtAt=performance.now();
+  const hit=lastHp!=null&&CH.hp<lastHp;lastHp=CH.hp;if((autoTgtT-=dt)>0&&!hit)return;autoTgtT=.4;
+  const none=!combat.p||combat.p.dead;if(!none)return;
+  if(hit||performance.now()-lastFoughtAt<3000)tabCycle(1,true)}
+/* ---- target highlight (27 Dec): in play the selection ring follows the creature you are fighting (it used to sit on the
+   creature's spawn point): a red ring on the ground sized to the creature, pulsing, and a chevron over its head. A friendly
+   or a place keeps the old white ring. ---- */
+const tgtFx=new THREE.Group();tgtFx.name='target-fx';tgtFx.visible=false;
+{const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=6;
+  const inner=new THREE.Mesh(new THREE.RingGeometry(.55,.62,48),new THREE.MeshBasicMaterial({color:0xffb070,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));inner.rotation.x=-Math.PI/2;inner.renderOrder=6;
+  const chev=new THREE.Mesh(new THREE.ConeGeometry(.22,.38,3),new THREE.MeshBasicMaterial({color:0xff5040,depthTest:false,transparent:true}));chev.rotation.x=Math.PI;chev.renderOrder=7;
+  tgtFx.add(ring,inner,chev);tgtFx.userData={ring,inner,chev}}
+function tickTargetFx(){if(!tgtFx.parent&&G.ground)G.ground.add(tgtFx);const p=combat.p,on=!!(p&&!p.dead&&groundMode==='play'&&groundWorld);tgtFx.visible=on;if(!on)return;
+  const i=groundWorld.placements.indexOf(p),obj=npcToons.get(i),u=obj&&obj.userData,x=u&&u.pos?u.pos.x:p.x,z=u&&u.pos?u.pos.z:p.z;
+  let r=1,h=2;if(obj){if(!u._tfx){const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new V3());u._tfx={r:Math.max(.7,Math.min(8,Math.max(sz.x,sz.z)*.6)),h:Math.max(1,Math.min(20,sz.y))}}r=u._tfx.r;h=u._tfx.h}
+  const t=performance.now()/1000,k=1+Math.sin(t*5)*.05,F=tgtFx.userData,gy=groundH(groundWorld,x,z);
+  tgtFx.position.set(x,gy+.08,-z);F.ring.scale.setScalar(r*k);F.inner.scale.setScalar(r*(1.08-.08*k));F.chev.position.set(0,h+.6+Math.sin(t*3)*.12,0);F.chev.rotation.y=t*1.5;
+  if(selMarker&&selPlacement===p)selMarker.visible=false}
+{const _gtw=gameTick;gameTick=function(dt){_gtw(dt);try{tickAutoTarget(dt);tickWeaponSet();tickTargetFx()}catch(e){}}}
 
 /* ---- crafting station: schematic list, ingredient slots, quality forecast, assemble sequence ---- */
 let craftSel=null,crafting=null;
@@ -3875,7 +4022,10 @@ function waterDepth(w,x,z){const G2=w&&w.surfGrid;if(!G2||!w.waterLv||!G2.water)
 /* ---------------- trainers: the six starting trainers in every city, elite trainers in each planet's two largest ---------------- */
 function addTrainers(w){if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
   cities.forEach((q,ci)=>{const list=ci<2?starts.concat(elites.filter((_,i)=>i%2===ci)):starts,R=Math.min(70,Math.max(24,q.r*.18)),off=(strHash(q.name)%628)/100;
-    list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})})})}
+    list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})});
+    // the class trainers: an inner ring, one per class, each teaching every profession that fits the class
+    const cl=Object.keys(CLASS_TRAINS).filter(c=>CLASS[c]),R2=Math.max(14,R-9);
+    cl.forEach((c,k)=>{const a=off+.3+k/cl.length*TAU;w.placements.push({t:'trainer_class_'+c,k:'npc',x:q.x+Math.cos(a)*R2,z:q.z+Math.sin(a)*R2,trainer:CLASS_TRAINS[c][0],trains:CLASS_TRAINS[c].slice(),classTrainer:c})})})}
 
 /* ================= Grudge Realms: the nine Warlords zones as planets (objectstore api/v1 warlords-zones.json) ================= */
 // new surface palettes for the realm biomes
@@ -4125,6 +4275,39 @@ function groundMaterial(w,geo,pa){const B=planetBiomes(w).slice(0,4),n=pa.count,
        float d=vBw.x*gl(gd0,gm0,uv)+vBw.y*gl(gd1,gm1,uv*1.07)+vBw.z*gl(gd2,gm2,uv*.93)+vBw.w*gl(gd3,gm3,uv*1.13);float s=vBw.x+vBw.y+vBw.z+vBw.w;d=s>0.?d/s:1.;
        diffuseColor.rgb*=mix(1.,clamp(.45+.55*d,.55,1.4),f*.75);}`)};
   return m}
+/* ---- textured ground (27 Dec): real ground textures with normal maps near the camera. Each of the planet's four biome
+   slots gets a texture set (Poly Haven, CC0: rocky terrain, river stones, sand, forest floor, forest mud; snow made from the
+   sand grain), blended by the same biome weights as the colours; albedo is tinted to the biome palette so the far ground
+   and the near ground agree, and the normal map gives the surface relief. Fades out from 70 m to 360 m. ---- */
+const TERRAIN_SET={ice:'snow',desert:'sand',glass:'sand',tropical:'sand',badlands:'rock',volcanic:'rock',red:'stones',storm:'stones',forest:'forest',jungle:'forest',abyss:'mud',swamp:'mud',
+  temperate:'forest',grass:'forest',ethereal:'forest'};
+const TERRAIN_MEAN={rock:[.313,.307,.11],stones:[.427,.368,.275],sand:[.552,.424,.328],forest:[.631,.502,.343],mud:[.209,.143,.074],snow:[.819,.851,.894]};
+const TERRAIN_TEX={};
+function terrainTex(set,kind){const k=set+'_'+kind;if(TERRAIN_TEX[k])return TERRAIN_TEX[k];const t=new THREE.TextureLoader().load('kits/terrain/'+k+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t._keep=true;return TERRAIN_TEX[k]=t}
+{const _gm=groundMaterial;groundMaterial=function(w,geo,pa){const m=_gm(w,geo,pa);if(/[?&]notex\b/.test(location.search))return m;
+  const B=planetBiomes(w).slice(0,4),U={};for(let k=0;k<4;k++){const b=B[k]||B[0],set=TERRAIN_SET[b.key]||(b.land==='mountains'?'rock':'stones');
+    U['tc'+k]={value:terrainTex(set,'c')};U['tn'+k]={value:terrainTex(set,'n')};U['tm'+k]={value:new THREE.Vector3(...TERRAIN_MEAN[set])}}
+  const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);Object.assign(sh.uniforms,U);for(let k=0;k<4;k++)sh.uniforms['gm'+k]={value:0}; /* the old crackle detail is replaced by the real textures */
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGN;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvGN=objectNormal;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D tc0,tc1,tc2,tc3,tn0,tn1,tn2,tn3;uniform vec3 tm0,tm1,tm2,tm3;varying vec3 vGN;
+vec4 gtW(vec4 b){return b/max(1e-3,b.x+b.y+b.z+b.w);}
+float gtF(float d){return 1.-smoothstep(70.,360.,d);}`)
+      .replace('#include <map_fragment>',`#include <map_fragment>
+      {float f2=gtF(vGD);if(f2>0.){vec2 u=vGX/5.5;vec4 bw=gtW(vBw);
+        vec3 c0=texture2D(tc0,u).rgb,c1=texture2D(tc1,u*1.07).rgb,c2=texture2D(tc2,u*.93).rgb,c3=texture2D(tc3,u*1.13).rgb;
+        vec3 rel=bw.x*c0/max(tm0,vec3(.05))+bw.y*c1/max(tm1,vec3(.05))+bw.z*c2/max(tm2,vec3(.05))+bw.w*c3/max(tm3,vec3(.05));
+        vec3 raw=bw.x*c0+bw.y*c1+bw.z*c2+bw.w*c3,mean=bw.x*tm0+bw.y*tm1+bw.z*tm2+bw.w*tm3;
+        float L=dot(diffuseColor.rgb,vec3(.299,.587,.114)),Lm=max(.04,dot(mean,vec3(.299,.587,.114)));
+        vec3 tinted=diffuseColor.rgb*mix(vec3(1.),clamp(rel,0.,2.2),.85);vec3 real=raw*(L/Lm);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(tinted,real,.3),f2);}}`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {float f2=gtF(vGD);if(f2>0.){vec2 u=vGX/5.5;vec4 bw=gtW(vBw);
+        vec3 tn=bw.x*(texture2D(tn0,u).xyz*2.-1.)+bw.y*(texture2D(tn1,u*1.07).xyz*2.-1.)+bw.z*(texture2D(tn2,u*.93).xyz*2.-1.)+bw.w*(texture2D(tn3,u*1.13).xyz*2.-1.);
+        tn.xy*=1.15;tn=normalize(tn);vec3 N=normalize(vGN),T=normalize(vec3(1.,0.,0.)-N*N.x),Bt=cross(T,N);
+        vec3 vn=normalize((viewMatrix*vec4(normalize(T*tn.x+Bt*tn.y+N*tn.z),0.)).xyz);normal=normalize(mix(normal,vn,f2));}}`)};
+  const key=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>key()+'|gtex';m.needsUpdate=true;return m}}
 // hoth: the ice world SWG players remember, generated like the realms
 const HOTH={id:'hoth',name:'Rimehold',kit:'castle',globe:'ice',diff:[4,8],faction:'crusade',regions:UNIQUE_BIOMES.hoth,capital:{name:'Frosthold Base',race:'human',sub:'Insurgent Outpost · Ice Fields'},res:['Ice crystals','Snowstrider hide','Frozen ore'],
   desc:'Frozen world on the rim; the rebels dug Frosthold Base into its glaciers.',lore:'Nothing lives easily on Rimehold. Frost apes hunt the ice caves, snowstriders run the plains, and the shield generator at Frosthold Base hums day and night against the storms.',
@@ -4820,14 +5003,81 @@ function stopGather(msg){if(!gather)return;gather=null;if(msg)floatMsg(msg);if(t
 function tickGather(dt){const g=gather;if(Math.hypot(play.x-g.x,play.z-g.z)>1.5)return stopGather('You moved, so gathering stopped');
   g.t+=dt;if(g.t<3)return;g.t=0;const n=g.n,m=skillMods(CH);let left=nodeLeft(n);if(left<=0)return stopGather('The node is spent.');
   let units=Math.max(1,Math.round(n.c/12*(1+(m.survey||0)/40)*(1+Math.random()*.8)));if(Math.random()<.06){units*=2;floatMsg('A rich pocket!')}
-  units=Math.min(units,left);left-=units;addRes(n.r,units);gainXP('surveying',Math.round(4+n.c/8),'');floatMsg(`+${units} ${n.r.n}`);
+  units=Math.min(units,left);left-=units;addRes(n.r,units);dispatchEvent(new CustomEvent('gg:act',{detail:{k:'gather'}}));gainXP('surveying',Math.round(4+n.c/8),'');floatMsg(`+${units} ${n.r.n}`);
   vfxEmit('impacts',n.x,groundH(groundWorld,n.x,n.z)+n.h*.5,n.z,6,{color:NODE_KIND[n.kind].glow||'#d8c8a8',scale:.6});
   const st={left,until:left<=0?Date.now()+NODE_REGROW:0};nodeState.set(n.id,st);if(typeof room!=='undefined'&&room)room.emit('node',{id:n.id,left,until:st.until}).catch(()=>{});
   if(left<=0){const o=nodeLive.get(n.id);if(o){nodeG.remove(o);nodeDispose(o);nodeLive.delete(n.id)}stopGather(`You exhausted the ${NODE_KIND[n.kind].name.toLowerCase()}.`)}}
 // R gathers; the prompt sits above the action bar
 {const t=document.createElement('div');t.id='nodeTip';t.hidden=true;t.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:rgba(12,14,18,.82);color:#f1e6c8;font:600 13px system-ui,sans-serif;border:1px solid rgba(240,200,120,.45);pointer-events:none;z-index:30';document.body.append(t)}
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat)return;if(e.key.toLowerCase()!=='r'||level!=='ground'||groundMode!=='play'||!CH)return;if(gather)stopGather('Stopped gathering.');else startGather()});
+
+/* ---- harvest look (KayKit Resource Bits + RPG Tools Bits, CC0, Kay Lousberg; kits/nodes/resbits.js from tools/resbits_build.mjs)
+   Every node shows what it yields: an ore pile in the metal's colour at a mineral deposit, cut logs or fibre at a flora patch,
+   a salvage pile and barrels left by an old tap at gas and geothermal vents, a bucket at a spring. The pile shrinks as the node
+   is worked. While you gather, the right tool is in your hand (pickaxe, knife, wrench, bucket) and your weapon is put away. */
+const RB_PROTO={};let rbLoad=null;
+const RB_H={rb_copper:.42,rb_iron:.42,rb_silver:.42,rb_gold:.42,rb_copper_l:.5,rb_iron_l:.5,rb_silver_l:.5,rb_gold_l:.5,rb_stone_l:.7,rb_stone_s:.35,rb_logs:.85,rb_log:.42,rb_parts:.6,rb_parts_s:.35,rb_fuel:1.05,rb_fibre:.4,
+  tool_pickaxe:.78,tool_axe:.7,tool_shovel:1.1,tool_bucket:.34,tool_wrench:.32,tool_knife:.3,tool_hammer:.36,tool_saw:.62,tool_lantern:.36,tool_torch:.56};
+function loadResBits(){if(rbLoad)return rbLoad;
+  return rbLoad=loadScript('kits/nodes/resbits.js').then(()=>new Promise(res=>{const b64=window.GRUDGE_RESBITS;if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_RESBITS;
+    new THREE.GLTFLoader().parse(buf.buffer,'',g=>{g.scene.updateMatrixWorld(true);for(const n of [...g.scene.children]){if(!/^(rb|tool)_/.test(n.name))continue;
+      const box=new THREE.Box3().setFromObject(n),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),h=Math.max(1e-3,/^tool_/.test(n.name)?Math.max(sz.x,sz.y,sz.z):sz.y),wrap=new THREE.Group(),inner=n.clone(true);
+      // piles stand on y=0; tools are centred on their grip (a quarter of the way up the longest axis)
+      inner.position.sub(/^tool_/.test(n.name)?c:new THREE.Vector3(c.x,box.min.y,c.z));inner.position.divideScalar(h);inner.scale.multiplyScalar(1/h);wrap.add(inner);
+      wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;const m=o.material;if(m&&'metalness' in m){m.metalness=Math.min(m.metalness,.35);m.roughness=Math.max(m.roughness,.55);if(m.map)m.map.encoding=THREE.LinearEncoding}}});
+      wrap.userData.long=sz.y>=sz.x&&sz.y>=sz.z?'y':sz.x>=sz.z?'x':'z';RB_PROTO[n.name]=wrap}res()},e=>{console.warn('resbits',e);res()})})).catch(e=>console.warn('resbits',e))}
+// which pile a node shows: by node kind, and for minerals by the resource's own name and class
+function rbFor(n){const nm=((n.r&&n.r.n)||'')+' '+((n.r&&n.r.c)||'');
+  if(n.kind===6){const m=/copper|bronze|brass|conductive/i.test(nm)?'copper':/gold|precious/i.test(nm)?'gold':/silver|alumin|titan|platin|chrom|non-ferrous|carbonate/i.test(nm)?'silver':/iron|steel|ferrous|ore/i.test(nm)?'iron':null;
+    return m?[n.h>1.8?'rb_'+m+'_l':'rb_'+m,'rb_stone_s']:['rb_stone_l','rb_stone_s']}
+  if(n.kind===3)return /wood|timber|tree|log/i.test(nm)?['rb_logs']:['rb_fibre'];
+  if(n.kind===2)return ['rb_stone_s'];
+  if(n.kind===4||n.kind===5)return ['rb_parts_s','rb_fuel'];
+  if(n.kind===7)return ['tool_bucket'];return []}
+function rbDress(o,n){if(o.userData.rb)return;const ids=rbFor(n);if(!ids.length||!ids.every(id=>RB_PROTO[id]))return;
+  const R=mulberry(strHash(n.id+':rb')),grp=new THREE.Group();grp.name='harvest-yield';
+  ids.forEach((id,i)=>{const p=RB_PROTO[id].clone(true),hh=RB_H[id]||.4,a=R()*TAU,r=.55+R()*.35+i*.25;p.scale.setScalar(hh/n.h);
+    // the parent node is scaled by n.h, so offsets are in node units; set the pile just off the rock's foot
+    p.position.set(Math.cos(a)*r,.02,Math.sin(a)*r);p.rotation.y=R()*TAU;if(id==='tool_bucket'){p.rotation.z=R()<.5?Math.PI/2:0;p.position.y=R()<.5?hh/2/n.h:.02}grp.add(p)});
+  o.add(grp);o.userData.rb=grp;rbShrink(o,n)}
+/* mining camps: the bigger mineral deposits get a worked look from loafbrr's Mines kit (CC0, kits/mines.js): a timber lamp
+   post, an ore cart and a pickaxe left against the rock. Deterministic per node. */
+const MN_PROTO={};let mnLoad=null;const MN_H={mn_WoodPost:3.1,mn_Cart_1:1.1,mn_Cart_2:1.1,mn_PickAxe:.8,mn_Shovel:1.1,mn_Bucket:.4,mn_Rocks_3:.6,mn_Rocks_5:.5,mn_Dynamit:.3,mn_Blockade:1,mn_Rail:.2,mn_Post_1:3,mn_Post_2:3};
+function loadMines(){if(mnLoad)return mnLoad;
+  return mnLoad=loadScript('kits/mines.js').then(()=>new Promise(res=>{const b64=window.GRUDGE_MINES;if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_MINES;
+    new THREE.GLTFLoader().parse(buf.buffer,'',g=>{g.scene.updateMatrixWorld(true);for(const n of [...g.scene.children]){if(!/^mn_/.test(n.name))continue;
+      const box=new THREE.Box3().setFromObject(n),c=box.getCenter(new THREE.Vector3()),h=Math.max(1e-3,box.max.y-box.min.y),wrap=new THREE.Group(),inner=n.clone(true);
+      inner.position.sub(new THREE.Vector3(c.x,box.min.y,c.z));inner.position.divideScalar(h);inner.scale.multiplyScalar(1/h);wrap.add(inner);
+      wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;const m=o.material;if(m&&'metalness' in m){m.metalness=Math.min(m.metalness,.3);m.roughness=Math.max(m.roughness,.6)}}});MN_PROTO[n.name]=wrap}
+      window.GG_MINES=MN_PROTO;res()},e=>{console.warn('mines',e);res()})})).catch(e=>console.warn('mines',e))}
+function mnCamp(o,n){if(o.userData.mn||n.kind!==6)return;const R=mulberry(strHash(n.id+':mn'));if(R()>.4)return;
+  const ids=['mn_WoodPost',R()<.5?'mn_Cart_1':'mn_Cart_2','mn_PickAxe'];if(!ids.every(id=>MN_PROTO[id]))return;const grp=new THREE.Group();grp.name='mining-camp';
+  ids.forEach((id,i)=>{const p=MN_PROTO[id].clone(true),a=R()*TAU,r=1.4+i*.5+R()*.6;p.scale.setScalar((MN_H[id]||1)/n.h);p.position.set(Math.cos(a)*r,0,Math.sin(a)*r);p.rotation.y=R()*TAU;
+    if(id==='mn_PickAxe'){p.position.set(Math.cos(a)*.85,0,Math.sin(a)*.85);p.rotation.z=.35}grp.add(p)});
+  o.add(grp);o.userData.mn=grp}
+function rbShrink(o,n){const g=o.userData.rb;if(!g)return;const f=Math.max(.25,nodeLeft(n)/Math.max(1,n.cap));g.scale.setScalar(.45+.55*f)}
+const GATHER_TOOL={Mining:'tool_pickaxe',Extracting:'tool_wrench',Harvesting:'tool_knife',Siphoning:'tool_wrench',Tapping:'tool_wrench',Collecting:'tool_bucket'};
+function toolOn(id){const m=play.model;if(!m||!RB_PROTO[id])return;toolOff();let hand=m.getObjectByName('R_hand_container');if(!hand)m.traverse(o=>{if(!hand&&o.isBone&&/(Bip001[ _]R[ _]Hand|mixamorig:?RightHand|^RightHand|hand[._]?r)$/i.test(o.name))hand=o});if(!hand)return;
+  const t=RB_PROTO[id].clone(true),len=RB_H[id]||.5;t.userData.isTool=true;m.updateMatrixWorld(true);
+  const hb=hand.parent||hand,fa=hb.parent||hb,a=new THREE.Vector3(),b=new THREE.Vector3();fa.getWorldPosition(a);hb.getWorldPosition(b);
+  const along=b.sub(a).normalize();if(!isFinite(along.x)||along.lengthSq()<.5)along.set(-1,0,0);
+  const up=new THREE.Vector3(0,1,0).addScaledVector(along,-along.y).normalize(),side=new THREE.Vector3().crossVectors(along,up);
+  // the tool's long axis comes out of the fist (up, across the forearm), the business end ahead
+  const L=RB_PROTO[id].userData.long,basis=L==='y'?[side,up,along]:L==='x'?[up,along,side]:[along,side,up];
+  const qw=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(basis[0],basis[1],basis[2])),hq=new THREE.Quaternion();hand.getWorldQuaternion(hq);
+  t.quaternion.copy(hq.invert().multiply(qw));const ws=new THREE.Vector3();hand.getWorldScale(ws);t.scale.setScalar(len/Math.max(1e-4,ws.x));
+  const off=new THREE.Vector3(0,len*.22,0).applyQuaternion(t.quaternion).divideScalar(Math.max(1e-4,ws.x));t.position.copy(off);hand.add(t);
+  const hid=[];m.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.isTool&&!(o.parent&&o.parent.userData&&o.parent.userData.isTool)){const s=typeof toonSlot==='function'?toonSlot(o.name):null;if((s&&(s.slot.startsWith('weapon_')||s.slot==='shield'))||o.userData.isGunPart){o.visible=false;hid.push(o)}}});
+  m.userData.toolObj=t;m.userData.toolHid=hid}
+function toolOff(){const m=play.model;if(!m||!m.userData.toolObj)return;const t=m.userData.toolObj;t.parent&&t.parent.remove(t);for(const o of m.userData.toolHid||[])o.visible=true;m.userData.toolObj=null;m.userData.toolHid=null}
+{const _nm=nodeMesh;nodeMesh=function(n){const o=_nm(n);if(o){loadResBits().then(()=>rbDress(o,n));if(n.kind===6)loadMines().then(()=>mnCamp(o,n))}return o}}
+{const _sg=startGather;startGather=function(){_sg.apply(this,arguments);if(gather){const id=GATHER_TOOL[NODE_KIND[gather.n.kind].verb];if(id)loadResBits().then(()=>{if(gather)toolOn(id)})}}}
+{const _st=stopGather;stopGather=function(){toolOff();return _st.apply(this,arguments)}}
+{const _tg=tickGather;tickGather=function(dt){_tg(dt);if(gather){const o=nodeLive.get(gather.n.id);if(o)rbShrink(o,gather.n)}}}
+// nodes stand on whatever ground is under them now (the detail terrain round the player is finer than when they spawned)
+{let rt=0;const _tn=tickNodes;tickNodes=function(dt){_tn(dt);if((rt-=dt)>0)return;rt=1;const w=groundWorld;if(!w)return;for(const o of nodeLive.values()){const n=o.userData.node;o.position.y=groundH(w,n.x,n.z)-.08*n.h}}}
 {const _gt=gameTick;gameTick=function(dt){_gt(dt);tickNodes(dt)}}
+window.GG_NODES={live:()=>[...nodeLive.values()].map(o=>o.userData.node)};
 {const _xp=exitPlay;exitPlay=function(){gather=null;nodesClear();const t=$('#nodeTip');if(t)t.hidden=true;return _xp.apply(this,arguments)}}
 
 /* ================= Glow whales v2 and the light-speed jump =================
@@ -5012,13 +5262,25 @@ function buildPads(w){const cell=EXT/(TERRAIN_RES[quality]||288),bins=new Map();
     const b0x=Math.floor((p.x-pad.outer)/512),b1x=Math.floor((p.x+pad.outer)/512),b0z=Math.floor((p.z-pad.outer)/512),b1z=Math.floor((p.z+pad.outer)/512);
     for(let bx=b0x;bx<=b1x;bx++)for(let bz=b0z;bz<=b1z;bz++){const k=bx+','+bz;(bins.get(k)||bins.set(k,[]).get(k)).push(pad)}}
   w._pads=bins;return n}
-{const _gh=groundH;groundH=function(w,x,z){
+{const _gh=groundH;
+/* the full-detail terrain function: noise + SWG height samples + town plateaus + building pads, never the coarse mesh.
+   src/terrain/detail.ts samples it (plus road beds and micro relief) for the patch round the player. */
+/* building pad at (x,z): weight k (1 on the pad, easing to 0 at its outer ring) and the pad's level */
+padAt=function(w,x,z){const B=w&&w._pads;if(!B)return null;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return null;
+  let best=0,bh=0;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
+  return best>0?{k:best,base:bh}:null};
+groundRaw=function(w,x,z){const h=_gh(w,x,z);const B=w&&w._pads;if(!B)return h;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return h;
+  let best=0,bh=h;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
+  return h+(bh-h)*best};
+groundH=function(w,x,z){
   if(w&&w.floorAt){const f=w.floorAt(x,z);if(f!=null)return f} // generated building floors win over the terrain grid
   if(w&&w.hGrid)return hGridAt(w,x,z);
   const h=_gh(w,x,z);const B=w&&w._pads;if(!B)return h;const a=B.get(Math.floor(x/512)+','+Math.floor(z/512));if(!a)return h;
   let best=0,bh=h;for(const p of a){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.outer)continue;const k=d<=p.inner?1:1-smooth(p.inner,p.outer,d);if(k>best){best=k;bh=p.base}}
   return h+(bh-h)*best}}
-{const _hg=hGridAt;hGridAt=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);return _hg(w,x,z)}}
+{const _hg=hGridAt;hGridCoarse=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);return _hg(w,x,z)};
+  // inside the detail patch (src/terrain/detail.ts) heights come from its 2.5 m grid; outside, from the coarse mesh
+  hGridAt=function(w,x,z){if(!w.hGrid)return groundH(w,x,z);const D=w.detail;if(D&&D.ready){const h=D.sample(x,z);if(h!==null)return h}return _hg(w,x,z)}}
 {const _bg=buildGround;buildGround=function(w){if(groundWorld===w)return _bg(w);
   w.hGrid=null;w._pads=null;indexPois(w);w._padRaw=(x,z)=>groundH(w,x,z);buildPads(w);
   const r=_bg(w);w._meshH=true;return r}}
@@ -5485,11 +5747,13 @@ window.GG_BRIDGE={
   fn:{startGather:()=>typeof startGather==='function'&&startGather(),harvestCorpse:(p,k)=>harvestCorpse(p,k),addBuff:(...a)=>addBuff(...a),setWaypoint:(x,z,l)=>setWaypoint(x,z,l),
     nearTravel:()=>nearTravel(),travelPoints:w=>travelPoints(w),setVendor:n=>{vendorName=n},combatLevel:()=>combatLevel(),hamMax:()=>hamMax(),selectPlacement:i=>selectPlacement(i),mmHud:()=>mmHud(),
     setMissionTerminal:t=>{missionTerminal=t;boardSalt=0},addTerminal:(k,x,z,r,y,c)=>addTerminalAt(k,x,z,r,y,c),protoHash:k=>protoHash(k),hasKit:k=>!!kitProtoCache[k],npcStrike:(p,u)=>npcStrike(p,u),npcCallPack:(c,p,r)=>npcCallPack(c,p,r),isNight:()=>isNight(),
-    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
+    standing:f=>standing(f),creatureFaction:cat=>CREATURE_FACTION[cat],mmLog:(m,k)=>mmLog(m,k||'combat'),toonOneShot:(o,k)=>toonOneShot(o,k),incapacitated:()=>!CH||CH.hp<=0,kitSync:k=>kitSync(k),toonMaterial:(m,g)=>toonMaterial(m,g),mountDef:id=>MOUNTS[id]||null,gameHour:()=>gameHour(),groundRaw:(w,x,z)=>groundRaw(w,x,z),planetBiomes:w=>planetBiomes(w),vfx:(k,x,y,z,n,o)=>{if(typeof vfxEmit==='function')vfxEmit(k,x,y,z,n,o)},combatTarget:()=>{const p=combat.p;if(!p||!groundWorld)return null;const o=npcToons.get(groundWorld.placements.indexOf(p));return{p,u:o&&o.userData}},hurtPlayer:(dm,msg)=>{if(!CH||CH.hp<=0)return;CH.hp-=Math.max(1,Math.round(dm));if(msg)floatMsg(msg);if(play.model&&Math.random()<.3)toonOneShot(play.model,'hit');renderHud();if(CH.hp<=0)incapacitate()},trainsOf:p=>trainsOf(p),openTraining:pid=>openTraining(pid),trainingFor:pid=>{const P=PROF[pid],b=nextBoxIn(pid),st=b&&CH?boxState(b):null;return{id:pid,name:P?P.name:pid,elite:P?!P.start:false,next:b?{id:b.id,name:b.name,xp:b.xp,xpType:xpName(b.xpType),have:CH?(CH.xp[b.xpType]||0):0,cr:b.cr,pts:b.pts,can:!!(st&&st.can),reqOk:!!(st&&st.reqOk),needs:b&&st&&!st.reqOk?b.req.filter(r=>!hasBox(r)).map(r=>BOXES[r]?BOXES[r].name+' ('+PROF[BOXES[r].prof].name+')':r):[],xpOk:!!(st&&st.xpOk),crOk:!!(st&&st.crOk),ptsOk:!!(st&&st.ptsOk)}:null,done:!b}},classTrains:c=>(CLASS_TRAINS[c]||[]).slice(),className:c=>(CLASS[c]||{}).name||c,planetLore:(w,x,z)=>{const fid=(w.faction||(typeof PLANET_FACTION!=='undefined'&&PLANET_FACTION[w.id]))||'',F=FACTION[fid]||{},L=FACTION_LORE[fid]||{},q=nearestPoi(w,x,z);
+  return{planet:(typeof planetName==='function'?planetName(w):w.name),desc:w.desc||'',lore:w.lore||'',faction:{id:fid,name:F.name||fid,emblem:L.emblem||'',lore:L.lore||''},
+    town:q?{name:q.name,cat:q.cat,lore:q.lore||'',sub:q.sub||''}:null,landmarks:(w.landmarks||[]).slice(0,3),camps:(w.camps||[]).slice(0,3)}},unregisterMaterial:m=>{if(typeof PBR!=='undefined'&&PBR.mats)PBR.mats.delete(m)},padAt:(w,x,z)=>padAt(w,x,z),hGridCoarse:(w,x,z)=>hGridCoarse(w,x,z),planRoads:w=>planRoads(w),groundMaterial:(w,geo,pa)=>groundMaterial(w,geo,pa),roadTexture:(w,k)=>roadTexture(w,k),fbm:(x,y,z,s,o)=>fbm(x,y,z,s,o),biomeAt:(w,x,z)=>biomeAt(w,x,z),biomeWeights:(w,x,z)=>biomeWeights(w,x,z),citySpot:(w,q,re,seed)=>citySpot(w,q,re,seed)},
   get GD(){return GD},get RACE(){return RACE},get CLASS(){return CLASS},get FACTION(){return FACTION},get WORLDS(){return WORLDS},get PLANET_FACTION(){return PLANET_FACTION},planetName:w=>planetName(w),nearestPoi:(w,x,z)=>nearestPoi(w,x,z),
   groundH:(w,x,z)=>groundH(w,x,z),waterDepth:(w,x,z)=>waterDepth(w,x,z),toast:m=>toast(m),floatMsg:m=>floatMsg(m),
   wrap(name,make){const W={updatePlay:()=>{updatePlay=make(updatePlay)},gameTick:()=>{gameTick=make(gameTick)},buildGround:()=>{buildGround=make(buildGround)},
-      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},dailyRoute:()=>{dailyRoute=make(dailyRoute)},navPath:()=>{navPath=make(navPath)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
+      applyKits:()=>{applyKits=make(applyKits)},makeMountObj:()=>{makeMountObj=make(makeMountObj)},rideUpdate:()=>{rideUpdate=make(rideUpdate)},playCharacter:()=>{playCharacter=make(playCharacter)},thinkCreature:()=>{thinkCreature=make(thinkCreature)},drawCreature:()=>{drawCreature=make(drawCreature)},dailyRoute:()=>{dailyRoute=make(dailyRoute)},navPath:()=>{navPath=make(navPath)},useAbility:()=>{useAbility=make(useAbility)},killNpc:()=>{killNpc=make(killNpc)},huntKill:()=>{huntKill=make(huntKill)},openWin:()=>{openWin=make(openWin)},tickInteract:()=>{tickInteract=make(tickInteract)},toggleEquip:()=>{toggleEquip=make(toggleEquip)},startSample:()=>{startSample=make(startSample)}};
     if(!W[name])throw new Error('GG_BRIDGE.wrap: unknown '+name);W[name]()}};
 window.dispatchEvent(new Event('gg:bridge'));
 

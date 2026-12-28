@@ -1557,5 +1557,37 @@
    "src": "core3"
   }
  ],
- "structures": []
+ "structures": [],
+ "terrain": {
+  "tunnels": [
+   {
+    "id": "dune-sea-gallery",
+    "a": {
+     "x": -4527,
+     "z": 2524
+    },
+    "b": {
+     "x": -4909,
+     "z": 2623
+    },
+    "w": 7,
+    "depth": 9,
+    "note": "road gallery under the ridge west of the outpost"
+   },
+   {
+    "id": "northern-cut",
+    "a": {
+     "x": -3711,
+     "z": 6220
+    },
+    "b": {
+     "x": -3374,
+     "z": 6132
+    },
+    "w": 7,
+    "depth": 9,
+    "note": "covered cut through the northern ridge"
+   }
+  ]
+ }
 }

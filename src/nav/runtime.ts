@@ -176,7 +176,7 @@ function natureInstances(B: Bridge): { x: number; y: number; z: number; r: numbe
       o.getMatrixAt(i, M);
       M.decompose(pos, q, s);
       if (![pos.x, pos.y, pos.z, s.x, s.y, s.z].every(Number.isFinite) || s.y < 0.8) continue;
-      if (kind === 'boulder') { const r = Math.max(0.4, Math.min(s.x, s.z) * 0.85); out.push({ x: pos.x, y: pos.y - r, z: pos.z, r, h: r * 2 }); }
+      if (kind === 'boulder') { const r = Math.max(0.4, Math.min(s.x, s.z) * 0.75); out.push({ x: pos.x, y: pos.y - r, z: pos.z, r, h: r * 2 }); }
       else out.push({ x: pos.x, y: pos.y, z: pos.z, r: Math.max(s.x, s.z) * 0.8, h: s.y });
     }
   });
@@ -247,6 +247,24 @@ export async function installNav(): Promise<void> {
       if (P === Pl) stream(); // keep the pipeline full
     }
   }
+
+  // detail terrain swapped (src/terrain/detail.ts): ground and props moved under the old and new patch, so drop those tiles
+  // (they rebuild from the new heights on the next stream) and anything in flight, which may have read the old ground
+  addEventListener('gg:terrain-detail', (e: Event) => {
+    const rects = ((e as CustomEvent).detail?.rects || []) as { x0: number; z0: number; x1: number; z1: number }[];
+    if (!P || !rects.length) return;
+    P.nature = null; P.kitIndex = null;
+    for (const [k, t] of P.tiles) {
+      const [tx, ty] = k.split(',').map(Number), b = tileBounds(tx, ty);
+      // tile bounds are three space (z = -legacy z)
+      const hit = rects.some((r) => b.x1 >= r.x0 && b.x0 <= r.x1 && -b.z0 >= r.z0 && -b.z1 <= r.z1);
+      if (hit) { if (t.ref) P.nm.removeTile(t.ref); P.tiles.delete(k); }
+    }
+    if (P.pending.size) { P.gen++; P.pending.clear(); }
+    P.debugDirty = true;
+    navStats.tiles = P.tiles.size;
+    navStats.ready = [...P.tiles.values()].some((t) => t.ref);
+  });
 
   function stream() {
     const w = B.groundWorld;
