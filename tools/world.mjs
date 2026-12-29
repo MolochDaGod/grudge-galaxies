@@ -58,7 +58,7 @@ function loadKnown() {
     for (const [t] of a.build) templates.add(t);
     for (const l of Object.values(a.mobs)) for (const m of l) mobiles.add(m.startsWith('object/') ? m : `object/mobile/shared_${m}.iff`);
   }
-  return { templates, mobiles };
+  return { templates, mobiles, nativeDark: new Set(k.nativeDark || []) };
 }
 function die(msg) { console.error('world: ' + msg); process.exit(1); }
 function args(list) {
@@ -109,6 +109,7 @@ switch (cmd) {
       // game-loop quota: each planet should carry the camp mix the loops ask for
       for (const [k, want] of Object.entries(c.loops.camps.want)) {
         const have = p.camps.filter((x) => !x.disabled && x.archetype === k && (x.garrison.length || x.src === 'core3')).length;
+        if (k === 'dark' && !have && want <= 1 && known?.nativeDark?.has(id)) continue; // the game counts native dark NPCs as this camp (registry.ts)
         if (have < want) iss.push({ level: 'warn', where: `${id}.camps`, msg: `${have} ${k} camp(s), loops ask for ${want}` });
       }
       const e = iss.filter((i) => i.level === 'error').length, w = iss.length - e;
