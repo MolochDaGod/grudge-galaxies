@@ -1435,7 +1435,9 @@ function kitScene(name){
 // static prototype: meshes baked relative to the model's bottom-centre, plus its size
 function kitProto(name,g){if(kitProtoCache[name])return kitProtoCache[name];const sc=g.scene;sc.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(sc),size=box.getSize(new V3()),c=box.getCenter(new V3()),off=new THREE.Matrix4().makeTranslation(-c.x,-box.min.y,-c.z),parts=[];
-  sc.traverse(o=>{if(o.isMesh&&o.visible)parts.push({geo:o.geometry,mat:o.material,m:off.clone().multiply(o.matrixWorld)})});
+  // a mesh exported without normals renders pitch black under lit materials: give it smooth normals (flat ones for
+  // non-indexed geometry come out the same way)
+  sc.traverse(o=>{if(o.isMesh&&o.visible){if(o.geometry&&!o.geometry.attributes.normal&&o.geometry.attributes.position)o.geometry.computeVertexNormals();parts.push({geo:o.geometry,mat:o.material,m:off.clone().multiply(o.matrixWorld)})}});
   return kitProtoCache[name]={parts,size}}
 // simple sized props for small set dressing the kit doesn't cover
 (function procProtos(){const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0x000000});const P=(name,parts,size)=>kitProtoCache[name]={parts:parts.map(([geo,mat,m])=>({geo,mat,m:m||new THREE.Matrix4()})),size:new V3(...size)};
@@ -1701,9 +1703,13 @@ function applyKits(w){
         im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.userData.pidx=idx.map(j=>g.pidx[j]);im.userData.cull=sphere;G.ground.add(im);kitMeshes.push(im)})}}
   if(pads.length){PAD_TEX=PAD_TEX||padTexture();const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,.6,40),[new THREE.MeshLambertMaterial({color:0x7d8086}),new THREE.MeshLambertMaterial({map:PAD_TEX}),new THREE.MeshLambertMaterial({color:0x7d8086})],pads.length);
     pads.forEach((pd,j)=>{M.compose(new V3(pd.x,pd.gy+.3,-pd.z),new THREE.Quaternion(),new V3(pd.r,1,pd.r));pm.setMatrixAt(j,M)});pm.instanceMatrix.needsUpdate=true;pm.userData.pidx=pads.map(p=>p.i);G.ground.add(pm);kitMeshes.push(pm)}
+  // the stand-in boxes for small furniture and props with no kit model (the pale blue squares), and for creatures (they
+  // have real models near the player, and a box at a distance only looks broken), are hidden too
+  w.placements.forEach((p,i)=>{const c=clsOf(p);if((c==='other'||c==='object'||c==='npc'||(c==='static'&&!p.w))&&!hide.includes(i))hide.push(i)});
   // hide the stand-in boxes (and any roofs) for everything a kit now represents
   if(markers){const Z=new THREE.Matrix4().makeScale(0,0,0);for(const i of hide)markers.setMatrixAt(i,Z);markers.instanceMatrix.needsUpdate=true;
-    if(markers.userData.orig)for(const i of hide)markers.userData.orig.set(Z.elements,i*16)}
+    if(markers.userData.orig)for(const i of hide)markers.userData.orig.set(Z.elements,i*16)
+    const hm=markers.userData.heads;if(hm&&hm.userData.orig){for(const i of hide){const k=hm.userData.byPlacement.get(i);if(k!=null){hm.setMatrixAt(k,Z);hm.userData.orig.set(Z.elements,k*16)}}hm.instanceMatrix.needsUpdate=true}}
   roofMeshes.forEach(rm=>{const Z=new THREE.Matrix4().makeScale(0,0,0);(rm.userData.pidx||[]).forEach((pi,j)=>{if(hide.includes(pi))rm.setMatrixAt(j,Z)});rm.instanceMatrix.needsUpdate=true});
   w.kitHidden=new Set(hide);
 }
@@ -1910,7 +1916,7 @@ function openWin(kind){winKind=kind;gw.hidden=false;renderWin()}
 function closeWin(){gw.hidden=true;winKind=null}
 function renderWin(){if(gw.hidden)return;const B=$('#gwBody');const R={skills:winSkills,inventory:winInventory,craft:winCraft,survey:winSurvey,travel:winTravel,menu:winMenu,codex:winCodex,navigate:winNavigate,chars:winChars,harvesters:winHarvesters,missions:winMissions,mounts:winMounts,cart:winCart,vendor:winVendor}[winKind];if(R)R(B);if(winKind==='menu'){mmMenuExtras(B);menuExtras()}}
 function doAction(a){if(a==='menu')return openWin('menu');if(!CH)return openWin('chars');
-  if(a==='sample')return sampling?stopSample():startSample();if(a==='harvester')return openWin('harvesters');if(a==='travel'){const tp=nearTravel();if(!tp){toast('Walk to a shuttleport or starport landing pad to travel.');return}return openWin('travel')}
+  if(a==='sample')return sampling?stopSample():startSample();if(a==='harvester')return openWin('harvesters');if(a==='travel')return openWin('travel')
   openWin(a)}
 
 let skillProf=null,SKILL_SEL=null;
@@ -2139,13 +2145,23 @@ function placeStarportWhales(w){buildPadFx(w);buildTerminals(w);starportWhales=[
 /* ---- travel: shuttles within a planet, glow whales between planets ---- */
 const travelPoints=w=>w.placements.filter(p=>p.k==='travel').map(p=>({name:p.t.replace(/^(Starport|Shuttleport): /,''),star:p.t.startsWith('Starport'),x:p.x,z:p.z,world:w}));
 function nearTravel(){if(!groundWorld)return null;return travelPoints(groundWorld).find(t=>Math.hypot(t.x-play.x,t.z-play.z)<(t.star?60:35))||null}
-function winTravel(B){$('#gwTitle').textContent='Travel';const here=nearTravel();if(!here){B.innerHTML='<p class="gw-note">Walk onto a shuttleport or starport pad first.</p>';return}
-  const local=travelPoints(groundWorld).filter(t=>t!==here&&t.name!==here.name);
+// shuttle fares: a flat boarding fee plus distance, so a hop to the next town is cheaper than crossing the planet
+const shuttleFare=(a,b)=>Math.round(Math.min(250,60+Math.hypot(a.x-b.x,a.z-b.z)/60)/5)*5;
+function winTravel(B){$('#gwTitle').textContent='Travel';if(!groundWorld){B.innerHTML='<p class="gw-note">Land on a world first.</p>';return}
+  const here=nearTravel(),all=travelPoints(groundWorld);
+  const roadTo=(t,lbl)=>{setRoute({x:t.x,z:t.z},lbl||t.name);autoNav=true;closeWin();mmLog(`Auto-travel by road to ${lbl||t.name} (${fmt(Math.round(routeLen()))} m). Press \` or move to stop.`,'sys')};
+  if(!here){// away from a terminal: the nearest ones, and the road to them
+    const near=all.map(t=>({t,d:Math.hypot(t.x-play.x,t.z-play.z)})).sort((a,b)=>a.d-b.d).slice(0,6);
+    B.innerHTML=`<p class="gw-note">Shuttles and starships leave from terminals. Pick one and you'll be guided there along the roads (press <kbd>\`</kbd> or move to take over).</p>
+     <h3>Nearest terminals</h3><ul class="gw-list">${near.map((o,i)=>`<li><span><b>${esc(o.t.name)}</b> <small>${o.t.star?'Starport':'Shuttleport'} · ${fmt(Math.round(o.d))} m</small></span><button class="btn mini primary" data-go="${i}">Go by road</button></li>`).join('')||'<li>No terminals on this world.</li>'}</ul>`;
+    B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const o=near[+b.dataset.go];roadTo(o.t,`${o.t.name} terminal`)});return}
+  const local=all.filter(t=>t!==here&&t.name!==here.name).map(t=>({t,d:Math.hypot(t.x-here.x,t.z-here.z),fare:shuttleFare(here,t)})).sort((a,b)=>a.d-b.d);
   const far=here.star?WORLDS.filter(w=>w!==groundWorld).map(w=>{const sp=travelPoints(w).filter(t=>t.star);return sp.length?sp:[{name:(w.pois.find(q=>q.cat==='city')||w.pois[0]||{name:'Landing zone'}).name+' landing',star:true,x:(w.pois[0]||{x:0}).x,z:(w.pois[0]||{z:0}).z,world:w}]}).flat():[];
-  B.innerHTML=`<p class="gw-note">You're at ${esc(here.name)}. Shuttles hop across ${esc(groundWorld.name)}; from a starport, a galactic glow whale carries you to another world.</p>
-   <h3>Shuttles · 100 credits</h3><ul class="gw-list">${local.map((t,i)=>`<li><span><b>${esc(t.name)}</b> <small>${t.star?'Starport':'Shuttleport'} · ${fmt(Math.hypot(t.x-play.x,t.z-play.z))} m</small></span><button class="btn mini" data-lt="${i}">Fly</button></li>`).join('')||'<li>No other terminals on this planet.</li>'}</ul>
+  B.innerHTML=`<p class="gw-note">You're at ${esc(here.name)}. Fly by shuttle across ${esc(groundWorld.name)}, or take the road on foot or mount${here.star?'; from a starport, a galactic glow whale carries you to another world':''}.</p>
+   <h3>Shuttles</h3><ul class="gw-list">${local.map((o,i)=>`<li><span><b>${esc(o.t.name)}</b> <small>${o.t.star?'Starport':'Shuttleport'} · ${fmt(Math.round(o.d))} m</small></span><span style="display:flex;gap:4px"><button class="btn mini" data-rd="${i}" title="Auto-travel along the roads">Road</button><button class="btn mini primary" data-lt="${i}">Fly · ${o.fare} cr</button></span></li>`).join('')||'<li>No other terminals on this planet.</li>'}</ul>
    ${here.star?`<h3>Glow whale passage · 600 credits</h3><ul class="gw-list">${far.map((t,i)=>`<li><span><b>${esc(t.world.name)}</b> <small>${esc(t.name)}</small></span><button class="btn mini primary" data-ft="${i}">Ride</button></li>`).join('')}</ul>`:'<p class="gw-note">Interplanetary passage leaves from starports.</p>'}`;
-  B.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{if(CH.credits<100)return toast('Not enough credits.');CH.credits-=100;closeWin();shuttleTo(local[+b.dataset.lt])});
+  B.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{const o=local[+b.dataset.lt];if(CH.credits<o.fare)return toast('Not enough credits.');CH.credits-=o.fare;closeWin();shuttleTo(o.t)});
+  B.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>roadTo(local[+b.dataset.rd].t));
   B.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{if(CH.credits<600)return toast('Not enough credits.');CH.credits-=600;closeWin();whaleTo(far[+b.dataset.ft])})}
 async function shuttleTo(t){busy=true;await fade(1);play.x=t.x+6;play.z=t.z+6;CH.pos={x:play.x,z:play.z};updatePlay(0);markDirty();saveNow();await fade(0);busy=false;toast(`Arrived at ${t.name}.`)}
 let pendingSpawn=null;
@@ -3164,15 +3180,19 @@ const PROP_SIZE={Rock_Medium_1:2.2,Rock_Medium_2:2,Rock_Medium_3:1.8,Pebble_Roun
 const PROP_RECIPE={temperate:{Bush_Common_Flowers:3,Flower_3_Group:3,Flower_4_Group:3,Clover_1:4,Bush_Common:2,Grass_Wispy_Tall:3,Fern_1:1},grass:{Flower_3_Group:3,Flower_4_Group:2,Clover_1:3,Grass_Wispy_Tall:6,Bush_Common:1},
   forest:{Fern_1:6,Mushroom_Common:3,Mushroom_Laetiporus:2,Bush_Common:3,Plant_7:2,Grass_Wispy_Tall:2},jungle:{Plant_1_Big:4,Plant_7_Big:4,Fern_1:5,Plant_1:4,Mushroom_Laetiporus:1},
   swamp:{Fern_1:3,Plant_7:3,Mushroom_Common:3,Grass_Wispy_Tall:4,DeadTree_2:.3},tropical:{Plant_1_Big:3,Plant_7_Big:2,Plant_1:3,Bush_Common_Flowers:2,Grass_Wispy_Tall:2},
-  desert:{Grass_Wispy_Tall:2,Bush_Common:.6,DeadTree_3:.15},badlands:{Grass_Wispy_Tall:3,Bush_Common:1,DeadTree_1:.25},glass:{Grass_Wispy_Tall:1},
+  desert:{Grass_Wispy_Tall:2,Bush_Common:.3,DeadTree_3:.15},badlands:{Grass_Wispy_Tall:3,Bush_Common:1,DeadTree_1:.25},glass:{Grass_Wispy_Tall:1},
   ice:{Grass_Wispy_Tall:2},volcanic:{DeadTree_1:.4,DeadTree_3:.3,Grass_Wispy_Tall:.5},abyss:{Mushroom_Common:3,Mushroom_Laetiporus:3,TwistedTree_2:.4,DeadTree_2:.4,Fern_1:2},
   ethereal:{Flower_3_Group:3,Flower_4_Group:3,Mushroom_Common:2,TwistedTree_1:.4,Bush_Common_Flowers:2},red:{TwistedTree_1:.5,TwistedTree_2:.5,DeadTree_1:.3,Bush_Common:3,Grass_Wispy_Tall:2},storm:{Grass_Wispy_Tall:4,Bush_Common:1}};
 const NO_ROCK=/^(Rock_|Pebble_)/;
-const PROP_TINT={red:[1.25,.75,.65],volcanic:[.55,.5,.5],abyss:[.7,.9,.9],ice:[.95,1,1.1],ethereal:[.9,.8,1.2],glass:[1.1,1.08,1]};
+const PROP_TINT={desert:[1.35,1.15,.8],badlands:[1.3,1.05,.75],red:[1.25,.75,.65],volcanic:[.55,.5,.5],abyss:[.7,.9,.9],ice:[.95,1,1.1],ethereal:[.9,.8,1.2],glass:[1.1,1.08,1]};
 const propProto={};let propsP=null,propAt=null,propWorld=null;const propMeshes={};
 function loadProps(){if(propsP)return propsP;const L=new THREE.GLTFLoader(),one=f=>loadScript('kits/'+f+'.js').then(()=>new Promise(res=>{const b64=(window.GRUDGE_PACK||{})[f];if(!b64)return res();const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.GRUDGE_PACK[f];
     L.parse(buf.buffer,'',g=>{g.scene.updateMatrixWorld(true);for(const root of g.scene.children){const box=new THREE.Box3().setFromObject(root),c=box.getCenter(new V3()),off=new THREE.Matrix4().makeTranslation(-c.x,-box.min.y,-c.z),parts=[];
-      root.traverse(o=>{if(o.isMesh){const m=o.material,leaf=/leaf|leaves|flower|grass|fern|plant|clover|petal/i.test(m.name||'');parts.push({geo:o.geometry,mat:treeMat(m,leaf),m:off.clone().multiply(o.matrixWorld)})}});
+      root.traverse(o=>{if(o.isMesh){const m=o.material,leaf=/leaf|leaves|flower|grass|fern|plant|clover|petal/i.test(m.name||'');const tm=treeMat(m,leaf);
+        // the packed Bush_Common samples a red atlas strip (it rendered as blood-red blobs): plain leaf green instead,
+        // which the biome tint then turns olive on deserts, rust on red worlds and so on
+        if(/^Bush_Common$/.test(root.name)){tm.map=null;tm.vertexColors=false;tm.color.set('#557a36');tm.needsUpdate=true}
+        parts.push({geo:o.geometry,mat:tm,m:off.clone().multiply(o.matrixWorld)})}});
       propProto[root.name]={parts,h:Math.max(.05,box.max.y-box.min.y),w:Math.max(box.max.x-box.min.x,box.max.z-box.min.z)}}res()},()=>res())})).catch(()=>{});
   return propsP=Promise.all([one('nature'),one('qtrees')])}
 function populateProps(w,cx,cz){const R=quality==='low'?60:quality==='medium'?85:110,cell=4,rnd=mulberry((Math.floor(cx/8)*92821)^(Math.floor(cz/8)*68917)),G2=w.surfGrid,buckets={};if(!G2)return;
@@ -3307,7 +3327,11 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(const t of w.placements.filter(p=>p.k==='travel')){const q=hubs.find(h=>Math.hypot(h.x-t.x,h.z-t.z)<h.r*1.6);if(!q)continue;const s=edgePoint(q,t.x,t.z);roads.push({a:q,b:null,kind:'road',pts:roadPoly(w,s,{x:t.x,z:t.z},rnd,.2),w:6})}
   // streets: radial avenues from the plaza to each gate, plus two ring streets
   for(const q of P.filter(q=>q.cat==='city')){const gates=q.realmCity?[0,1,2,3].map(k=>k*Math.PI/2):[...new Set(roads.filter(r=>r.a===q||r.b===q).map(r=>Math.round(Math.atan2(r.pts[r.a===q?0:r.pts.length-1].z-q.z,r.pts[r.a===q?0:r.pts.length-1].x-q.x)*4/Math.PI)*Math.PI/4))];
-    for(const g of gates){const pts=[];for(let k=0;k<=8;k++){const r=q.r*(.08+.95*k/8);pts.push({x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r})}roads.push({a:q,kind:'street',pts,w:q.realmCity?6:5})}
+    // each avenue runs from the plaza straight to where a road actually arrives (not a rounded compass direction), so the
+    // road and the street meet; realm cities keep their four cardinal gates
+    const ends=q.realmCity?gates.map(g=>({x:q.x+Math.cos(g)*q.r*1.03,z:q.z+Math.sin(g)*q.r*1.03})):roads.filter(r=>r.kind!=='street'&&(r.a===q||r.b===q)).map(r=>r.pts[r.a===q?0:r.pts.length-1]);
+    const seen=[];for(const e of ends){const g=Math.atan2(e.z-q.z,e.x-q.x);if(seen.some(s=>Math.abs(((s-g+Math.PI*3)%(Math.PI*2))-Math.PI)<.12))continue;seen.push(g);
+      const D=Math.hypot(e.x-q.x,e.z-q.z),pts=[];for(let k=0;k<=8;k++){const r=q.r*.08+(D-q.r*.08)*k/8;pts.push({x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r})}pts[8]={x:e.x,z:e.z};roads.push({a:q,kind:'street',pts,w:q.realmCity?6:5})}
     if(q.realmCity)for(const rf of [.45,.8]){const pts=[];for(let k=0;k<=48;k++){const an=k/48*TAU;pts.push({x:q.x+Math.cos(an)*q.r*rf,z:q.z+Math.sin(an)*q.r*rf})}roads.push({a:q,kind:'street',pts,w:4.5})}}
   // World DB terrain layer: when the planet has DB roads, those are its roads (src/world/schema.ts Terrain.roads)
   {const T=window.GG_WORLDDB&&GG_WORLDDB.terrainFor?GG_WORLDDB.terrainFor(w.id):null;if(T&&Array.isArray(T.roads)&&T.roads.length){roads.length=0;
@@ -3320,6 +3344,19 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
   for(const r of roads){let prev=null;for(const p of r.pts){const n=id(p);if(prev!=null&&prev!==n){const d=Math.hypot(nodes[n].x-nodes[prev].x,nodes[n].z-nodes[prev].z);adj[n].push([prev,d]);adj[prev].push([n,d])}prev=n}}
   // stitch nearby ends (gates to streets, trails to roads)
   for(let i=0;i<nodes.length;i++)if(adj[i].length<=1)for(let j=0;j<nodes.length;j++){if(i===j)continue;const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].z-nodes[j].z);if(d<40&&!adj[i].some(e=>e[0]===j)){adj[i].push([j,d]);adj[j].push([i,d])}}
+  // then join what is still apart: any separate piece links to the nearest node of the biggest network, by a straight
+  // spur (drawn as a short road), so every road, street and port is reachable from every other
+  {const comp=new Int32Array(nodes.length).fill(-1);let nc=0;for(let i=0;i<nodes.length;i++){if(comp[i]>=0)continue;const st=[i];comp[i]=nc;while(st.length){const n=st.pop();for(const [m] of adj[n])if(comp[m]<0){comp[m]=nc;st.push(m)}}nc++}
+    const size=new Array(nc).fill(0);for(let i=0;i<nodes.length;i++)size[comp[i]]++;
+    const order=[...size.keys()].sort((a,b)=>size[b]-size[a]),main=new Set([order[0]]);
+    // grow the main network one nearest piece at a time (a coarse sample keeps it fast on big planets)
+    const sample=c=>{const o=[];for(let i=0;i<nodes.length;i+=10)if(comp[i]===c)o.push(i);if(!o.length)for(let i=0;i<nodes.length;i++)if(comp[i]===c){o.push(i);break}return o};
+    let left=order.slice(1);const mainNodes=sample(order[0]);
+    while(left.length){let best=null;for(const c of left){for(const i of sample(c))for(const j of mainNodes){const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].z-nodes[j].z);if(!best||d<best[0])best=[d,i,j,c]}}
+      if(!best)break;const [d,i,j,c]=best;adj[i].push([j,d]);adj[j].push([i,d]);
+      if(d>6){const A={x:nodes[i].x,z:nodes[i].z},Bp={x:nodes[j].x,z:nodes[j].z},pts=d>60?roadPoly(w,A,Bp,rnd,1):[A,Bp];roads.push({a:null,b:null,kind:'road',pts,w:4.5,spur:1});
+        for(let k=1;k<pts.length;k++){const p0=pts[k-1],p1=pts[k],L=Math.hypot(p1.x-p0.x,p1.z-p0.z)||1,n=Math.ceil(L/2);for(let t=0;t<=n;t++){const x=p0.x+(p1.x-p0.x)*t/n,z=p0.z+(p1.z-p0.z)*t/n;for(let o=-2;o<=2;o+=2){const nx=-(p1.z-p0.z)/L,nz=(p1.x-p0.x)/L;mask.add(Math.round((x+nx*o)/2.5)*16384+Math.round((z+nz*o)/2.5))}}}}
+      for(const k of sample(c))mainNodes.push(k);left=left.filter(x=>x!==c)}}
   return w._roads={roads,mask,nodes,adj}}
 const onRoad=(w,x,z)=>!!(w._roads&&w._roads.mask.has(Math.round(x/2.5)*16384+Math.round(z/2.5)));
 function buildRoads(w){const R=planRoads(w);w.roadMeshes=[];if(!w.hGrid)return;const mats={road:null,street:null};
@@ -4020,7 +4057,14 @@ function buildWater(w,H,N,cell,pa,surf){const wa=surf.wa,Hs=surf.Hs,S={water:sur
 function waterDepth(w,x,z){const G2=w&&w.surfGrid;if(!G2||!w.waterLv||!G2.water)return 0;const fx=(x+HALF)/G2.cell,fy=(HALF-z)/G2.cell,ix=Math.round(fx),iy=Math.round(fy);if(ix<0||iy<0||ix>=G2.N||iy>=G2.N)return 0;
   const i=iy*G2.N+ix;if(G2.water[i]<.35)return 0;return Math.max(0,w.waterLv[i]-groundH(w,x,z))}
 /* ---------------- trainers: the six starting trainers in every city, elite trainers in each planet's two largest ---------------- */
-function addTrainers(w){if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
+// Every town and base gets a shuttle stop if the buildout gave it no terminal, so the shuttle network reaches it. It
+// sits inside the town edge, facing the nearest other settlement (where its road comes in).
+function addShuttleStops(w){if(w.shuttlesAdded)return;w.shuttlesAdded=true;const hubs=w.pois.filter(q=>q.cat==='city'||q.cat==='military');
+  const has=q=>w.placements.some(p=>p.k==='travel'&&Math.hypot(p.x-q.x,p.z-q.z)<q.r*1.6);
+  for(const q of hubs){if(has(q))continue;const o=hubs.filter(h=>h!==q).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];
+    const g=o?Math.atan2(o.z-q.z,o.x-q.x)+.35:0,r=Math.max(18,q.r*.72);
+    w.placements.push({t:`Shuttleport: ${q.name}`,k:'travel',x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r,r:12,yaw:-g*180/Math.PI,genStop:1})}}
+function addTrainers(w){addShuttleStops(w);if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
   cities.forEach((q,ci)=>{const list=ci<2?starts.concat(elites.filter((_,i)=>i%2===ci)):starts,R=Math.min(70,Math.max(24,q.r*.18)),off=(strHash(q.name)%628)/100;
     list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})});
     // the class trainers: an inner ring, one per class, each teaching every profession that fits the class
