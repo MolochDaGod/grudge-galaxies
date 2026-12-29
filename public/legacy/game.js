@@ -961,7 +961,7 @@ async function loadFiles(files){
   if(!got.size){toast('Nothing loaded. '+errs.join('; '));return}
   DEMO=false;
   for(const [id,pl] of got){const i=WORLDS.findIndex(w=>w.id===id);const c3=CORE3.worlds.find(w=>w.id===id);
-    const base=buildoutPlacements(id).concat(c3?c3.placements.map(p=>({...p})):[]);const w=finalizeWorld(id,base.concat(pl),false,c3?c3.pois:null);addTrainers(w);curatePois(w);deployCamps(w);
+    const base=buildoutPlacements(id).concat(c3?c3.placements.map(p=>({...p})):[]);const w=finalizeWorld(id,base.concat(pl),false,c3?c3.pois:null);addTrainers(w);curatePois(w);addShuttleStops(w);deployCamps(w);
     if(i>=0)WORLDS[i]=w;else WORLDS.push(w)}
   groundWorld=null;curWorld=null;curPoi=null;buildGalaxy();spawnGalaxyWhales();
   busy=false;level='planet';await goGalaxy();
@@ -3353,8 +3353,11 @@ function planRoads(w){if(w._roads)return w._roads;const rnd=mulberry(w.seed^0x7a
     const sample=c=>{const o=[];for(let i=0;i<nodes.length;i+=10)if(comp[i]===c)o.push(i);if(!o.length)for(let i=0;i<nodes.length;i++)if(comp[i]===c){o.push(i);break}return o};
     let left=order.slice(1);const mainNodes=sample(order[0]);
     while(left.length){let best=null;for(const c of left){for(const i of sample(c))for(const j of mainNodes){const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].z-nodes[j].z);if(!best||d<best[0])best=[d,i,j,c]}}
-      if(!best)break;const [d,i,j,c]=best;adj[i].push([j,d]);adj[j].push([i,d]);
-      if(d>6){const A={x:nodes[i].x,z:nodes[i].z},Bp={x:nodes[j].x,z:nodes[j].z},pts=d>60?roadPoly(w,A,Bp,rnd,1):[A,Bp];roads.push({a:null,b:null,kind:'road',pts,w:4.5,spur:1});
+      if(!best)break;const [d,i,j,c]=best;
+      const A={x:nodes[i].x,z:nodes[i].z},Bp={x:nodes[j].x,z:nodes[j].z},pts=d>60?roadPoly(w,A,Bp,rnd,1):[A,Bp];
+      // routing follows the spur as drawn: its points join the graph, consecutive points linked (no straight shortcut)
+      {let prev=i;for(let k=1;k<pts.length;k++){const n=k===pts.length-1?j:id(pts[k]);if(n!==prev){const dd=Math.hypot(nodes[n].x-nodes[prev].x,nodes[n].z-nodes[prev].z);adj[n].push([prev,dd]);adj[prev].push([n,dd])}prev=n}}
+      if(d>6){roads.push({a:null,b:null,kind:'road',pts,w:4.5,spur:1});
         for(let k=1;k<pts.length;k++){const p0=pts[k-1],p1=pts[k],L=Math.hypot(p1.x-p0.x,p1.z-p0.z)||1,n=Math.ceil(L/2);for(let t=0;t<=n;t++){const x=p0.x+(p1.x-p0.x)*t/n,z=p0.z+(p1.z-p0.z)*t/n;for(let o=-2;o<=2;o+=2){const nx=-(p1.z-p0.z)/L,nz=(p1.x-p0.x)/L;mask.add(Math.round((x+nx*o)/2.5)*16384+Math.round((z+nz*o)/2.5))}}}}
       for(const k of sample(c))mainNodes.push(k);left=left.filter(x=>x!==c)}}
   return w._roads={roads,mask,nodes,adj}}
@@ -4058,13 +4061,15 @@ function waterDepth(w,x,z){const G2=w&&w.surfGrid;if(!G2||!w.waterLv||!G2.water)
   const i=iy*G2.N+ix;if(G2.water[i]<.35)return 0;return Math.max(0,w.waterLv[i]-groundH(w,x,z))}
 /* ---------------- trainers: the six starting trainers in every city, elite trainers in each planet's two largest ---------------- */
 // Every town and base gets a shuttle stop if the buildout gave it no terminal, so the shuttle network reaches it. It
-// sits inside the town edge, facing the nearest other settlement (where its road comes in).
+// sits inside the town edge, facing the nearest other settlement (where its road comes in). A base's stop goes just
+// outside its wall, on the line to the gate (which faces the nearest settlement), so its road never crosses the wall.
+// Runs after curatePois, so the stops carry the final town names and none is left at a merged or dropped cluster.
 function addShuttleStops(w){if(w.shuttlesAdded)return;w.shuttlesAdded=true;const hubs=w.pois.filter(q=>q.cat==='city'||q.cat==='military');
   const has=q=>w.placements.some(p=>p.k==='travel'&&Math.hypot(p.x-q.x,p.z-q.z)<q.r*1.6);
   for(const q of hubs){if(has(q))continue;const o=hubs.filter(h=>h!==q).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z))[0];
-    const g=o?Math.atan2(o.z-q.z,o.x-q.x)+.35:0,r=Math.max(18,q.r*.72);
+    const mil=q.cat==='military',g=(o?Math.atan2(o.z-q.z,o.x-q.x):0)+(mil?0:.35),r=mil?q.r+16:Math.max(18,q.r*.72);
     w.placements.push({t:`Shuttleport: ${q.name}`,k:'travel',x:q.x+Math.cos(g)*r,z:q.z+Math.sin(g)*r,r:12,yaw:-g*180/Math.PI,genStop:1})}}
-function addTrainers(w){addShuttleStops(w);if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
+function addTrainers(w){if(w.trainersAdded)return;w.trainersAdded=true;const cities=w.pois.filter(q=>q.cat==='city').sort((a,b)=>b.r-a.r);const starts=Object.keys(PROF).filter(k=>PROF[k].start),elites=Object.keys(PROF).filter(k=>!PROF[k].start);
   cities.forEach((q,ci)=>{const list=ci<2?starts.concat(elites.filter((_,i)=>i%2===ci)):starts,R=Math.min(70,Math.max(24,q.r*.18)),off=(strHash(q.name)%628)/100;
     list.forEach((pid,k)=>{const a=off+k/list.length*TAU,rr=R+(k%2)*10;w.placements.push({t:'trainer_'+pid,k:'npc',x:q.x+Math.cos(a)*rr,z:q.z+Math.sin(a)*rr,trainer:pid})});
     // the class trainers: an inner ring, one per class, each teaching every profession that fits the class
@@ -4369,7 +4374,7 @@ WORLDS=ORDER.filter(id=>BO.worlds[id]||CORE3.worlds.some(w=>w.id===id)).map(id=>
   const pl=buildoutPlacements(id).concat(c3?c3.placements:[]);const w=finalizeWorld(id,pl,true,c3?c3.pois:null);addTrainers(w);return w});
 // the nine realms are the 3x3 sector layout (LOD and server interest), not worlds on the galaxy map
 WORLDS.push(buildRealmWorld(HOTH));
-WORLDS.forEach(w=>{curatePois(w);if(!(window.GG_WORLDDB&&window.GG_WORLDDB.apply(w)))deployCamps(w)}); // src/world/registry.ts: the World DB deploys a planet it has; else procedural
+WORLDS.forEach(w=>{curatePois(w);addShuttleStops(w);if(!(window.GG_WORLDDB&&window.GG_WORLDDB.apply(w)))deployCamps(w)}); // src/world/registry.ts: the World DB deploys a planet it has; else procedural
 WORLDS.forEach(w=>{if(PLANET_NAMES[w.id])w.name=PLANET_NAMES[w.id]}); // display names; ids stay as data keys
 buildGalaxy();spawnGalaxyWhales();applyQuality();resize();setLevel('galaxy');ctl.target.set(0,0,0);ctl.dist=620;ctl.phi=.95;ctl.theta=.4;applyOrbit();
 requestAnimationFrame(frame);/* ================= Guns: sci-fi pistols and rifles from the Grudge ObjectStore, KayKit + UAL ranged animations =================
