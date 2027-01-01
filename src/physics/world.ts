@@ -18,11 +18,10 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { bridge, type Bridge } from '../bridge';
 
+import { newVState, preMove, postMove, requestJump, GRAVITY, type VState } from './vertical';
 export const FIXED_DT = 1 / 60;
 const CAPSULE = { radius: 0.38, halfHeight: 0.52 }; // 1.8 m human, feet at y - (halfHeight + radius)
 const FOOT = CAPSULE.halfHeight + CAPSULE.radius;
-const GRAVITY = -24; // a little heavier than earth: snappier jumps and falls for a third-person action game
-const JUMP_V = 8.2;
 const STREAM_IN = 200; // metres: kit instances closer than this get colliders (per instance, not per mesh)
 const STREAM_OUT = 260;
 const NATURE_R = 140; // metres: trees, boulders and pillars closer than this are solid
@@ -133,7 +132,6 @@ export class PlanetPhysics {
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   worldRef: unknown;
-  vy = 0;
   grounded = true;
   acc = 0;
   /** the live terrain collider: the detail patch round the player when there is one (src/terrain/detail.ts), else the coarse grid */
@@ -464,12 +462,12 @@ export class PlanetPhysics {
     return out.filter((_, k) => k % 3 === 2 || k === out.length - 1);
   }
 
-  jump() {
-    if (this.grounded) {
-      this.vy = JUMP_V;
-      this.grounded = false;
-    }
-  }
+  /** vertical state: gravity, coyote time, jump buffer, terminal velocity (src/physics/vertical.ts) */
+  vs: VState = newVState();
+  get vy() { return this.vs.vy; }
+  set vy(v: number) { this.vs.vy = v; }
+
+  jump() { requestJump(this.vs); }
 
   /** collision-corrected move for this frame. dx/dz in legacy coords (z north). Returns the new legacy position + feet y. */
   move(dx: number, dz: number, dt: number, opts: { flying?: boolean; swimDepth?: number } = {}) {
@@ -483,13 +481,12 @@ export class PlanetPhysics {
       this.body.setNextKinematicTranslation({ x: t.x + dx, y: t.y, z: t.z - dz });
       return { x: t.x + dx, z: -(t.z - dz), y: t.y - FOOT, grounded: false };
     }
-    const swim = opts.swimDepth ?? 0;
-    if (swim > 1.2) this.vy = Math.max(this.vy, -2); // floating in deep water
-    this.vy = this.grounded && this.vy <= 0 ? -1 : this.vy + GRAVITY * dt;
-    this.cct.computeColliderMovement(this.collider, { x: dx, y: this.vy * dt, z: -dz });
+    this.vs.grounded = this.grounded;
+    const tryDy = preMove(this.vs, dt, opts.swimDepth ?? 0) * dt;
+    this.cct.computeColliderMovement(this.collider, { x: dx, y: tryDy, z: -dz });
     const mv = this.cct.computedMovement();
     this.grounded = this.cct.computedGrounded();
-    if (this.grounded && this.vy < 0) this.vy = 0;
+    postMove(this.vs, tryDy, mv.y, this.grounded);
     const nx = t.x + mv.x, ny = t.y + mv.y, nz = t.z + mv.z;
     this.body.setNextKinematicTranslation({ x: nx, y: ny, z: nz });
     // never let the capsule end up under the terrain (bad step, teleport, tunnelling at very low frame rates)
