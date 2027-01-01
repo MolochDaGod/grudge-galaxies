@@ -23,7 +23,9 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-const isMedia = (p) => /\/(kits|ui|prefabs)\//.test(p) || /\.(glb|gltf|bin|ktx2|basis|png|jpe?g|webp|avif|mp3|ogg|wav|hdr)$/i.test(p);
+// scripts and data under kits/, ui/, prefabs/ are not media: they must pick up a new deploy at once (network first)
+const isScript = (p) => /\.(m?js|json|wasm|css)$/i.test(p);
+const isMedia = (p) => !isScript(p) && /\/(kits|ui|prefabs)\//.test(p) || /\.(glb|gltf|bin|ktx2|basis|png|jpe?g|webp|avif|mp3|ogg|wav|hdr)$/i.test(p);
 const isCode = (p) => /\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|css|wasm)$/.test(p);
 
 async function trim(cacheName, max) {
@@ -48,23 +50,54 @@ self.addEventListener('message', (e) => {
   })());
 });
 
-// network first with a cached fallback; the cache write is kept alive with waitUntil
+// an older fetch that finishes late must not overwrite a newer response for the same URL
+const seq = new Map();
+const nextSeq = (url) => { const n = (seq.get(url) || 0) + 1; seq.set(url, n); return n; };
+async function putIfLatest(cacheName, req, res, n) {
+  if (seq.get(req.url) !== n) return;
+  await (await caches.open(cacheName)).put(req, res);
+}
+
+// network first with a cached fallback; the cache write is kept alive with waitUntil. A stalled network (no error,
+// no answer) falls back to the cached copy after NET_TIMEOUT instead of leaving the game hanging
+const NET_TIMEOUT = 4000;
 async function networkFirst(e, cacheName, fallbacks = []) {
-  try {
-    const res = await fetch(e.request);
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(cacheName).then((c) => c.put(e.request, copy))); }
-    return res;
-  } catch {
+  const cached = async () => {
     for (const k of [e.request, ...fallbacks]) { const hit = await caches.match(k, { ignoreSearch: true }); if (hit) return hit; }
-    return Response.error();
-  }
+    return null;
+  };
+  const n = nextSeq(e.request.url);
+  const net = fetch(e.request).then((res) => {
+    if (res.ok) e.waitUntil(putIfLatest(cacheName, e.request, res.clone(), n));
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  let timer;
+  const slow = new Promise((r) => { timer = setTimeout(r, NET_TIMEOUT, 'slow'); });
+  try {
+    const first = await Promise.race([net, slow]);
+    if (first !== 'slow') return first;
+    const hit = await cached();
+    return hit || (await net);
+  } catch {
+    return (await cached()) || Response.error();
+  } finally { clearTimeout(timer); }
 }
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (req.method === 'HEAD') {
+    // existence probes (e.g. the store pack check): answer from the network, or offline from a cached GET copy, so the
+    // world layout doesn't change just because the device is offline
+    e.respondWith(fetch(req).catch(async () => {
+      const hit = await caches.match(req.url, { ignoreSearch: true, ignoreMethod: true });
+      return hit ? new Response(null, { status: hit.status, headers: hit.headers }) : Response.error();
+    }));
+    return;
+  }
+  if (req.method !== 'GET') return;
   const path = url.pathname;
   if (req.mode === 'navigate' || /\.html$/.test(path) || path.endsWith('/')) {
     // the start URL ('./') and index.html are the same page: either cached copy serves an offline launch
@@ -87,8 +120,8 @@ self.addEventListener('fetch', (e) => {
       // the refresh (fetch, cache write and trim) is one promise, so waitUntil keeps the worker alive for all of it
       const refresh = (async () => {
         try {
-          const res = await fetch(req);
-          if (res.ok) { await c.put(req, res.clone()); await trim(MEDIA, MEDIA_MAX); }
+          const n = nextSeq(req.url), res = await fetch(req);
+          if (res.ok) { await putIfLatest(MEDIA, req, res.clone(), n); await trim(MEDIA, MEDIA_MAX); }
           return res;
         } catch { return null; }
       })();
