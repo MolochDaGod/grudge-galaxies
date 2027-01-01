@@ -190,7 +190,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
     <tr><td>Keystone</td><td class="num">1 per path</td><td class="num">3</td><td>Either tier-4 node, 10 points in the path, and a profession Novice.</td></tr>
     <tr><td>Capstone</td><td class="num">2, choose one</td><td class="num">4</td><td>18 points in the tree, a keystone from one of its two paths, and a mastered profession. Taking one locks the other.</td></tr>
   </tbody></table></div>
-  <p class="note">The whole tree costs 54 points and the cap is 25, so nobody gets everything. A typical end-game build is one finished path with its keystone, a capstone, and a few points dipped into a second path; or two keystones and no capstone.</p>
+  <p class="note">Everything you can hold in one tree costs 50 points (54 with both capstones, but you can take only one), and the cap is 25, so nobody gets everything. A keystone costs 13 points: 10 in its path first, then the keystone's 3. A typical end-game build is one path finished through its keystone, a capstone (4 points, once 18 are spent), and the last few points in a second path. Two keystones need 27 points with the core, so they don't fit under the cap.</p>
   <h3>Tree planner</h3>
   <div class="tools" id="ctTabs" role="group" aria-label="Choose a class"></div>
   <div class="ct-wrap">
@@ -406,7 +406,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
       <tr><td>Tomo Brask (musician) <small>(AI dialogue)</small></td><td>Cantina</td><td>Same Inspired buff through music; local gossip</td></tr>
       <tr><td>Class trainers</td><td>Every city, inner ring of the trainer plaza</td><td>One per class. Each teaches every profession that fits its class, and lists your next skill box in each with what it still needs (XP, credits, points, or boxes you must learn first)</td></tr>
       <tr><td>Profession trainers</td><td>Cities</td><td>Teach one profession's skill boxes for XP and credits</td></tr>
-      <tr><td>Shuttleports &amp; starports</td><td>Every town and military base</td><td>Shuttles to any terminal on the planet (60 cr plus distance, at most 250 cr); starships to other worlds from starports (600 cr); or take the road, with auto-travel</td></tr>
+      <tr><td>Shuttleports &amp; starports</td><td>Every town and military base</td><td>Shuttles to any terminal on the planet (60 cr plus distance, at most 250 cr); glow-whale passage to other worlds from starports (600 cr); or take the road, with auto-travel</td></tr>
       <tr><td>Merchants &amp; Artisans</td><td>Cities</td><td>Vendor wares, crafting bench</td></tr>
       <tr><td>Healers &amp; Priests</td><td>Towns</td><td>Full heal (20 cr × combat level); Blessed (+10% health regen, 10 min, 60 cr)</td></tr>
       <tr><td>Innkeepers</td><td>Towns</td><td>Well Rested (+10% XP, 20 min, 80 cr); local news</td></tr>
@@ -1108,7 +1108,10 @@ function blockers(id, set) { // reasons this node can't be held, ignoring budget
   }
   return r;
 }
-function prune() { let changed = true; while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; } } }
+function prune() { let changed = true; while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; } }
+  // if fewer points are earned now, drop the most advanced nodes until the rest fit (then re-check what they unlocked)
+  while (costOf(st.taken) > earned() && st.taken.size) { const top = [...st.taken].sort((a, b) => (nodeInfo(b).tier ?? 0) - (nodeInfo(a).tier ?? 0))[0]; st.taken.delete(top); changed = true;
+    while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; } } } }
 function toggle(id) {
   st.focus = id;
   if (st.taken.has(id)) { st.taken.delete(id); prune(); }
@@ -1123,7 +1126,7 @@ function nodeBtn(id) {
 function drawTree() {
   const c = curCls(), spent = costOf(st.taken), pts = earned();
   $("#ctHead").innerHTML = `<div class="ct-cls" style="--c:${c.color}"><h3 style="color:${c.color};margin:0">${c.name}</h3><span class="stat">${c.role}</span></div>
-    <div class="ct-pts"><b>${pts - spent}</b><small>points left · ${spent} spent of ${pts} earned (cap ${CR.cap}) · whole tree costs 54</small></div>`;
+    <div class="ct-pts"><b>${pts - spent}</b><small>points left · ${spent} spent of ${pts} earned (cap ${CR.cap}) · one tree holds 50 at most</small></div>`;
   let g = `<div class="ct-core">${nodeBtn("core")}</div><div class="ct-paths">`;
   c.paths.forEach((p, pi) => {
     g += `<div class="ct-path"><h4>${p.name}<small>${p.theme} · ${lowerSpent(pi, 6, st.taken)} pts</small></h4>`;

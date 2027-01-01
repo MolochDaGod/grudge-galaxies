@@ -34,7 +34,7 @@ player's browser, with no multiplayer.
 | Backend (saves, lobby, World DB revisions) | Railway, root directory `server` | Railway's GitHub integration on push to `main` (section 1) |
 | Playtest with built-in multiplayer | claude.ai artifact | published from `dist/` by hand |
 
-**Canon Codex.** `public/codex.html` is the design codex: factions, races, classes, professions, skill progression, gear, worlds, lore, town services, controls and creatures. It deploys with the game at `/codex.html`, and the in-game Codex window links to it.
+**Canon Codex.** `public/codex.html` is the design codex: factions, races, classes, professions, skill progression, gear, worlds, lore, town services, controls and creatures. It deploys with the game: https://molochdagod.github.io/grudge-galaxies/codex.html (`codex.html` next to the game's `index.html`), and the in-game Codex window links to it.
 
 `main` is the single source: work happens on branches and reaches players only through a merge to `main`. Repo
 **Settings → Pages → Source** must be **GitHub Actions**; with *Deploy from a branch*, GitHub also publishes the raw
