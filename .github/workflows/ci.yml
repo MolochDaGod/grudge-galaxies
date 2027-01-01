@@ -1,0 +1,42 @@
+name: CI
+# Runs on every pull request, and (through pages.yml) before every deploy of main: world data check, typecheck, unit tests, production build,
+# and a syntax check of the backend. Pages only deploys a commit whose CI passed (see pages.yml).
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: World data
+        run: node tools/world.mjs check
+      - name: Unit tests
+        run: npm test
+      - name: Build (world bundle, typecheck, Vite)
+        run: npm run build
+      - name: Build size
+        run: |
+          du -sh dist | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -S dist/assets | head -5 | sed 's/^/largest: /' | tee -a "$GITHUB_STEP_SUMMARY"
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd server && npm install --no-audit --no-fund && node --check server.js
