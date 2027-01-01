@@ -26,6 +26,18 @@ async function trim(cacheName, max) {
   for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
 }
 
+// network first with a cached fallback; the cache write is kept alive with waitUntil
+async function networkFirst(e, cacheName, fallbacks = []) {
+  try {
+    const res = await fetch(e.request);
+    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(cacheName).then((c) => c.put(e.request, copy))); }
+    return res;
+  } catch {
+    for (const k of [e.request, ...fallbacks]) { const hit = await caches.match(k, { ignoreSearch: true }); if (hit) return hit; }
+    return Response.error();
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -33,13 +45,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
   if (req.mode === 'navigate' || /\.html$/.test(path) || path.endsWith('/')) {
-    e.respondWith((async () => {
-      try {
-        const res = await fetch(req);
-        if (res.ok) (await caches.open(PAGES)).put(req, res.clone());
-        return res;
-      } catch { return (await caches.match(req)) || (await caches.match('./')) || Response.error(); }
-    })());
+    // the start URL ('./') and index.html are the same page: either cached copy serves an offline launch
+    e.respondWith(networkFirst(e, PAGES, ['./', './index.html']));
     return;
   }
   if (isCode(path)) {
@@ -47,7 +54,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await caches.match(req);
       if (hit) return hit;
       const res = await fetch(req);
-      if (res.ok) (await caches.open(CODE)).put(req, res.clone());
+      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CODE).then((c) => c.put(req, copy))); }
       return res;
     })());
     return;
@@ -55,17 +62,19 @@ self.addEventListener('fetch', (e) => {
   if (isMedia(path)) {
     e.respondWith((async () => {
       const c = await caches.open(MEDIA), hit = await c.match(req);
-      const refresh = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()).then(() => trim(MEDIA, MEDIA_MAX)); return res; }).catch(() => null);
-      if (hit) { e.waitUntil(refresh); return hit; }
+      // the refresh (fetch, cache write and trim) is one promise, so waitUntil keeps the worker alive for all of it
+      const refresh = (async () => {
+        try {
+          const res = await fetch(req);
+          if (res.ok) { await c.put(req, res.clone()); await trim(MEDIA, MEDIA_MAX); }
+          return res;
+        } catch { return null; }
+      })();
+      e.waitUntil(refresh);
+      if (hit) return hit;
       return (await refresh) || Response.error();
     })());
     return;
   }
-  e.respondWith((async () => {
-    try {
-      const res = await fetch(req);
-      if (res.ok) (await caches.open(PAGES)).put(req, res.clone());
-      return res;
-    } catch { return (await caches.match(req)) || Response.error(); }
-  })());
+  e.respondWith(networkFirst(e, PAGES));
 });
