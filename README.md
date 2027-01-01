@@ -34,6 +34,11 @@ player's browser, with no multiplayer.
 | Backend (saves, lobby, World DB revisions) | Railway, root directory `server` | Railway's GitHub integration on push to `main` (section 1) |
 | Playtest with built-in multiplayer | claude.ai artifact | published from `dist/` by hand |
 
+**Releases.** Pushing a tag publishes a GitHub release through `.github/workflows/release.yml`, with notes from
+`docs/releases/<tag>.md`. A `v*` tag (for example `v0.4.0`) makes a deployment release: it builds, runs the tests, and
+attaches the web client zip, the server zip and checksums. A `gameplay-YYYY-MM-DD` tag makes a gameplay release with
+the player patch notes. You can also re-run a release from the Actions tab (Release → Run workflow).
+
 **CI and delivery.** `.github/workflows/ci.yml` runs on every pull request: world data check, unit tests, typecheck and build, plus a backend syntax check. GitHub Pages only deploys main after the same CI passes (`pages.yml` calls it first). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm and Actions, grouped minor/patch.
 
 **Installable app.** The game ships a web app manifest and a service worker (`public/sw.js`). Chrome, Edge and Android can install it as an app, fullscreen in landscape. Pages load network-first, so a new deploy shows up at once. Hashed code is cache-first, and models and textures are stale-while-revalidate, so a second visit starts fast and works offline. The worker only registers on a real deploy: not in dev, not inside the claude.ai playtest frame, and not with `?nosw`. To drop every cache, bump `VERSION` in `sw.js`.
