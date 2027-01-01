@@ -172,6 +172,10 @@ a "what to test" card (Menu → Playtest to reopen). A crash inside one system i
 - **World.** Lava pools on volcanic worlds, frozen caves with a Frost Warden on ice worlds, boss arenas, textured
   ground (Poly Haven CC0), walled cities with gates, watchtowers, lamps and market stalls, residents who live in houses,
   and foot IK on slopes. The backquote key auto-travels to the selected waypoint.
+- **World events.** In the open country something happens near you (the first about 2 minutes after landing, then 5–8
+  minutes after the last one ends): an incursion in three waves, a hunt for a
+  dread elite, or a supply cache to hold for 90 s. Waypoint (the backquote key walks there), tracker under your frame, credits and combat XP by
+  area tier; 50 % more, more often and on theme while the planet's realm event runs. `?noevents` turns them off.
 
 ## Terrain, harvesting, HUD and getting started (26 Dec, night)
 
