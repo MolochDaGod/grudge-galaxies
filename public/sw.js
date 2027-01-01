@@ -67,7 +67,9 @@ async function networkFirst(e, cacheName, fallbacks = []) {
     return null;
   };
   const n = nextSeq(e.request.url);
-  const net = fetch(e.request).then((res) => {
+  // unhashed files (legacy/game.js, config.js, data) must not come from the browser's HTTP cache (max-age 3600 in
+  // _headers) or an old script could run next to new HTML: 'no-cache' revalidates with the server (cheap 304 when same)
+  const net = (e.request.mode === 'navigate' ? fetch(e.request) : fetch(e.request, { cache: 'no-cache' })).then((res) => {
     if (res.ok) e.waitUntil(putIfLatest(cacheName, e.request, res.clone(), n));
     return res;
   });
