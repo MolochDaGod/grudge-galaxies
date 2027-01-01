@@ -74,7 +74,7 @@ svg#graph text{font:12px var(--body);fill:#efe4cf}svg#graph .sm{font:10px var(--
 th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .down{color:#9cc96b}.up{color:#e0625a}
 
-.ct-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.ct-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}.ct-wrap>*{min-width:0}#ctGrid{overflow-x:auto}
 .ct-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .ct-pts{text-align:right}.ct-pts b{font:700 34px var(--display);color:var(--gold);display:block;line-height:1}.ct-pts small{font:11.5px var(--mono);color:var(--muted)}
 #ctTabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#140e08}
@@ -94,8 +94,8 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .ct-info h4{margin:2px 0 6px;font:700 20px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}.ct-info p{font-size:14px;margin:6px 0}
 .ct-need{margin:6px 0 0;padding-left:18px;font-size:13px;color:#e08a7a}.ct-okmsg{color:#9cc96b;font-size:13px}
 .ct-prof{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:4px 0}.ct-prof select,.ct-prof input{background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:4px 6px;font:12px var(--body);max-width:160px}.ct-prof input{width:64px}
-@media (max-width:1000px){.ct-wrap{grid-template-columns:1fr}.ct-side{position:static}.ct-paths{grid-template-columns:1fr}}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.ct-wrap{grid-template-columns:minmax(0,1fr)}.ct-side{position:static}.ct-paths{grid-template-columns:1fr}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}nav.toc{position:static;max-height:none}.branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{nav.toc,.tools{display:none}.wrap{display:block}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -240,7 +240,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
     <button data-cat="outdoors" aria-pressed="false">Outdoors</button>
     <button data-cat="social" aria-pressed="false">Social</button>
   </div>
-  <div class="grid" id="profGrid" style="grid-template-columns:repeat(auto-fill,minmax(420px,1fr))"></div>
+  <div class="grid" id="profGrid" style="grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))"></div>
 </section>
 
 <section id="progression">
@@ -448,14 +448,14 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 
 <section id="controls">
   <h2>Controls</h2>
-  <p>The same list is in the game: press <kbd>?</kbd> or <kbd>F1</kbd> at any time.</p>
+  <p>The in-game controls card (<kbd>?</kbd> or <kbd>F1</kbd>) has the essentials; this is the full list.</p>
   <div class="tblwrap"><table>
     <tbody>
       <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Move; hold <kbd>Shift</kbd> to run; <kbd>Space</kbd> to jump</td></tr>
       <tr><td>Right mouse</td><td>Mouselook on / off (frees the cursor for windows)</td></tr>
       <tr><td><kbd>F</kbd> · <kbd>Shift</kbd>+<kbd>F</kbd></td><td>Talk, trade, gather, use terminals · the next thing nearby</td></tr>
       <tr><td><kbd>Tab</kbd> · <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Target the enemy in front of you, again to cycle through targets, back. A new target is picked for you after a kill or when something hits you</td></tr>
-      <tr><td><kbd>1</kbd> … <kbd>9</kbd></td><td>Abilities on the hotbar (drag from the ability book)</td></tr>
+      <tr><td><kbd>1</kbd> … <kbd>0</kbd> · <kbd>Shift</kbd>+<kbd>1</kbd> … <kbd>0</kbd></td><td>Hotbar slots, first and second bar: abilities from the skill book (<kbd>K</kbd>) or consumables from your inventory, dragged in</td></tr>
       <tr><td><kbd>X</kbd></td><td>Swap Weapon 1 / Weapon 2. In a fight the game picks ranged for far targets and melee up close</td></tr>
       <tr><td><kbd>I</kbd> · <kbd>K</kbd> · <kbd>C</kbd></td><td>Inventory and character · Skills · Crafting</td></tr>
       <tr><td><kbd>U</kbd></td><td>Survey device</td></tr>
@@ -1118,7 +1118,7 @@ function toggle(id) {
 function nodeBtn(id) {
   const n = nodeInfo(id), has = st.taken.has(id), b = blockers(id, st.taken), afford = costOf(st.taken) + n.cost <= earned();
   const cls = has ? "on" : b.length ? "lock" : afford ? "ok" : "poor";
-  return `<button class="nd ${cls} ${n.tier === 5 ? "ks" : ""} ${n.tier === 6 ? "cap" : ""} ${st.focus === id ? "foc" : ""}" data-id="${id}" title="${n.name}"><span>${n.name}</span><small>${n.type === "A" ? "Ability" : n.type === "U" ? "Aura" : "Passive"} · ${n.cost} pt${n.cost > 1 ? "s" : ""}</small></button>`;
+  return `<button class="nd ${cls} ${n.tier === 5 ? "ks" : ""} ${n.tier === 6 ? "cap" : ""} ${st.focus === id ? "foc" : ""}" data-id="${id}" title="${n.name}" aria-pressed="${has}" aria-label="${n.name}, ${n.type === "A" ? "ability" : n.type === "U" ? "aura" : "passive"}, ${n.cost} point${n.cost > 1 ? "s" : ""}: ${has ? "learned" : b.length ? "locked: " + b.join("; ") : afford ? "available" : "not enough points"}"><span>${n.name}</span><small>${n.type === "A" ? "Ability" : n.type === "U" ? "Aura" : "Passive"} · ${n.cost} pt${n.cost > 1 ? "s" : ""}</small></button>`;
 }
 function drawTree() {
   const c = curCls(), spent = costOf(st.taken), pts = earned();
@@ -1138,7 +1138,7 @@ function drawTree() {
     ${b.length ? `<ul class="ct-need">${b.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="ct-okmsg">${st.taken.has(st.focus) ? "Learned. Click again to unlearn." : "Requirements met."}</p>`}`;
   const learned = [...st.taken].map(nodeInfo).filter(x => x.type === "A").map(x => x.name);
   $("#ctSum").textContent = learned.length ? "Abilities: " + learned.join(", ") : "No abilities learned yet.";
-  document.querySelectorAll("#ctGrid .nd").forEach(el => { el.onclick = () => toggle(el.dataset.id); el.onmouseenter = () => { if (st.focus !== el.dataset.id) { st.focus = el.dataset.id; drawInfoOnly(); } }; });
+  document.querySelectorAll("#ctGrid .nd").forEach(el => { el.onclick = () => toggle(el.dataset.id); el.onmouseenter = el.onfocus = () => { if (st.focus !== el.dataset.id) { st.focus = el.dataset.id; drawInfoOnly(); } }; });
 }
 function drawInfoOnly() { const keep = st.focus; drawTree(); st.focus = keep; }
 function drawCtProfs() {
