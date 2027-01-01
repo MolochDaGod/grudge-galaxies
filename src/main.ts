@@ -51,7 +51,13 @@ import('./world/hazards').then((m) => m.installHazards()).catch((e) => console.w
 // Installable app + offline cache (public/sw.js). Only on a real deploy: not in dev, not with ?nosw, and not when the
 // game runs inside another page (the claude.ai playtest frame), where a service worker isn't allowed or wanted.
 if ('serviceWorker' in navigator && import.meta.env.PROD && window.top === window && !/[?&]nosw\b/.test(location.search)) {
-  addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch((e) => console.warn('service worker not registered', e)); });
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).then(async (reg) => {
+      // first visit: the page and its boot files loaded before the worker existed; hand their URLs over so the game can
+      // be reopened offline straight away
+      const sw = reg.active || reg.waiting || reg.installing || (await navigator.serviceWorker.ready).active;
+      const urls = [location.href, ...performance.getEntriesByType('resource').map((r) => r.name)].filter((u) => u.startsWith(location.origin));
+      sw?.postMessage({ type: 'gg-precache', urls });
+    }).catch((e) => console.warn('service worker not registered', e)); });
 }
 import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));

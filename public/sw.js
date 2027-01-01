@@ -12,9 +12,14 @@ const VERSION = 'gg-v1';
 const PAGES = `${VERSION}-pages`, CODE = `${VERSION}-code`, MEDIA = `${VERSION}-media`;
 const MEDIA_MAX = 400; // entries; oldest are trimmed first
 
-self.addEventListener('install', () => self.skipWaiting());
+// install: keep the start page, so the very first visit can already be reopened offline
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  try { await (await caches.open(PAGES)).addAll(['./', './index.html']); } catch { /* offline install: fine */ }
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (!k.startsWith(VERSION)) await caches.delete(k);
+  // CacheStorage is shared by every app on this origin (github.io): only ever remove this game's own old caches
+  for (const k of await caches.keys()) if (k.startsWith('gg-') && !k.startsWith(VERSION + '-')) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -25,6 +30,23 @@ async function trim(cacheName, max) {
   const c = await caches.open(cacheName), keys = await c.keys();
   for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
 }
+
+// the page sends the files it loaded before this worker took control (first visit), so they are kept too
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.type !== 'gg-precache' || !Array.isArray(d.urls)) return;
+  e.waitUntil((async () => {
+    for (const u of d.urls.slice(0, 600)) {
+      let url; try { url = new URL(u, self.location.href); } catch { continue; }
+      if (url.origin !== self.location.origin) continue;
+      const name = isCode(url.pathname) ? CODE : isMedia(url.pathname) ? MEDIA : PAGES;
+      const c = await caches.open(name);
+      if (await c.match(url.href)) continue;
+      try { const res = await fetch(url.href); if (res.ok) await c.put(url.href, res); } catch { /* skip */ }
+    }
+    await trim(MEDIA, MEDIA_MAX);
+  })());
+});
 
 // network first with a cached fallback; the cache write is kept alive with waitUntil
 async function networkFirst(e, cacheName, fallbacks = []) {
