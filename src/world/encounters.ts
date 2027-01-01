@@ -134,7 +134,10 @@ export async function installEncounters(): Promise<void> {
     const pf = document.querySelector('.mm-player') as HTMLElement | null, rc = pf?.getBoundingClientRect();
     if (rc && rc.height) Object.assign(e.style, { left: rc.left + 'px', right: 'auto', top: rc.bottom + 8 + 'px', width: Math.max(230, rc.width) + 'px' });
     e.innerHTML = `<b>⚔ ${esc(cur.plan.name)}</b><div><span>${esc(pr.line)}</span><small>${fmt(left)}${d > 30 ? ' · ' + d + ' m' : ''}</small></div>` +
-      `<div class="enc-bar" style="height:3px;background:rgba(255,255,255,.12);margin-top:3px"><i style="display:block;height:100%;width:${Math.round(pr.p * 100)}%;background:${cur.plan.boosted ? '#ffc861' : '#6ff0ff'}"></i></div>`;
+      // a span, not a div: .mm-track div gives every div a panel background and padding
+      `<span role="progressbar" aria-label="${esc(cur.plan.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pr.p * 100)}" style="display:block;height:4px;background:rgba(255,255,255,.12);margin-top:2px;border-radius:2px">` +
+      `<span style="display:block;height:4px;border-radius:2px;width:${Math.round(pr.p * 100)}%;background:${cur.plan.boosted ? '#ffc861' : '#6ff0ff'}"></span></span>` +
+      (cur.plan.boosted ? `<small style="color:#ffc861">Realm event bonus: +50 % reward</small>` : '');
     encStats.active = { name: cur.plan.name, type: cur.plan.type, x: cur.x, z: cur.z, left: Math.round(left), progress: pr.p };
   };
 
