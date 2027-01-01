@@ -34,9 +34,16 @@ player's browser, with no multiplayer.
 | Backend (saves, lobby, World DB revisions) | Railway, root directory `server` | Railway's GitHub integration on push to `main` (section 1) |
 | Playtest with built-in multiplayer | claude.ai artifact | published from `dist/` by hand |
 
+**Releases.** Pushing a tag publishes a GitHub release through `.github/workflows/release.yml`, with notes from
+`docs/releases/<tag>.md`. A `v*` tag (for example `v0.4.0`) makes a deployment release: it builds, runs the tests, and
+attaches the web client zip, the server zip and checksums. A `gameplay-YYYY-MM-DD` tag makes a gameplay release with
+the player patch notes. You can also re-run a release from the Actions tab (Release → Run workflow).
+
 **CI and delivery.** `.github/workflows/ci.yml` runs on every pull request: world data check, unit tests, typecheck and build, plus a backend syntax check. GitHub Pages only deploys main after the same CI passes (`pages.yml` calls it first). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm and Actions, grouped minor/patch.
 
 **Installable app.** The game ships a web app manifest and a service worker (`public/sw.js`). Chrome, Edge and Android can install it as an app, fullscreen in landscape. Pages load network-first, so a new deploy shows up at once. Hashed code is cache-first, and models and textures are stale-while-revalidate, so a second visit starts fast and works offline. The worker only registers on a real deploy: not in dev, not inside the claude.ai playtest frame, and not with `?nosw`. To drop every cache, bump `VERSION` in `sw.js`.
+
+**Canon Codex.** `public/codex.html` is the design codex: factions, races, classes, professions, skill progression, gear, worlds, lore, town services, controls and creatures. It deploys with the game: https://molochdagod.github.io/grudge-galaxies/codex.html (`codex.html` next to the game's `index.html`), and the in-game Codex window links to it.
 
 `main` is the single source: work happens on branches and reaches players only through a merge to `main`. Repo
 **Settings → Pages → Source** must be **GitHub Actions**; with *Deploy from a branch*, GitHub also publishes the raw
@@ -167,6 +174,10 @@ a "what to test" card (Menu → Playtest to reopen). A crash inside one system i
 - **World.** Lava pools on volcanic worlds, frozen caves with a Frost Warden on ice worlds, boss arenas, textured
   ground (Poly Haven CC0), walled cities with gates, watchtowers, lamps and market stalls, residents who live in houses,
   and foot IK on slopes. The backquote key auto-travels to the selected waypoint.
+- **World events.** In the open country something happens near you (the first about 2 minutes after landing, then 5–8
+  minutes after the last one ends): an incursion in three waves, a hunt for a
+  dread elite, or a supply cache to hold for 90 s. Waypoint (the backquote key walks there), tracker under your frame, credits and combat XP by
+  area tier; 50 % more, more often and on theme while the planet's realm event runs. `?noevents` turns them off.
 
 ## Terrain, harvesting, HUD and getting started (26 Dec, night)
 
