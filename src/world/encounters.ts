@@ -116,14 +116,19 @@ export async function installEncounters(): Promise<void> {
   const fn = B.fn;
   let cur: EncState | null = null;
   let owner: any = null; // the character the current event belongs to
-  let prevNav: { name: string; x: number; z: number; planet: string } | null = null; // nav waypoint the event replaced
+  let prevNav: any = null; // the nav waypoint entry (from the owner's datapad) that the event replaced
   const navOf = (ch: any) => (ch?.waypoints || []).find((q: any) => q.nav) || null;
   // remove this event's nav waypoint from the character who started it (even after a character switch), then give back the
   // navigation waypoint it replaced
   const dropWaypoint = (name: string, ch: any) => {
     if (ch && ch === B.CH) fn.clearNavWaypoint?.(name);
     else if (ch?.waypoints) ch.waypoints = ch.waypoints.filter((q: any) => !(q.nav && q.name === String(name).slice(0, 40)));
-    if (prevNav && ch === B.CH && B.groundWorld?.id === prevNav.planet && !navOf(ch)) fn.setWaypoint?.(prevNav.x, prevNav.z, prevNav.name);
+    if (prevNav && ch && !navOf(ch)) {
+      // same character on the same planet: recreate it so its marker shows; otherwise (character switch, planet change) put
+      // the saved entry back in that character's datapad, where it shows when they are on that planet again
+      if (ch === B.CH && B.groundWorld?.id === prevNav.planet) fn.setWaypoint?.(prevNav.x, prevNav.z, prevNav.name);
+      else if (Array.isArray(ch.waypoints)) ch.waypoints.push(prevNav);
+    }
     prevNav = null;
   };
   let wait = FIRST_DELAY, world: any = null, el: HTMLElement | null = null, uiT = 0;
@@ -239,7 +244,7 @@ export async function installEncounters(): Promise<void> {
     cur = { plan, x: spot.x, z: spot.z, t: 0, wave: 0, held: 0, nextWaveAt: 0, members: [], eliteAlive: false };
     encStats.started++;
     if (type !== 'defend') sendWave();
-    owner = B.CH; const pn = navOf(B.CH); prevNav = pn ? { name: pn.name, x: pn.x, z: pn.z, planet: pn.planet } : null;
+    owner = B.CH; const pn = navOf(B.CH); prevNav = pn ? { ...pn } : null;
     fn.setWaypoint?.(spot.x, spot.z, plan.name);
     fn.zoneBanner?.(plan.name, (boosted ? `${ev.name} · ` : '') + (type === 'defend' ? `Reach the cache and hold it against ${catLabel(pack.cat).toLowerCase()} raiders` : type === 'hunt' ? 'Track down the elite' : 'Break the war band') + ' · ` to go there', 'event');
     fn.mmLog?.(`Event · ${plan.name} ${Math.round(Math.hypot(spot.x - B.play.x, spot.z - B.play.z))} m away. Press \` to head there.`, 'sys');
