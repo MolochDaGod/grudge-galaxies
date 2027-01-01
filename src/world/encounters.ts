@@ -134,7 +134,8 @@ export async function installEncounters(): Promise<void> {
     if (el && el.isConnected) return el;
     const t = document.getElementById('mmTrack');
     if (!t || !t.parentElement) return null;
-    el = document.createElement('div'); el.id = 'mmEvent'; el.className = 'mm-event'; // own class: narrow screens hide .mm-track (missions), but the event timer must stay el.hidden = true;
+    // own class: narrow screens hide .mm-track (missions), but the event timer must stay
+    el = document.createElement('div'); el.id = 'mmEvent'; el.className = 'mm-event'; el.hidden = true;
     t.parentElement.insertBefore(el, t);
     return el;
   };
