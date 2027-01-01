@@ -687,7 +687,8 @@ export async function installPhysics() {
     else if (kb) {
       const st = Math.min(dt, 0.1);
       kx = kb.vx * st; kz = kb.vz * st;
-      if (kb.up && !kb.jumped) { P2.jump(); kb.jumped = true; }
+      // the hit lifts you only if you're standing (or just left the ground); it never leaves a buffered jump behind
+      if (kb.up && !kb.jumped) { if (canJump(P2.vs)) forceJump(P2.vs); kb.jumped = true; }
       const f = Math.exp(-5.5 * st); kb.vx *= f; kb.vz *= f;
       if (Math.hypot(kb.vx, kb.vz) < 0.4) (p as any).kb = null;
     }

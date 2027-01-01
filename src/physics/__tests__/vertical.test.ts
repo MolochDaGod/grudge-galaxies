@@ -61,3 +61,17 @@ describe('jump after a wind-up', () => {
     expect(s.vy).toBeGreaterThan(JUMP_V - 1);
   });
 });
+
+describe('edge cases from review', () => {
+  it('a partly allowed rise into a ceiling still ends the jump', () => {
+    const s = newVState(); frame(s, true); requestJump(s); frame(s, false);
+    const tryDy = preMove(s, dt) * dt; postMove(s, tryDy, tryDy * 0.75, false);
+    expect(s.vy).toBe(0);
+  });
+  it('resetV drops a buffered jump (teleport, flying, un-stick)', async () => {
+    const { resetV } = await import('../vertical');
+    const s = newVState(); requestJump(s); resetV(s);
+    frame(s, true); frame(s, true);
+    expect(s.vy).toBeLessThanOrEqual(0);
+  });
+});

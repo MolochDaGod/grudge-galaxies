@@ -43,5 +43,6 @@ export function preMove(s: VState, dt: number, swimDepth = 0): number {
 export function postMove(s: VState, tryDy: number, gotDy: number, grounded: boolean) {
   s.grounded = grounded;
   if (grounded && s.vy < 0) s.vy = 0;
-  if (s.vy > 0 && tryDy > 1e-4 && gotDy < tryDy * 0.5) s.vy = 0; // head hit a ceiling
+  // rising is only ever cut short by something overhead, so any shortfall means the head hit a ceiling
+  if (s.vy > 0 && tryDy > 1e-4 && gotDy < tryDy - 1e-4) s.vy = 0;
 }
