@@ -12,7 +12,7 @@
 :root{--bg:#0b0907;--panel:#15110c;--panel2:#1c160f;--line:#3a2e20;--fg:#efe4cf;--muted:#a8977a;--gold:#e8c46a;--accent:#f2b04a;
 --combat:#e0625a;--crafting:#e0a54a;--social:#c39be0;--science:#7ee08a;--outdoors:#9cc96b;
 --title:"Cinzel",Georgia,serif;--display:"Saira Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a1e10 0,var(--bg) 55%) fixed;color:var(--fg);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1320px;margin:0 auto;gap:28px;padding:24px}
 nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
@@ -88,7 +88,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .nd span{line-height:1.2;overflow-wrap:normal;hyphens:auto}.nd small{font:10px var(--mono);font-weight:400;opacity:.8}
 .nd.ok{color:var(--fg);border-color:#8a6a3a}.nd.ok:hover{border-color:var(--gold)}.nd.poor{color:#bba98a;border-style:dashed}
 .nd.on{background:color-mix(in srgb,var(--gold) 22%,#120e0a);border-color:var(--gold);color:#fff4d6}
-.nd.lock{opacity:.5}.nd.ks{border-width:2px}.nd.cap{min-width:220px;border-width:2px}.nd.cap.on{background:color-mix(in srgb,#e0625a 30%,#120e0a);border-color:#e0625a}
+.nd.lock{border-style:dashed;color:#cbbd9f;background:color-mix(in srgb,var(--panel) 85%,#000)}.nd.ks{border-width:2px}.nd.cap{min-width:220px;border-width:2px}.nd.cap.on{background:color-mix(in srgb,#e0625a 30%,#120e0a);border-color:#e0625a}
 .nd.foc{outline:2px solid #bfe4ff;outline-offset:1px}
 .ct-side{position:sticky;top:16px}.ct-info{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;min-height:170px}
 .ct-info h4{margin:2px 0 6px;font:700 20px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}.ct-info p{font-size:14px;margin:6px 0}
@@ -230,8 +230,8 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="professions">
   <h2>Professions</h2>
   <p>There are <b id="profCount"></b> professions in five categories. Six are <b>starting professions</b> anyone can pick at creation; the rest are elite professions unlocked by reaching boxes in other trees.</p>
-  <div class="tools" role="group" aria-label="Filter professions">
-    <input id="profSearch" type="search" placeholder="Search professions, branches or requirements">
+  <div class="tools" id="profTools" role="group" aria-label="Filter professions">
+    <input id="profSearch" type="search" aria-label="Search professions" placeholder="Search professions, branches or requirements">
     <button data-cat="all" aria-pressed="true">All</button>
     <button data-cat="start" aria-pressed="false">Starting</button>
     <button data-cat="combat" aria-pressed="false">Combat</button>
@@ -282,7 +282,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="unlocks">
   <h2>Profession unlocks</h2>
   <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">perks</span> (passive skill bonuses) and weapon certifications. Proposed costs from the balance review are shown next to today's.</p>
-  <div class="tools"><select id="puSel" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
+  <div class="tools"><select id="puSel" aria-label="Profession" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
   <div id="puOut"></div>
 </section>
 
@@ -366,7 +366,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <div class="note" id="machNote"></div>
   <p>Every site has a type and a lean. <b>Lean</b> is which side of the old story it favors: <b>Omni</b> (the All that parted itself), <b>Machine</b> (the cores it merged with), <b>Omen</b> (dark signs and things that should stay buried), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
   <div class="chips" id="typeChips"></div>
-  <div class="tools" role="group" aria-label="Filter sites"><input id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
+  <div class="tools" role="group" aria-label="Filter sites"><input id="siteSearch" type="search" aria-label="Search sites" placeholder="Search sites, worlds, regions or rewards"><select id="siteWorld" aria-label="World" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
   <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Lean</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -595,7 +595,7 @@ for (const f of FACTIONS) $("#factionGrid").append(el("div", { class: "card", st
 for (const r of RACES) $("#raceGrid").append(el("div", { class: "card", style: `--c:${r.color}` }, `<h4>${r.name}</h4><div class="sub">${r.fac} · ${r.trait}</div><p>${r.desc}</p><dl class="kv"><dt>Passive</dt><dd>${r.passive}</dd><dt>Homeland</dt><dd>${r.home}</dd><dt>Mentor</dt><dd>${r.mentor}</dd></dl><q>${r.oath}</q>`));
 $("#profCount").textContent = P.length;
 function drawProfs() {
-  const q = $("#profSearch").value.trim().toLowerCase(), cat = document.querySelector(".tools button[aria-pressed=true]").dataset.cat;
+  const q = $("#profSearch").value.trim().toLowerCase(), cat = document.querySelector("#profTools button[aria-pressed=true]").dataset.cat;
   const g = $("#profGrid"); g.innerHTML = "";
   for (const [key, name, c, start, req, br, grants] of P) {
     if (cat === "start" && !start) continue;
@@ -610,7 +610,7 @@ function drawProfs() {
   if (!g.children.length) g.append(el("p", {}, "No professions match."));
 }
 $("#profSearch").addEventListener("input", drawProfs);
-document.querySelectorAll(".tools button").forEach(b => b.addEventListener("click", () => { document.querySelectorAll(".tools button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawProfs(); }));
+document.querySelectorAll("#profTools button").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("#profTools button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawProfs(); }));
 drawProfs();
 for (const s of SETS) $("#setTable tbody").append(el("tr", {}, s.map(v => `<td>${v}</td>`).join("")));
 for (const [n, d] of RES) $("#resChips").append(el("span", { class: "chip", title: d }, `${n} <span style="color:var(--muted)">· ${d}</span>`));
@@ -708,10 +708,14 @@ $("#findings").append(mm);
 // balance table
 let sortK = "val", sortD = -1;
 function drawBal() {
+  document.querySelectorAll("#balTable th.sort").forEach(th => th.setAttribute("aria-sort", th.dataset.k === sortK ? (sortD > 0 ? "ascending" : "descending") : "none"));
   const rows = PD.map(p => ({ name: p.name, tier: p.tier, ...p.tot })).sort((a, b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortD);
   $("#balTable tbody").innerHTML = rows.map(r => `<tr><td>${r.name}</td><td><span class="tier t${r.tier}">${r.tier}</span></td><td class="num">${r.val}</td><td class="num">${r.abilities}</td><td class="num">${r.empty + r.missing}</td><td class="num">${nf(r.cr)}</td><td class="num ${r.crNew < r.cr ? "down" : r.crNew > r.cr ? "up" : ""}">${nf(r.crNew)}</td><td class="num">${nf(r.xp)}</td><td class="num ${r.xpNew < r.xp ? "down" : ""}">${nf(r.xpNew)}</td><td class="num">${r.ptsNew}</td></tr>`).join("");
 }
-document.querySelectorAll("#balTable th.sort").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (k === "name" || k === "tier" ? 1 : -1); sortK = k; drawBal(); }));
+// sortable headers work from the keyboard too (Tab to a header, Enter or Space), and say how the table is sorted
+document.querySelectorAll("#balTable th.sort").forEach(th => { th.tabIndex = 0; th.setAttribute("role", "columnheader");
+  const go = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (k === "name" || k === "tier" ? 1 : -1); sortK = k; drawBal(); };
+  th.addEventListener("click", go); th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
 drawBal();
 // builds
 const BYK = Object.fromEntries(PD.map(p => [p.k, p]));
