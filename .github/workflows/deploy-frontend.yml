@@ -4,7 +4,11 @@ on:
     branches: [main]
   workflow_dispatch:
 jobs:
+  # same checks as pull requests and GitHub Pages: a commit that fails them never reaches Cloudflare
+  ci:
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     env:
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}

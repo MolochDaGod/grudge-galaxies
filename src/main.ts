@@ -44,10 +44,23 @@ import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('st
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+// world events near the player: incursions, hunts, hold-the-cache (src/world/encounters.ts)
+import('./world/encounters').then((m) => m.installEncounters()).catch((e) => console.warn('world events unavailable', e));
 // lava fields, frozen caves and boss arenas (src/world/hazards.ts)
 // flyers, tunnellers, rare giants, boss slams, dodgeable telegraphs, knockback (src/combat/monsters.ts)
 import('./combat/monsters').then((m) => m.installMonsters()).catch((e) => console.warn('monsters unavailable', e));
 import('./world/hazards').then((m) => m.installHazards()).catch((e) => console.warn('hazards unavailable', e));
+// Installable app + offline cache (public/sw.js). Only on a real deploy: not in dev, not with ?nosw, and not when the
+// game runs inside another page (the claude.ai playtest frame), where a service worker isn't allowed or wanted.
+if ('serviceWorker' in navigator && import.meta.env.PROD && window.top === window && !/[?&]nosw\b/.test(location.search)) {
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).then(async (reg) => {
+      // first visit: the page and its boot files loaded before the worker existed; hand their URLs over so the game can
+      // be reopened offline straight away
+      const sw = reg.active || reg.waiting || reg.installing || (await navigator.serviceWorker.ready).active;
+      const urls = [location.href, ...performance.getEntriesByType('resource').map((r) => r.name)].filter((u) => u.startsWith(location.origin));
+      sw?.postMessage({ type: 'gg-precache', urls });
+    }).catch((e) => console.warn('service worker not registered', e)); });
+}
 import('./guide/guide').then((m) => m.installGuide()).catch((e) => console.warn('guide unavailable', e));
 import('./tutorial/tutorial').then((m) => m.installTutorial()).catch((e) => console.warn('tutorial unavailable', e));
 

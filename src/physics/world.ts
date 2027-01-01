@@ -18,11 +18,10 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { bridge, type Bridge } from '../bridge';
 
+import { newVState, preMove, postMove, requestJump, resetV, canJump, forceJump, GRAVITY, type VState } from './vertical';
 export const FIXED_DT = 1 / 60;
 const CAPSULE = { radius: 0.38, halfHeight: 0.52 }; // 1.8 m human, feet at y - (halfHeight + radius)
 const FOOT = CAPSULE.halfHeight + CAPSULE.radius;
-const GRAVITY = -24; // a little heavier than earth: snappier jumps and falls for a third-person action game
-const JUMP_V = 8.2;
 const STREAM_IN = 200; // metres: kit instances closer than this get colliders (per instance, not per mesh)
 const STREAM_OUT = 260;
 const NATURE_R = 140; // metres: trees, boulders and pillars closer than this are solid
@@ -133,7 +132,6 @@ export class PlanetPhysics {
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   worldRef: unknown;
-  vy = 0;
   grounded = true;
   acc = 0;
   /** the live terrain collider: the detail patch round the player when there is one (src/terrain/detail.ts), else the coarse grid */
@@ -464,12 +462,14 @@ export class PlanetPhysics {
     return out.filter((_, k) => k % 3 === 2 || k === out.length - 1);
   }
 
-  jump() {
-    if (this.grounded) {
-      this.vy = JUMP_V;
-      this.grounded = false;
-    }
-  }
+  /** vertical state: gravity, coyote time, jump buffer, terminal velocity (src/physics/vertical.ts) */
+  vs: VState = newVState();
+  get vy() { return this.vs.vy; }
+  set vy(v: number) { this.vs.vy = v; }
+
+  jump() { requestJump(this.vs); }
+  /** whether the current jump key press was made on the ground or within coyote time (null: no press pending) */
+  jumpLatch: boolean | null = null;
 
   /** collision-corrected move for this frame. dx/dz in legacy coords (z north). Returns the new legacy position + feet y. */
   move(dx: number, dz: number, dt: number, opts: { flying?: boolean; swimDepth?: number } = {}) {
@@ -479,24 +479,23 @@ export class PlanetPhysics {
     const t = this.body.translation();
     if (opts.flying) {
       // flying mounts: no gravity, no building collisions for now (altitude is owned by the ride code)
-      this.vy = 0;
+      resetV(this.vs);
       this.body.setNextKinematicTranslation({ x: t.x + dx, y: t.y, z: t.z - dz });
       return { x: t.x + dx, z: -(t.z - dz), y: t.y - FOOT, grounded: false };
     }
-    const swim = opts.swimDepth ?? 0;
-    if (swim > 1.2) this.vy = Math.max(this.vy, -2); // floating in deep water
-    this.vy = this.grounded && this.vy <= 0 ? -1 : this.vy + GRAVITY * dt;
-    this.cct.computeColliderMovement(this.collider, { x: dx, y: this.vy * dt, z: -dz });
+    this.vs.grounded = this.grounded;
+    const tryDy = preMove(this.vs, dt, opts.swimDepth ?? 0) * dt;
+    this.cct.computeColliderMovement(this.collider, { x: dx, y: tryDy, z: -dz });
     const mv = this.cct.computedMovement();
     this.grounded = this.cct.computedGrounded();
-    if (this.grounded && this.vy < 0) this.vy = 0;
+    postMove(this.vs, tryDy, mv.y, this.grounded);
     const nx = t.x + mv.x, ny = t.y + mv.y, nz = t.z + mv.z;
     this.body.setNextKinematicTranslation({ x: nx, y: ny, z: nz });
     // never let the capsule end up under the terrain (bad step, teleport, tunnelling at very low frame rates)
     const ground = this.B.groundH(this.worldRef, nx, -nz) + FOOT;
     if (ny < ground - 0.25) {
       this.body.setNextKinematicTranslation({ x: nx, y: ground, z: nz });
-      this.vy = 0;
+      resetV(this.vs);
       this.grounded = true;
       return { x: nx, z: -nz, y: ground - FOOT, grounded: true };
     }
@@ -506,7 +505,7 @@ export class PlanetPhysics {
   teleport(x: number, z: number) {
     const y = this.B.groundH(this.worldRef, x, z) + FOOT + 0.05;
     this.body.setTranslation({ x, y, z: -z }, true);
-    this.vy = 0;
+    resetV(this.vs);
     this.stream(true);
     this.checkAt = 0; // check the arrival spot on the next frame, once the new colliders are queryable
   }
@@ -585,7 +584,7 @@ export class PlanetPhysics {
     p.x = spot.x; p.z = spot.z;
     const y = this.B.groundH(this.worldRef, spot.x, spot.z) + FOOT + 0.05;
     this.body.setTranslation({ x: spot.x, y, z: -spot.z }, true);
-    this.vy = 0;
+    resetV(this.vs);
     return true;
   }
 
@@ -672,11 +671,15 @@ export async function installPhysics() {
     const rm = p.mount, flying = !!(rm && rm.def && rm.def.fly && (p.alt || 0) > 1);
     // the legacy jump plays its wind-up clip, then starts a fake model offset (play.jy). Physics takes over at that
     // moment: a real jump on the capsule, and the fake offset is cleared so the two never stack.
+    // The wind-up (0.08 s running, 0.42 s standing) delays the jump after the key press, so judge coyote time at the
+    // press: if it was valid then, the jump goes ahead when the wind-up ends, even if the ledge is behind you by now.
+    if ((p.jq || 0) > 0 && P2.jumpLatch === null) P2.jumpLatch = canJump(P2.vs);
     if ((p.jy || 0) > 0) {
-      if (!rm) P2.jump();
+      if (!rm) { if (P2.jumpLatch) forceJump(P2.vs); else P2.jump(); }
+      P2.jumpLatch = null;
       p.jy = 0;
       p.jv = 0;
-    }
+    } else if (!(p.jq > 0)) P2.jumpLatch = null;
     // knockback (src/combat/monsters.ts): a decaying shove added to this frame's move, so walls and slopes still stop it
     let kx = 0, kz = 0;
     const kb = (p as any).kb;
@@ -684,7 +687,8 @@ export async function installPhysics() {
     else if (kb) {
       const st = Math.min(dt, 0.1);
       kx = kb.vx * st; kz = kb.vz * st;
-      if (kb.up && !kb.jumped) { P2.jump(); kb.jumped = true; }
+      // the hit lifts you only if you're standing (or just left the ground); it never leaves a buffered jump behind
+      if (kb.up && !kb.jumped) { if (canJump(P2.vs)) forceJump(P2.vs); kb.jumped = true; }
       const f = Math.exp(-5.5 * st); kb.vx *= f; kb.vz *= f;
       if (Math.hypot(kb.vx, kb.vz) < 0.4) (p as any).kb = null;
     }

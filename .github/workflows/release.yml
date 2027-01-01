@@ -1,0 +1,67 @@
+name: Release
+# Publishes a GitHub release when a tag is pushed:
+#   v*          deployment release: builds and tests, then attaches the web client zip, the server zip and checksums
+#   gameplay-*  gameplay release: player patch notes and the play link, no files
+# The notes come from docs/releases/<tag>.md, which must be in the tagged commit.
+# It can also be run by hand from the Actions tab (Run workflow) with the name of a tag that already exists.
+on:
+  push:
+    tags: ['v*', 'gameplay-*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish a release for (e.g. v0.4.0 or gameplay-2026-12-28)
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ github.event.inputs.tag || github.ref_name }} # the tag, never a branch of the same name
+      - name: Notes file
+        run: test -f "docs/releases/$TAG.md" || { echo "::error::docs/releases/$TAG.md is missing"; exit 1; }
+      - uses: actions/setup-node@v4
+        if: startsWith(env.TAG, 'v')
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and test
+        if: startsWith(env.TAG, 'v')
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm test
+      - name: Package
+        if: startsWith(env.TAG, 'v')
+        run: |
+          mkdir -p out
+          (cd dist && zip -qr -9 "../out/grudge-galaxies-web-$TAG.zip" . -x 'kits/store/*')
+          (cd server && zip -qr -9 "../out/grudge-galaxies-server-$TAG.zip" . -x 'node_modules/*' 'saves.json' '.env*')
+          (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Publish deployment release
+        if: startsWith(env.TAG, 'v')
+        run: |
+          T="Grudge Galaxies $TAG: deployment release"
+          # a re-run updates the release in place (the old downloads stay up until the new ones replace them)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+            gh release edit "$TAG" --title "$T" --notes-file "docs/releases/$TAG.md" --latest
+          else
+            gh release create "$TAG" out/* --verify-tag --latest --title "$T" --notes-file "docs/releases/$TAG.md"
+          fi
+      - name: Publish gameplay release
+        if: startsWith(env.TAG, 'gameplay-')
+        run: |
+          D="${TAG#gameplay-}"
+          T="Gameplay update: $(date -d "$D" '+%-d %b %Y')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$T" --notes-file "docs/releases/$TAG.md" --latest=false
+          else
+            gh release create "$TAG" --verify-tag --latest=false --title "$T" --notes-file "docs/releases/$TAG.md"
+          fi

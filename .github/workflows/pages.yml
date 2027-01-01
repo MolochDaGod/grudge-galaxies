@@ -1,5 +1,5 @@
 name: Playtest build on GitHub Pages
-# Builds with Vite and publishes dist/ to https://molochdagod.github.io/grudge-galaxies/ on every push to main.
+# Runs CI (tests, typecheck, build), then builds with Vite and publishes dist/ to https://molochdagod.github.io/grudge-galaxies/ on every push to main.
 # One-time setup: repo Settings > Pages > Build and deployment > Source: GitHub Actions.
 on:
   push:
@@ -13,7 +13,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  ci:
+    # tests and build must pass before anything is published
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     environment:
       name: github-pages
