@@ -18,7 +18,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { bridge, type Bridge } from '../bridge';
 
-import { newVState, preMove, postMove, requestJump, resetV, GRAVITY, type VState } from './vertical';
+import { newVState, preMove, postMove, requestJump, resetV, canJump, forceJump, GRAVITY, type VState } from './vertical';
 export const FIXED_DT = 1 / 60;
 const CAPSULE = { radius: 0.38, halfHeight: 0.52 }; // 1.8 m human, feet at y - (halfHeight + radius)
 const FOOT = CAPSULE.halfHeight + CAPSULE.radius;
@@ -468,6 +468,8 @@ export class PlanetPhysics {
   set vy(v: number) { this.vs.vy = v; }
 
   jump() { requestJump(this.vs); }
+  /** whether the current jump key press was made on the ground or within coyote time (null: no press pending) */
+  jumpLatch: boolean | null = null;
 
   /** collision-corrected move for this frame. dx/dz in legacy coords (z north). Returns the new legacy position + feet y. */
   move(dx: number, dz: number, dt: number, opts: { flying?: boolean; swimDepth?: number } = {}) {
@@ -669,11 +671,15 @@ export async function installPhysics() {
     const rm = p.mount, flying = !!(rm && rm.def && rm.def.fly && (p.alt || 0) > 1);
     // the legacy jump plays its wind-up clip, then starts a fake model offset (play.jy). Physics takes over at that
     // moment: a real jump on the capsule, and the fake offset is cleared so the two never stack.
+    // The wind-up (0.08 s running, 0.42 s standing) delays the jump after the key press, so judge coyote time at the
+    // press: if it was valid then, the jump goes ahead when the wind-up ends, even if the ledge is behind you by now.
+    if ((p.jq || 0) > 0 && P2.jumpLatch === null) P2.jumpLatch = canJump(P2.vs);
     if ((p.jy || 0) > 0) {
-      if (!rm) P2.jump();
+      if (!rm) { if (P2.jumpLatch) forceJump(P2.vs); else P2.jump(); }
+      P2.jumpLatch = null;
       p.jy = 0;
       p.jv = 0;
-    }
+    } else if (!(p.jq > 0)) P2.jumpLatch = null;
     // knockback (src/combat/monsters.ts): a decaying shove added to this frame's move, so walls and slopes still stop it
     let kx = 0, kz = 0;
     const kb = (p as any).kb;

@@ -19,6 +19,11 @@ export const newVState = (): VState => ({ vy: 0, grounded: false, sinceGround: C
 /** a hard stop (teleport, respawn, un-sticking): no speed, and any buffered jump is dropped */
 export function resetV(s: VState) { s.vy = 0; s.jumpQueued = -1; }
 
+/** could a jump start right now (on the ground, or within coyote time)? */
+export const canJump = (s: VState) => s.grounded || s.sinceGround <= COYOTE_S;
+/** start a jump unconditionally: for a press that was valid when made but reaches physics after a wind-up */
+export function forceJump(s: VState) { s.vy = JUMP_V; s.grounded = false; s.sinceGround = COYOTE_S + 1; s.jumpQueued = -1; }
+
 /** ask for a jump; it fires now if allowed, else within the buffer window */
 export function requestJump(s: VState) { s.jumpQueued = BUFFER_S; }
 

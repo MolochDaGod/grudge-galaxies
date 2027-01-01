@@ -47,3 +47,17 @@ describe('vertical motion', () => {
     expect(s.vy).toBeLessThanOrEqual(0);
   });
 });
+
+describe('jump after a wind-up', () => {
+  it('a press made within coyote time still jumps when the wind-up ends later', async () => {
+    const { canJump, forceJump } = await import('../vertical');
+    const s = newVState(); frame(s, true);
+    for (let i = 0; i < 4; i++) frame(s, false); // pressed ~0.07 s after the ledge
+    const ok = canJump(s);
+    for (let i = 0; i < 5; i++) frame(s, false); // the 0.08 s wind-up: now past coyote time
+    expect(canJump(s)).toBe(false);
+    if (ok) forceJump(s); else requestJump(s);
+    frame(s, false);
+    expect(s.vy).toBeGreaterThan(JUMP_V - 1);
+  });
+});
