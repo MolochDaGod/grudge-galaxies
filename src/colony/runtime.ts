@@ -175,15 +175,15 @@ export async function installColonies() {
   });
 
   // ---- the card ----
-  // Top centre under the compass, clear of the player frame (top left) and the minimap (top right); themed with the HUD's
-  // own tokens. Not a live region: it refreshes often, so screen readers are not interrupted (it is labelled instead).
+  // Right side, directly under the minimap and as wide as it (so it never covers the view ahead of the player); themed
+  // with the HUD's own tokens. Not a live region: it refreshes often, so screen readers are not interrupted (it is labelled instead).
   const card = document.createElement('div');
   card.id = 'colonyCard';
   card.setAttribute('aria-label', 'Settlement status');
-  card.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));z-index:30;'
-    + 'width:max-content;max-width:min(300px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));'
-    + 'padding:9px 11px;border-radius:8px;background:var(--panel,rgba(12,16,22,.88));border:1px solid var(--cpx-line,#5a4630);'
-    + 'color:var(--cpx-ink,#f4e6c8);font:12px/1.35 var(--body,system-ui,sans-serif);pointer-events:none;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+  card.style.cssText = 'position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(96px + env(safe-area-inset-top,0px));z-index:30;'
+    + 'box-sizing:border-box;width:220px;max-width:calc(100vw - 24px);overflow:hidden;'
+    + 'padding:7px 9px;border-radius:8px;background:var(--panel,rgba(12,16,22,.88));border:1px solid var(--cpx-line,#5a4630);'
+    + 'color:var(--cpx-ink,#f4e6c8);font:11px/1.35 var(--body,system-ui,sans-serif);pointer-events:none;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)';
   document.body.appendChild(card);
   // names and log lines can come from a published World DB revision: never interpolate them as HTML
   const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
@@ -191,7 +191,7 @@ export async function installColonies() {
   const sign = (v: number) => (v > 0.05 ? `<span style="color:#9fd39a">+${v.toFixed(1)}</span>` : v < -0.05 ? `<span style="color:#e59a8a">${v.toFixed(1)}</span>` : '<span style="opacity:.6">±0</span>');
   const bar = (label: string, v: number, colr: string) => {
     const n = Math.max(0, Math.min(100, Math.round(v)));
-    return `${label} <span role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" style="display:inline-block;width:64px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(n * 0.64)}px;height:6px;background:${colr};border-radius:3px"></span></span> ${n}`;
+    return `${label} <span role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}" style="display:inline-block;width:44px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;vertical-align:middle"><span style="display:block;width:${Math.round(n * 0.44)}px;height:6px;background:${colr};border-radius:3px"></span></span> ${n}`;
   };
   let lastHtml = '';
   function renderCard() {
@@ -205,7 +205,7 @@ export async function installColonies() {
       ? `<div style="font-weight:600;color:var(--cpx-gold,#e8c46a)">${esc(c.name)}</div>`
         + `<div>${p} residents · ${SHIFT_LABEL[shiftAt(h)]}</div><div style="color:var(--cpx-dim,#b9a688);font-size:11px">${top}</div>`
         + `<div style="margin-top:4px">Food ${fmt(c.stock.food)} ${sign(c.rate.food)}/h · Materials ${fmt(c.stock.materials)} · Credits ${fmt(c.stock.credits)}</div>`
-        + `<div>${bar('Morale', c.morale, 'var(--accent,#f2b04a)')} · ${bar('Security', c.security, '#7fb2e5')}</div>`
+        + `<div style="display:flex;flex-wrap:wrap;gap:2px 10px"><span>${bar('Morale', c.morale, 'var(--accent,#f2b04a)')}</span><span>${bar('Security', c.security, '#7fb2e5')}</span></div>`
         + (c.threat > 5 ? `<div style="color:${c.threat > c.security ? '#e59a8a' : '#e6c27a'}">Threat ${Math.round(c.threat)}: ${esc(cur!.raiders(c)[0]?.name || 'raiders')} nearby</div>` : '')
         + last
       : `<div style="font-weight:600;color:#e59a8a">${esc(c.name)}</div><div>${p} ${c.camp === 'dark' ? 'adepts' : c.camp === 'research' ? 'researchers' : 'raiders'} · supplies ${fmt(c.stock.food)}</div>${last}`;
@@ -215,16 +215,36 @@ export async function installColonies() {
   }
   /** under the compass when there is room; below the player frame / minimap when they reach the middle (narrow screens) */
   function place() {
-    const w = card.offsetWidth, h = card.offsetHeight, left = (innerWidth - w) / 2, top0 = 96;
-    let top = top0;
-    for (const sel of ['.mm-unit.mm-player', '#mini']) {
+    // Under the minimap, right edges aligned, the same width (at least 200 px so the lines stay readable). If something
+    // already lives there (the menu buttons in narrow windows, the mission tracker) or there is no room below, sit to the
+    // minimap's left, level with its top. Always kept inside the window.
+    const vis = (sel: string) => {
       const e = document.querySelector(sel) as HTMLElement | null;
-      if (!e || e.hidden || getComputedStyle(e).display === 'none') continue; // (offsetParent is null for fixed HUD panels)
+      if (!e || e.hidden || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') return null;
       const r = e.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      if (r.left + 4 < left + w && r.right - 4 > left && r.top < top + h && r.bottom > top) top = Math.max(top, r.bottom + 8);
+      return r.width && r.height ? r : null;
+    };
+    const r = vis('#mini');
+    const W = innerWidth, H = innerHeight, h = card.offsetHeight || 110;
+    let w = 220, right = 12, top = 96;
+    if (r) {
+      w = Math.min(Math.max(200, Math.round(r.width)), W - 16);
+      right = Math.max(8, Math.round(W - r.right));
+      top = r.bottom + 8;
+      const L = W - right - w, below = { l: L, r: L + w, t: top, b: top + h };
+      const hits = ['#ghActions', '#mmTrack'].map(vis).some((o) => o && o.left < below.r && o.right > below.l && o.top < below.b && o.bottom > below.t);
+      if (hits || top + 60 > H - 8) {
+        right = Math.round(W - r.left + 8); // beside the minimap
+        top = r.top;
+        if (W - right - w < 8) right = Math.max(8, W - w - 8); // no room on the left either: keep it on screen
+      }
     }
-    card.style.top = `calc(${Math.round(top)}px + env(safe-area-inset-top,0px))`;
+    card.style.width = `${w}px`;
+    card.style.right = `${right}px`;
+    top = Math.max(8, Math.min(top, H - 68));
+    // never run into the menu buttons / action bar at the bottom right: trim the height instead
+    card.style.maxHeight = `${Math.max(60, H - top - 190)}px`;
+    card.style.top = `${Math.round(top)}px`;
   }
 
   // ---- clock ----
