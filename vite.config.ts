@@ -9,7 +9,8 @@ export default defineConfig({
     target: 'es2022',
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    // function form: Vite 8 (rolldown) rejects the object form of manualChunks; this works on Vite 6 too
+    rollupOptions: { output: { manualChunks: (id: string) => (/[\\/]node_modules[\\/]three[\\/]/.test(id) ? 'three' : undefined) } },
   },
   worker: { format: 'es' }, // the navmesh worker (src/nav/worker.ts) is an ES module
   server: { port: 5173 },
