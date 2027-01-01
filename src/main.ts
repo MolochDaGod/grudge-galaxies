@@ -44,6 +44,8 @@ import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('st
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+// world events near the player: incursions, hunts, hold-the-cache (src/world/encounters.ts)
+import('./world/encounters').then((m) => m.installEncounters()).catch((e) => console.warn('world events unavailable', e));
 // lava fields, frozen caves and boss arenas (src/world/hazards.ts)
 // flyers, tunnellers, rare giants, boss slams, dodgeable telegraphs, knockback (src/combat/monsters.ts)
 import('./combat/monsters').then((m) => m.installMonsters()).catch((e) => console.warn('monsters unavailable', e));
