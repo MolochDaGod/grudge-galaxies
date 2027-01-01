@@ -14,7 +14,10 @@ export const COYOTE_S = 0.12;
 export const BUFFER_S = 0.12;
 
 export interface VState { vy: number; grounded: boolean; sinceGround: number; jumpQueued: number }
-export const newVState = (): VState => ({ vy: 0, grounded: false, sinceGround: 0, jumpQueued: -1 });
+// starts as if it has been airborne for a while, so a never-grounded state gets no coyote jump
+export const newVState = (): VState => ({ vy: 0, grounded: false, sinceGround: COYOTE_S + 1, jumpQueued: -1 });
+/** a hard stop (teleport, respawn, un-sticking): no speed, and any buffered jump is dropped */
+export function resetV(s: VState) { s.vy = 0; s.jumpQueued = -1; }
 
 /** ask for a jump; it fires now if allowed, else within the buffer window */
 export function requestJump(s: VState) { s.jumpQueued = BUFFER_S; }

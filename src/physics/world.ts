@@ -18,7 +18,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { bridge, type Bridge } from '../bridge';
 
-import { newVState, preMove, postMove, requestJump, GRAVITY, type VState } from './vertical';
+import { newVState, preMove, postMove, requestJump, resetV, GRAVITY, type VState } from './vertical';
 export const FIXED_DT = 1 / 60;
 const CAPSULE = { radius: 0.38, halfHeight: 0.52 }; // 1.8 m human, feet at y - (halfHeight + radius)
 const FOOT = CAPSULE.halfHeight + CAPSULE.radius;
@@ -477,7 +477,7 @@ export class PlanetPhysics {
     const t = this.body.translation();
     if (opts.flying) {
       // flying mounts: no gravity, no building collisions for now (altitude is owned by the ride code)
-      this.vy = 0;
+      resetV(this.vs);
       this.body.setNextKinematicTranslation({ x: t.x + dx, y: t.y, z: t.z - dz });
       return { x: t.x + dx, z: -(t.z - dz), y: t.y - FOOT, grounded: false };
     }
@@ -493,7 +493,7 @@ export class PlanetPhysics {
     const ground = this.B.groundH(this.worldRef, nx, -nz) + FOOT;
     if (ny < ground - 0.25) {
       this.body.setNextKinematicTranslation({ x: nx, y: ground, z: nz });
-      this.vy = 0;
+      resetV(this.vs);
       this.grounded = true;
       return { x: nx, z: -nz, y: ground - FOOT, grounded: true };
     }
@@ -503,7 +503,7 @@ export class PlanetPhysics {
   teleport(x: number, z: number) {
     const y = this.B.groundH(this.worldRef, x, z) + FOOT + 0.05;
     this.body.setTranslation({ x, y, z: -z }, true);
-    this.vy = 0;
+    resetV(this.vs);
     this.stream(true);
     this.checkAt = 0; // check the arrival spot on the next frame, once the new colliders are queryable
   }
@@ -582,7 +582,7 @@ export class PlanetPhysics {
     p.x = spot.x; p.z = spot.z;
     const y = this.B.groundH(this.worldRef, spot.x, spot.z) + FOOT + 0.05;
     this.body.setTranslation({ x: spot.x, y, z: -spot.z }, true);
-    this.vy = 0;
+    resetV(this.vs);
     return true;
   }
 
