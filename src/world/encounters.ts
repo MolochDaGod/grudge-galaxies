@@ -120,7 +120,7 @@ export async function installEncounters(): Promise<void> {
     if (el && el.isConnected) return el;
     const t = document.getElementById('mmTrack');
     if (!t || !t.parentElement) return null;
-    el = document.createElement('div'); el.id = 'mmEvent'; el.className = 'mm-track'; el.hidden = true;
+    el = document.createElement('div'); el.id = 'mmEvent'; el.className = 'mm-event'; // own class: narrow screens hide .mm-track (missions), but the event timer must stay el.hidden = true;
     t.parentElement.insertBefore(el, t);
     return el;
   };
@@ -169,7 +169,8 @@ export async function installEncounters(): Promise<void> {
     if (!cur || !pack) return;
     const n = cur.plan.waves[Math.min(cur.wave, cur.plan.waves.length - 1)];
     if (cur.plan.type === 'hunt') {
-      spawn(pack.elite, pack.cat, 1, () => ({ name: 'Dread ' + pack!.elite.name, tier: pack!.elite.tier + 2, hpMul: 5, elite: true, encElite: true }));
+      // two tiers above the area (the elite itself was already picked nearest tier + 2; don't add 2 again)
+      spawn(pack.elite, pack.cat, 1, () => ({ name: 'Dread ' + pack!.elite.name, tier: Math.max(pack!.elite.tier, cur!.plan.tier + 2), hpMul: 5, elite: true, encElite: true }));
       spawn(pack.trash, pack.cat, n);
       cur.eliteAlive = true;
     } else spawn(pack.trash, pack.cat, n);
@@ -252,8 +253,8 @@ export async function installEncounters(): Promise<void> {
         if (d < HOLD_R) {
           if (s.held === 0) fn.mmLog?.(`${s.plan.name}: hold here for ${HOLD_SECS} s.`, 'combat');
           s.held += dt;
-          if (s.held >= s.nextWaveAt) { sendWave(); s.wave++; s.nextWaveAt += DEFEND_EVERY; }
-          if (s.held >= HOLD_SECS) { end(true, ''); return r; }
+          if (s.held >= HOLD_SECS) { end(true, ''); return r; } // before the wave check: no extra wave at the 90 s mark
+          if (s.held >= s.nextWaveAt && s.wave < s.plan.waves.length) { sendWave(); s.wave++; s.nextWaveAt += DEFEND_EVERY; }
         }
       }
       uiT -= dt; if (uiT <= 0) { uiT = 0.5; render(); }
@@ -261,7 +262,7 @@ export async function installEncounters(): Promise<void> {
     return r;
   });
 
-  (window as any).GG_ENCOUNTERS = { stats: encStats, start: (t?: EncType) => start(t), end: () => end(false, 'cancelled'), get state() { return cur; }, get wait() { return wait; } };
+  (window as any).GG_ENCOUNTERS = { stats: encStats, start: (t?: EncType) => (B.level === 'ground' && B.groundMode === 'play' && B.CH && B.CH.hp > 0 && !fn.inCity?.() ? start(t) : false), end: () => end(false, 'cancelled'), get state() { return cur; }, get wait() { return wait; } };
 }
 
 function esc(s: string) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!)); }

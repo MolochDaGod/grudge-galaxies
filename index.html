@@ -228,8 +228,9 @@ body.mmo #panel,body.mmo #info,body.mmo #hint,body.mmo #pToggle{display:none!imp
 .mm-target small{font-family:var(--mono);font-size:10px;color:var(--muted)}.mm-target .acts{display:flex;flex-wrap:wrap;gap:4px}.mm-target .acts .btn{padding:3px 9px;font-size:12px}
 .mm-compass{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top,0px));pointer-events:none}.mm-compass canvas{display:block;border-radius:5px;border:1px solid var(--line)}
 .mm-track{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(344px + env(safe-area-inset-top,0px));width:250px;display:flex;flex-direction:column;gap:4px;pointer-events:none;font-size:12px}
-.mm-track b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-size:13px}.mm-track div{background:rgba(10,13,18,.75);border-left:2px solid var(--accent);padding:4px 8px;display:flex;flex-direction:column}
-.mm-track small{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.mm-event{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(210px + env(safe-area-inset-top,0px));width:250px;display:flex;flex-direction:column;gap:4px;pointer-events:none;font-size:12px}
+.mm-track b,.mm-event b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-size:13px}.mm-track div,.mm-event div{background:rgba(10,13,18,.75);border-left:2px solid var(--accent);padding:4px 8px;display:flex;flex-direction:column}
+.mm-track small,.mm-event small{font-family:var(--mono);font-size:10px;color:var(--muted)}
 .mm-cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none!important;border:2px solid rgba(255,255,255,.75);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .mm-cross::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
 .mm-bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px;align-items:stretch}
@@ -312,7 +313,7 @@ body.mm-rts .mm-bottom,body.mm-rts .mm-cross{display:none}
 #ghud .mm-xp{height:13px;border:0;border-radius:0;background:url(ui/craftpix/bars/ab1_xp_empty.png) 0 0/100% 100% no-repeat;overflow:hidden}#ghud .mm-xp i{inset:3px auto 3px 1%;max-width:98%;background:url(ui/craftpix/bars/ab1_xp_fill.png) 0 0/100% 100% no-repeat}
 #ghud .mm-menu button{border-style:solid;border-width:8px 9px;border-image:url(ui/craftpix/buttons/button_small.png) 18 fill / 8px 9px stretch;background:none;border-radius:0;padding:0 4px;color:var(--cpx-ink)}#ghud .mm-menu button:hover{border-image-source:url(ui/craftpix/buttons/button_small_hover.png)}#ghud .mm-menu kbd{color:var(--cpx-gold)}
 #ghud .mm-chat{opacity:.95;width:300px;box-sizing:border-box}#ghud .mm-log{height:132px}#ghud .mm-bar{grid-template-columns:repeat(10,50px)}#ghud .mm-bar button{height:50px}@media (max-width:1180px){#ghud .mm-chat{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}#ghud .mm-tabs button[aria-pressed="true"]{color:var(--cpx-gold);border-bottom-color:var(--cpx-gold)}#ghud .mm-chat input{background:rgba(0,0,0,.35);border-top-color:var(--cpx-line);color:var(--cpx-ink)}
-#ghud .mm-track b{font-family:var(--cpx-title);color:var(--cpx-gold);text-transform:none}#ghud .mm-track div{border-left-color:var(--cpx-gold);background:rgba(20,14,8,.78)}
+#ghud .mm-track b,#ghud .mm-event b{font-family:var(--cpx-title);color:var(--cpx-gold);text-transform:none}#ghud .mm-track div,#ghud .mm-event div{border-left-color:var(--cpx-gold);background:rgba(20,14,8,.78)}
 #ghud .mm-compass canvas{border-color:var(--cpx-line)}.gh-prompt{background:rgba(20,14,8,.9)!important;border-color:var(--cpx-gold)!important;color:var(--cpx-gold)!important}
 /* ---- HUD v2 (26 Dec): one frame style for every HUD panel, tighter sizes, nothing overlapping at 1000x600 ----
    Frame: obsidian glass, a fine gold rule inside a dark rim, small gold corner marks. Replaces the heavy CraftPix borders
