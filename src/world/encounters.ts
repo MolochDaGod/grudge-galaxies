@@ -132,7 +132,9 @@ export async function installEncounters(): Promise<void> {
     e.hidden = false;
     // under the player frame on the left: the space under the minimap is shared by the kill feed and missions
     const pf = document.querySelector('.mm-player') as HTMLElement | null, rc = pf?.getBoundingClientRect();
-    if (rc && rc.height) Object.assign(e.style, { left: rc.left + 'px', right: 'auto', top: rc.bottom + 8 + 'px', width: Math.max(230, rc.width) + 'px' });
+    // #ghud has CSS zoom (UI scale): the rect is in screen px, the style is applied inside the zoom, so divide it out
+    const zoomed = e.closest('#ghud') as HTMLElement | null, z = (zoomed && parseFloat(getComputedStyle(zoomed).zoom)) || 1;
+    if (rc && rc.height) Object.assign(e.style, { left: rc.left / z + 'px', right: 'auto', top: (rc.bottom + 8) / z + 'px', width: Math.max(230, rc.width / z) + 'px' });
     e.innerHTML = `<b>⚔ ${esc(cur.plan.name)}</b><div><span>${esc(pr.line)}</span><small>${fmt(left)}${d > 30 ? ' · ' + d + ' m' : ''}</small></div>` +
       // a span, not a div: .mm-track div gives every div a panel background and padding
       `<span role="progressbar" aria-label="${esc(cur.plan.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pr.p * 100)}" style="display:block;height:4px;background:rgba(255,255,255,.12);margin-top:2px;border-radius:2px">` +
@@ -181,6 +183,8 @@ export async function installEncounters(): Promise<void> {
     const s = cur; cur = null;
     fn.clearNavWaypoint?.(s.plan.name);
     for (const p of s.members) { retired.add(p); if (!won || !p.dead) { p.dead = true; p.gone = true; } }
+    // a fighter that just left can't stay the combat target (the legacy combat tick doesn't check p.dead)
+    if (B.combat && s.members.includes(B.combat.p)) (B.combat as any).p = null;
     if (won) {
       const { credits, xp } = s.plan.reward;
       if (B.CH) { B.CH.credits = (B.CH.credits || 0) + credits; B.CH.events = B.CH.events || { won: 0 }; B.CH.events.won = (B.CH.events.won || 0) + 1; }
@@ -227,7 +231,13 @@ export async function installEncounters(): Promise<void> {
     const dt = typeof a[0] === 'number' ? a[0] : 1 / 60;
     try {
       const w = B.groundWorld;
-      if (w !== world) { world = w; if (cur) { cur.members.forEach((p) => retired.add(p)); cur = null; } retired.clear(); wait = FIRST_DELAY; render(); }
+      if (w !== world) {
+        // leaving the planet ends the event quietly: its fighters are despawned (cached planets keep their placements) and
+        // stay in `retired`, so killNpc's respawn timer can't bring them back if you return
+        world = w;
+        if (cur) { for (const p of cur.members) { p.dead = true; p.gone = true; retired.add(p); } if (B.combat && cur.members.includes(B.combat.p)) (B.combat as any).p = null; fn.clearNavWaypoint?.(cur.plan.name); cur = null; }
+        wait = FIRST_DELAY; render();
+      }
       // fighters of finished events never come back (killNpc revives the dead after a while)
       if (retired.size) for (const p of retired) if (!p.dead) { p.dead = true; p.gone = true; }
       if (B.level !== 'ground' || !w || B.groundMode !== 'play' || !B.CH) return r;
