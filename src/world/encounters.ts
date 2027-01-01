@@ -1,5 +1,6 @@
 /**
- * World events you can take part in: every few minutes out in the open country something happens near you.
+ * World events you can take part in: out in the open country something happens near you, the first about 2 minutes after you
+ * land and then 5–8 minutes after the previous one ends (sooner during a realm event).
  *
  *  - Incursion: a war band comes in three waves (3, 4 and 5 fighters). Beat every wave.
  *  - Hunt: a dread elite (five times the health, two tiers higher) and its escort. Kill the elite.
@@ -8,7 +9,8 @@
  * Each event is marked with a waypoint (` walks you there), announced with a banner, and tracked under the minimap with its
  * progress and time left. Finish it in time for credits and combat XP, scaled by the tier of the area. When the planet's own
  * realm event is running (a Worge Hunt, a Forge Surge, a Howling Blizzard…), events come more often, pay 50 % more and follow
- * its theme (a Hunt during a hunt). Walk more than 900 m away or run out of time and the event fails; its fighters leave.
+ * its theme (a Hunt during a Worge Hunt, Hold the Cache during a Forge Surge). If an event replaces your navigation waypoint,
+ * that waypoint comes back when the event ends. Walk more than 900 m away or run out of time and the event fails; its fighters leave.
  *
  * Only in play mode, outside towns, while you are on your feet. ?noevents turns it off. window.GG_ENCOUNTERS has the state
  * and stats; window.GG_ENCOUNTERS.start('hunt') starts one at once (for testing).
@@ -30,7 +32,7 @@ export interface EncPlan {
 export const HOLD_SECS = 90, HOLD_R = 40, LEAVE_R = 900, DEFEND_EVERY = 15;
 export const FIRST_DELAY = 120;
 
-/** Seconds until the next event: 5–8 minutes, 40 % sooner while a realm event runs. */
+/** Seconds from the end of one event to the start of the next: 5–8 minutes, 40 % sooner while a realm event runs. */
 export function nextDelay(r: number, boosted: boolean): number {
   const d = 300 + r * 180;
   return Math.round(boosted ? d * 0.6 : d);
@@ -39,7 +41,8 @@ export function nextDelay(r: number, boosted: boolean): number {
 /** Which kind of event: realm events pick their theme, otherwise incursions are the most common. */
 export function chooseType(fx: string | undefined, r: number): EncType {
   if (fx === 'hunt') return 'hunt';
-  if (fx === 'forge' || fx === 'storm') return r < 0.6 ? 'defend' : 'incursion';
+  if (fx === 'forge') return 'defend';
+  if (fx === 'storm') return r < 0.6 ? 'defend' : 'incursion';
   if (fx === 'blizzard') return r < 0.6 ? 'incursion' : 'hunt';
   return r < 0.45 ? 'incursion' : r < 0.75 ? 'hunt' : 'defend';
 }
@@ -110,8 +113,19 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floo
 export async function installEncounters(): Promise<void> {
   if (/[?&]noevents\b/.test(location.search)) return;
   const B: Bridge = await bridge();
-  const fn = B.fn as any;
+  const fn = B.fn;
   let cur: EncState | null = null;
+  let owner: any = null; // the character the current event belongs to
+  let prevNav: { name: string; x: number; z: number; planet: string } | null = null; // nav waypoint the event replaced
+  const navOf = (ch: any) => (ch?.waypoints || []).find((q: any) => q.nav) || null;
+  // remove this event's nav waypoint from the character who started it (even after a character switch), then give back the
+  // navigation waypoint it replaced
+  const dropWaypoint = (name: string, ch: any) => {
+    if (ch && ch === B.CH) fn.clearNavWaypoint?.(name);
+    else if (ch?.waypoints) ch.waypoints = ch.waypoints.filter((q: any) => !(q.nav && q.name === String(name).slice(0, 40)));
+    if (prevNav && ch === B.CH && B.groundWorld?.id === prevNav.planet && !navOf(ch)) fn.setWaypoint?.(prevNav.x, prevNav.z, prevNav.name);
+    prevNav = null;
+  };
   let wait = FIRST_DELAY, world: any = null, el: HTMLElement | null = null, uiT = 0;
   const retired = new Set<any>();
 
@@ -135,11 +149,17 @@ export async function installEncounters(): Promise<void> {
     // #ghud has CSS zoom (UI scale): the rect is in screen px, the style is applied inside the zoom, so divide it out
     const zoomed = e.closest('#ghud') as HTMLElement | null, z = (zoomed && parseFloat(getComputedStyle(zoomed).zoom)) || 1;
     if (rc && rc.height) Object.assign(e.style, { left: rc.left / z + 'px', right: 'auto', top: (rc.bottom + 8) / z + 'px', width: Math.max(230, rc.width / z) + 'px' });
-    e.innerHTML = `<b>⚔ ${esc(cur.plan.name)}</b><div><span>${esc(pr.line)}</span><small>${fmt(left)}${d > 30 ? ' · ' + d + ' m' : ''}</small></div>` +
-      // a span, not a div: .mm-track div gives every div a panel background and padding
-      `<span role="progressbar" aria-label="${esc(cur.plan.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pr.p * 100)}" style="display:block;height:4px;background:rgba(255,255,255,.12);margin-top:2px;border-radius:2px">` +
-      `<span style="display:block;height:4px;border-radius:2px;width:${Math.round(pr.p * 100)}%;background:${cur.plan.boosted ? '#ffc861' : '#6ff0ff'}"></span></span>` +
-      (cur.plan.boosted ? `<small style="color:#ffc861">Realm event bonus: +50 % reward</small>` : '');
+    // built with DOM nodes and textContent (no innerHTML): names come from game data, but nothing here is parsed as HTML
+    const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, css?: string) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (css) n.style.cssText = css; return n; };
+    const row = mk('div'); row.append(mk('span', pr.line), mk('small', fmt(left) + (d > 30 ? ' · ' + d + ' m' : '')));
+    // a span, not a div: .mm-event div gives every div a panel background and padding
+    const bar = mk('span', undefined, 'display:block;height:4px;background:rgba(255,255,255,.12);margin-top:2px;border-radius:2px');
+    const pct = Math.round(pr.p * 100);
+    Object.entries({ role: 'progressbar', 'aria-label': cur.plan.name + ' progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }).forEach(([k, v]) => bar.setAttribute(k, v));
+    bar.append(mk('span', undefined, `display:block;height:4px;border-radius:2px;width:${pct}%;background:${cur.plan.boosted ? '#ffc861' : '#6ff0ff'}`));
+    const parts: Node[] = [mk('b', '⚔ ' + cur.plan.name), row, bar];
+    if (cur.plan.boosted) parts.push(mk('small', 'Realm event bonus: +50 % reward', 'color:#ffc861'));
+    e.replaceChildren(...parts);
     encStats.active = { name: cur.plan.name, type: cur.plan.type, x: cur.x, z: cur.z, left: Math.round(left), progress: pr.p };
   };
 
@@ -181,7 +201,7 @@ export async function installEncounters(): Promise<void> {
   const end = (won: boolean, why: string) => {
     if (!cur) return;
     const s = cur; cur = null;
-    fn.clearNavWaypoint?.(s.plan.name);
+    dropWaypoint(s.plan.name, owner); owner = null;
     for (const p of s.members) { retired.add(p); if (!won || !p.dead) { p.dead = true; p.gone = true; } }
     // a fighter that just left can't stay the combat target (the legacy combat tick doesn't check p.dead)
     if (B.combat && s.members.includes(B.combat.p)) (B.combat as any).p = null;
@@ -218,6 +238,7 @@ export async function installEncounters(): Promise<void> {
     cur = { plan, x: spot.x, z: spot.z, t: 0, wave: 0, held: 0, nextWaveAt: 0, members: [], eliteAlive: false };
     encStats.started++;
     if (type !== 'defend') sendWave();
+    owner = B.CH; const pn = navOf(B.CH); prevNav = pn ? { name: pn.name, x: pn.x, z: pn.z, planet: pn.planet } : null;
     fn.setWaypoint?.(spot.x, spot.z, plan.name);
     fn.zoneBanner?.(plan.name, (boosted ? `${ev.name} · ` : '') + (type === 'defend' ? `Reach the cache and hold it against ${catLabel(pack.cat).toLowerCase()} raiders` : type === 'hunt' ? 'Track down the elite' : 'Break the war band') + ' · ` to go there', 'event');
     fn.mmLog?.(`Event · ${plan.name} ${Math.round(Math.hypot(spot.x - B.play.x, spot.z - B.play.z))} m away. Press \` to head there.`, 'sys');
@@ -231,11 +252,11 @@ export async function installEncounters(): Promise<void> {
     const dt = typeof a[0] === 'number' ? a[0] : 1 / 60;
     try {
       const w = B.groundWorld;
-      if (w !== world) {
+      if (w !== world || (cur && B.CH !== owner)) {
         // leaving the planet ends the event quietly: its fighters are despawned (cached planets keep their placements) and
         // stay in `retired`, so killNpc's respawn timer can't bring them back if you return
         world = w;
-        if (cur) { for (const p of cur.members) { p.dead = true; p.gone = true; retired.add(p); } if (B.combat && cur.members.includes(B.combat.p)) (B.combat as any).p = null; fn.clearNavWaypoint?.(cur.plan.name); cur = null; }
+        if (cur) { for (const p of cur.members) { p.dead = true; p.gone = true; retired.add(p); } if (B.combat && cur.members.includes(B.combat.p)) (B.combat as any).p = null; dropWaypoint(cur.plan.name, owner); owner = null; cur = null; }
         wait = FIRST_DELAY; render();
       }
       // fighters of finished events never come back (killNpc revives the dead after a while)
@@ -267,7 +288,12 @@ export async function installEncounters(): Promise<void> {
           if (s.held >= s.nextWaveAt && s.wave < s.plan.waves.length) { sendWave(); s.wave++; s.nextWaveAt += DEFEND_EVERY; }
         }
       }
-      uiT -= dt; if (uiT <= 0) { uiT = 0.5; render(); }
+      uiT -= dt;
+      if (uiT <= 0) {
+        uiT = 0.5; render();
+        // arriving deletes an ordinary nav waypoint; keep the event's beacon while it runs (unless you set another one)
+        if (d > HOLD_R && !navOf(B.CH)) fn.setWaypoint?.(s.x, s.z, s.plan.name);
+      }
     } catch (e) { console.warn('encounters', e); }
     return r;
   });
@@ -275,4 +301,3 @@ export async function installEncounters(): Promise<void> {
   (window as any).GG_ENCOUNTERS = { stats: encStats, start: (t?: EncType) => (B.level === 'ground' && B.groundMode === 'play' && B.CH && B.CH.hp > 0 && !fn.inCity?.() ? start(t) : false), end: () => end(false, 'cancelled'), get state() { return cur; }, get wait() { return wait; } };
 }
 
-function esc(s: string) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!)); }

@@ -38,7 +38,7 @@ export async function installScripts() {
       try {
         const T = p.g.aiTemplate && hasTemplate(p.g.aiTemplate) ? getTemplate(p.g.aiTemplate) as any : templateFor(p.g.cat, p.g.ai);
         // size it the way the game does (enemy base HP × tier, boss HP, hpMul for giants and dread elites); 300 only as a fallback
-        if (!p.g.maxHp) { try { (B.fn as any).npcStats?.(p); } catch { /* fallback below */ } if (!p.g.maxHp) p.g.maxHp = p.g.hp = 300; }
+        if (!p.g.maxHp) { try { B.fn.npcStats?.(p); } catch { /* fallback below */ } if (!p.g.maxHp) p.g.maxHp = p.g.hp = 300; }
         u.brain = createBrain(T, world(c, p), u, p.g);
         u.brainHp = p.g.hp;
         brains++;

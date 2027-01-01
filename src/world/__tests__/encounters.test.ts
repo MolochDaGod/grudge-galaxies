@@ -5,6 +5,7 @@ describe('world events', () => {
   it('realm events pick the theme', () => {
     for (const r of [0, 0.3, 0.9]) expect(chooseType('hunt', r)).toBe('hunt');
     expect(chooseType('forge', 0.1)).toBe('defend');
+    expect(chooseType('forge', 0.9)).toBe('defend');
     expect(new Set([0, 0.5, 0.9].map((r) => chooseType(undefined, r)))).toEqual(new Set(['incursion', 'hunt', 'defend']));
   });
   it('come every 5-8 minutes, sooner during a realm event', () => {
