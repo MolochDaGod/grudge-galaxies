@@ -28,7 +28,8 @@ export interface GraniteDetailNodes {
 }
 
 function unpackNormal(sample: ReturnType<typeof texture>): Node<'vec3'> {
-  const xy = sample.xy.mul(2).sub(1)
+  // three 0.188 types TextureNode without swizzles; the sample is a vec4 node either way
+  const xy = (sample as unknown as Node<'vec4'>).xy.mul(2).sub(1)
   const z = sqrt(tslMax(0, float(1).sub(xy.x.mul(xy.x)).sub(xy.y.mul(xy.y))))
   return vec3(xy.x, xy.y, z)
 }
