@@ -17,6 +17,12 @@ describe('professions', () => {
   it('the card list and the box data agree', () => {
     for (const p of d.PD) { const r = d.P.find((x) => x[0] === p.k); expect([r[1], r[2], r[3], r[5].map((x) => x[0])]).toEqual([p.name, p.cat, p.start, p.branches.map((b) => b.label)]); }
   });
+  it('the classes begin with the chosen starters, and a keystone never asks for a profession the planner lacks', () => {
+    const start = (k) => d.CLASSES2.find((c) => c.k === k).start;
+    expect(start('shadowblade')).toEqual(['thief', 'entertainer']); expect(start('wildheart')).toEqual(['formweaver', 'medic']); expect(start('leywright')).toEqual(['invoker', 'artisan']);
+    for (const c of d.CLASSES2) { expect(new Set(c.profs).size, c.k).toBe(c.profs.length); for (const r of [...c.start.map((x) => [x]), ...c.paths.flatMap((p) => [p.ksReq, p.ksAlt]), ...c.caps.flatMap((x) => [x[3], x[5]])].filter(Boolean)) expect(c.profs, `${c.k}: ${r[0]}`).toContain(r[0]); }
+  });
+  it('a Thief hacks, but less than a Smuggler slices', () => { expect(mods.thief.slicing).toBe(50); expect(mods.smuggler.slicing).toBeGreaterThanOrEqual(100); });
   it('totals add up and no example build is over 250 points', () => {
     for (const p of d.PD) { expect(p.tot.xp, p.name).toBe(boxes(p).reduce((a, b) => a + b.xp, 0)); expect(p.tot.ptsNew).toBe(boxes(p).reduce((a, b) => a + b.ptsNew, 0)); }
     for (const [name, , parts] of d.BUILDS) { let n = 0; for (const [k, br] of parts) { const p = d.PD.find((x) => x.k === k); n += (br === 'all' ? boxes(p) : [p.novice, ...br.flatMap((i) => p.branches[i].boxes)]).reduce((a, b) => a + b.ptsNew, 0); } expect(n, name).toBeLessThanOrEqual(250); }

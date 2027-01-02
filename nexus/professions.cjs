@@ -7,6 +7,7 @@ const ABILITIES = {
   'Cheap Shot': ['Body', 'Action', 40, 0, 8, 1.6, 'A dirty punch. Dazes for 2 s; from hiding it uses your Ambush bonus.'],
   'Pick Pocket': ['Body', 'Action', 20, 1, 20, 0, 'Lift credits or a small item from a creature or NPC that hasn\'t noticed you. Players can\'t be robbed.'],
   'Pick Lock': ['Body', 'Action', 20, 3, 0, 0, 'Open locked doors, chests and crates.'],
+  'Quick Hack': ['Body', 'Action', 20, 4, 30, 0, 'Break into doors, cameras and terminals up to tier 4. Pays half what a Smuggler\'s slice does. A failed hack sets off the alarm.'],
   'Fade': ['Omen', 'Mind', 40, 0, 20, 0, 'Turn invisible: +40 to hiding, for 6 Mind a second. Striking ends it. Out of combat only.'],
   'Hush': ['Omen', 'Mind', 35, 0, 18, 0, 'Silence one target for 3 s. It can\'t cast, call for help or raise an alarm. Can be cast while hidden.'],
   'Borrowed Light': ['Omni', 'Mind', 50, 1, 30, 0, 'Bend light around an ally for 10 s: they get your hiding bonus. Can be cast while hidden.'],
@@ -21,6 +22,7 @@ const ABILITIES = {
   'Flash Round': ['Omni', 'Action', 50, 0, 20, 1.2, 'Pistol round loaded with starlight: blinds everyone within 4 m of the target for 3 s.'],
   'Last Word': ['Body', 'Action', 80, 0, 16, 3.4, 'Point-blank pistol shot. Resets if it kills.'],
   'Hidden Pocket': ['Body', 'None', 0, 0, 0, 0, 'Passive. Two bag slots never show up on a scan.'],
+  'Hotwire': ['Body', 'Action', 30, 5, 120, 0, 'Start a locked vehicle, loader, turret or work bot up to tier 4 and use it for 10 minutes. It counts as stolen: patrols are 20 points harder to pass. Players\' own vehicles can\'t be taken.'],
   'Mix Smoke Vial': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Smoke Vial and Lock Charm recipes.'],
   'Bluff Patrol': ['Body', 'Action', 30, 0, 60, 0, 'Talk your way out after a patrol finds your cargo: one more Contraband check.'],
   'Dead Drop': ['Body', 'None', 0, 3, 600, 0, 'Leave cargo in a hidden cache. It arrives at a fence in another town without you carrying it.'],
@@ -81,8 +83,8 @@ const ABILITIES = {
 };
 
 const thief = { k: 'thief', name: 'Thief', cat: 'combat', start: 1, xp: ['shadow', 'onehanded', 'pistol', 'underworld'], ladder: ['w', 'w', 'w', 'u'],
-  summary: 'Invisible casting, knives, fists and pistols; locks, pockets, contraband and low-level magica.',
-  novice: [['Cheap Shot', 'Pick Pocket', 'Pick Lock', 'Fade'], '+10 one-hand accuracy|+5 one-hand speed|+10 unarmed accuracy|+5 unarmed speed|+10 pistol accuracy|+5 pistol speed|+15 veil|+10 silent casting|+15 lockpicking|+10 pickpocket', ['knives', 'pistols']],
+  summary: 'Invisible casting, knives, fists and pistols; locks, pockets, early hacking, hotwiring, contraband and low-level magica.',
+  novice: [['Cheap Shot', 'Pick Pocket', 'Pick Lock', 'Quick Hack', 'Fade'], '+10 one-hand accuracy|+5 one-hand speed|+10 unarmed accuracy|+5 unarmed speed|+10 pistol accuracy|+5 pistol speed|+15 veil|+10 silent casting|+15 lockpicking|+10 pickpocket|+10 slicing', ['knives', 'pistols']],
   branches: [
     ['Veil', [
       [['Hush'], '+15 veil|+10 silent casting|+10 casting accuracy'],
@@ -100,10 +102,10 @@ const thief = { k: 'thief', name: 'Thief', cat: 'combat', start: 1, xp: ['shadow
       [['Flash Round'], '+10 pistol accuracy|+5 pistol speed', ['pistols']],
       [['Last Word'], '+10 pistol accuracy|+5 pistol speed|+10 dodge|+2 ranged defense', ['pistols', 'pistols']]]],
     ['Smuggling', [
-      [['Hidden Pocket'], '+10 contraband|+15 lockpicking|+10 magica assembly'],
-      [['Mix Smoke Vial'], '+10 contraband|+15 pickpocket|+10 magica assembly|+10 magica experimentation'],
-      [['Bluff Patrol'], '+10 contraband|+20 lockpicking|+10 magica assembly|+10 magica experimentation'],
-      [['Dead Drop'], '+20 contraband|+20 pickpocket|+10 magica assembly|+10 magica experimentation|+10 underworld contacts']]]],
+      [['Hidden Pocket', 'Hotwire'], '+10 contraband|+15 lockpicking|+10 slicing|+10 magica assembly'],
+      [['Mix Smoke Vial'], '+10 contraband|+10 slicing|+15 pickpocket|+10 magica assembly|+10 magica experimentation'],
+      [['Bluff Patrol'], '+10 contraband|+10 slicing|+20 lockpicking|+10 magica assembly|+10 magica experimentation'],
+      [['Dead Drop'], '+20 contraband|+10 slicing|+20 pickpocket|+10 magica assembly|+10 magica experimentation|+10 underworld contacts']]]],
   master: [['Clean Getaway'], '+20 veil|+30 silent casting|+20 ambush|+5 one-hand accuracy|+5 one-hand speed|+5 unarmed accuracy|+5 unarmed speed|+5 pistol accuracy|+5 pistol speed|+10 dodge|+5 melee defense|+30 lockpicking|+15 pickpocket|+10 magica experimentation'] };
 
 const invoker = { k: 'invoker', name: 'Invoker', cat: 'magic', start: 1, xp: ['arcane', 'arcane', 'arcane', 'crafting'], ladder: ['w', 'w', 'w', 'u'],
@@ -193,9 +195,9 @@ const ROUTES = {
 };
 /** old data wrote Arcanist's requirement in words; give it the same spelling as the boxes */
 const CLASS_CHANGES = {
-  shadowblade: { start: ['thief', 'brawler'], alt: { p1: ['thief', 8] }, capAlt: { 0: ['thief', 'master'] } },
-  leywright: { start: ['invoker', 'formweaver', 'artisan'], alt: { p0: ['invoker', 8], p2: ['formweaver', 8] }, capAlt: { 0: ['invoker', 'master'] } },
-  wildheart: { start: ['scout', 'formweaver'], alt: { p1: ['formweaver', 8] } },
+  shadowblade: { start: ['thief', 'entertainer'], alt: { p1: ['thief', 8] }, capAlt: { 0: ['thief', 'master'] } },
+  leywright: { start: ['invoker', 'artisan'], also: ['formweaver'], alt: { p0: ['invoker', 8], p2: ['formweaver', 8] }, capAlt: { 0: ['invoker', 'master'] } },
+  wildheart: { start: ['formweaver', 'medic'], alt: { p1: ['formweaver', 8] } },
 };
 const BUILDS = [
   ['Night Courier', 'Shadowblade who moves contraband unseen', [['thief', 'all'], ['smuggler', 'all']]],

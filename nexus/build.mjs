@@ -49,15 +49,16 @@ export function compose() {
   const known = new Set(d.PD.flatMap(p => boxes(p).map(b => b.n)));
   for (const [k, alt] of Object.entries(N.ROUTES)) { for (const r of alt) if (!known.has(r)) throw Error(`${k}: no box called ${r}`); by(k).altReq = alt; d.P.find(r => r[0] === k)[7] = alt; }
   // classes
-  for (const [k, ch] of Object.entries(N.CLASS_CHANGES)) { const c = d.CLASSES2.find(x => x.k === k); c.profs = [...ch.start, ...c.start.filter(x => !ch.start.includes(x)), ...c.profs.filter(x => !c.start.includes(x) && !ch.start.includes(x))]; c.start = ch.start;
+  for (const [k, ch] of Object.entries(N.CLASS_CHANGES)) { const c = d.CLASSES2.find(x => x.k === k); c.profs = [...ch.start, ...c.start.filter(x => !ch.start.includes(x)), ...(ch.also || []), ...c.profs.filter(x => !c.start.includes(x) && !ch.start.includes(x))]; c.start = ch.start;
     for (const [p, a] of Object.entries(ch.alt || {})) c.paths[+p[1]].ksAlt = a; for (const [i, a] of Object.entries(ch.capAlt || {})) c.caps[i][5] = a; }
   d.BUILDS = [...d.BUILDS, ...N.BUILDS];
   const g = '#9cc96b';
   d.FIND = [[g, 'Thief, Invoker and Formweaver added', 'Three full starting professions, scored and priced by the same rules as the rest.'],
     [g, 'Every + has a rate', 'All skill modifiers now say what a point is worth. See Skill math.'],
+    [g, 'Thief hacks early', 'Quick Hack at Novice and Hotwire at Smuggling I: a small version of slicing. The points carry over into Smuggler.'],
     [g, 'Smuggler raised from tier B to tier ' + sm.tier, 'Every box gains contraband, slicing or contacts, and seven new abilities. It costs more to master as a result.'],
     [g, 'Second ways into twelve elite professions', 'The new starters open them; the old requirements still work.'],
-    [g, 'New homes for the starters', 'Shadowblade now begins with Thief in place of Medic, Leywright with Invoker and Formweaver in place of Entertainer and Medic, Wildheart with Formweaver in place of Marksman. Their keystones accept the new professions too.'],
+    [g, 'New homes for the starters', 'Shadowblade begins with Thief and Entertainer, Leywright with Invoker and Artisan, Wildheart with Formweaver and Medic. The professions they began with before still count toward their trees, and their keystones accept the new ones.'],
     [g, 'Arcanist moved to Magic', 'It was listed under Combat.'], ...d.FIND];
   d.ABILITIES = N.ABILITIES; d.RECIPES = N.RECIPES;
   d.SKILLRULES = S.FAMILIES.map(f => ({ k: f.id, group: f.group, name: f.name, rule: f.rule, modifiers: [...new Set(d.PD.flatMap(p => Object.keys(S.total(boxes(p)))))].filter(m => S.family(m) === f).sort() }));
