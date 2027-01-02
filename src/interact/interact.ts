@@ -138,6 +138,9 @@ export async function installInteract() {
     show();
   });
   addEventListener('keydown', (e: KeyboardEvent) => {
+    // keys typed into a text field (the designer console, chat, forms) are not dialog shortcuts
+    const t = e.target as HTMLElement | null;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || t.closest?.('#ggDesign'))) return;
     if (dlg) {
       // the F press that opened the dialog reaches this listener too: only a later F closes it
       if (e.key === 'Escape' || (e.key.toLowerCase() === 'f' && performance.now() - openT > 250)) { closeDlg(); e.preventDefault(); e.stopImmediatePropagation(); return; }

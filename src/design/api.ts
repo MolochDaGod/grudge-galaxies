@@ -189,8 +189,8 @@ export async function installDesignApi(): Promise<any> {
   const handle = (p: any): SpawnHandle => ({
     name: p.g.name, x: p.x, z: p.z, tier: p.g.tier,
     get alive() { return !p.dead; },
-    kill: () => { if (!p.dead) { if (fn.killNpc) fn.killNpc(p); else p.dead = true; } },
-    remove: () => { p.dead = true; p.gone = true; p._gdDown = true; if (B.combat?.p === p) (B.combat as any).p = null; },
+    kill: () => { dz(); if (!p.dead) { if (fn.killNpc) fn.killNpc(p); else p.dead = true; } },
+    remove: () => { dz(); p.dead = true; p.gone = true; p._gdDown = true; if (B.combat?.p === p) (B.combat as any).p = null; },
     _p: p,
   });
 
@@ -233,7 +233,7 @@ export async function installDesignApi(): Promise<any> {
         return n === 1 ? out[0] : out;
       },
       list() { return [...spawned].filter((p) => !p.dead).map(handle); },
-      clear() { let n = 0; for (const p of spawned) { if (!p.dead) n++; handle(p).remove(); } return n; },
+      clear() { dz(); let n = 0; for (const p of spawned) { if (!p.dead) n++; handle(p).remove(); } return n; },
     },
     events: {
       start(type?: 'incursion' | 'hunt' | 'defend') { dz(); const E = W.GG_ENCOUNTERS; if (!E) throw new Error('world events are off (?noevents)'); return E.start(type); },
@@ -249,7 +249,7 @@ export async function installDesignApi(): Promise<any> {
       },
       heal() { dz(); const C = B.CH; if (!C) throw new Error('no character'); const M = fn.hamMax(); C.hp = M.h; C.act = M.a; C.mind = M.m; B.renderHud(); return grudge.player.get(); },
       credits(n: number) { dz(); const C = B.CH; if (!C) throw new Error('no character'); if (!Number.isFinite(n)) throw new Error('credits(n) needs a number'); C.credits = Math.max(0, (C.credits || 0) + Math.round(n)); B.markDirty(); B.renderHud(); return C.credits; },
-      xp(n: number, type = 'combat') { dz(); if (!B.CH) throw new Error('no character'); B.gainXP(type, Math.round(n), 'designer script'); return true; },
+      xp(n: number, type = 'combat') { dz(); if (!B.CH) throw new Error('no character'); if (!Number.isFinite(n)) throw new Error('xp(n) needs a number'); B.gainXP(type, Math.round(n), 'designer script'); return true; },
     },
     ui: {
       toast: (t: string) => { B.toast(String(t)); },
@@ -280,11 +280,10 @@ export async function installDesignApi(): Promise<any> {
   W.grudge = grudge;
 
   // saved scripts marked autorun start with each game (after the character is in)
-  let autoDone = false;
   B.wrap('playCharacter', (orig) => function (this: unknown, ...a: any[]) {
     const r = orig.apply(this, a);
     Promise.resolve(r).then(() => {
-      if (autoDone || !designOn()) return; autoDone = true;
+      if (!designOn()) return; // runs on every game start (each playCharacter), as documented
       for (const [name, s] of Object.entries(readScripts(store))) if (s.autorun) runCode(s.code, grudge).catch((e) => W.GG_DESIGN_CONSOLE?.error?.(`autorun ${name}: ${e.message}`));
     });
     return r;
