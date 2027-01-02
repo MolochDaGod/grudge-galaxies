@@ -1014,7 +1014,7 @@ function click(x,y){if(rts.on&&level==='ground'&&groundMode==='play'){rtsClick(x
     const h=ray.intersectObject(markers)[0];if(h&&h.instanceId!=null)selectPlacement(h.instanceId)}
 }
 const keys=new Set();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys.add(k);
+addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable)return;const k=e.key.toLowerCase();keys.add(k);
   // in play, Esc with nothing open brings up the game menu instead of dropping you out of your character
   if(k==='escape'){if(!cr.hidden){closeCreator();return}if(level==='ground'&&groundMode==='play'&&CH){openWin('menu');return}goUp()}
   else if(k==='f'&&level==='ground'&&groundMode!=='play')groundMode==='roam'?exitRoam():enterRoam();
@@ -2219,7 +2219,7 @@ setInterval(()=>{if(dirty)saveNow()},30000);addEventListener('pagehide',()=>{if(
 /* ---- per-frame game tick and keys ---- */
 let gtT=0;function gameTick(dt){if(level==='ground'&&groundWorld&&markers)for(const c of npcToons.values())thinkCreature(c,dt,groundWorld);mmFrame(dt);tickWhales(dt);if(waterMat)waterMat.uniforms.t.value+=dt;if(!CH||level!=='ground'||groundMode!=='play'||!groundWorld)return;tickCombat(dt);tickSample(dt);tickPerform(dt);gtT-=dt;
   if(gtT<=0){gtT=1;tickAllHarvesters();tickExplore();const tp=nearTravel();$('#ghPrompt').hidden=!tp;if(tp)$('#ghPrompt').textContent=`${tp.star?'Starport':'Shuttleport'}: ${tp.name} · press T to travel`;renderHud()}}
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||tg.isContentEditable)return;const k=e.key.toLowerCase();
   if(k==='escape'&&!gw.hidden){closeWin();e.stopImmediatePropagation();return}
   if(level!=='ground'||groundMode!=='play'||!CH){if(k==='m')openWin('menu');return}
   const map={u:'survey',j:'sample',h:'harvester',i:'inventory',k:'skills',c:'craft',t:'travel',m:'menu',l:'codex',g:'navigate'};if(map[k]&&!(k==='m'&&e.shiftKey)){if(!gw.hidden&&winKind===(map[k]==='harvester'?'harvesters':map[k]))closeWin();else doAction(map[k]);e.preventDefault()}
@@ -3876,7 +3876,7 @@ addEventListener('dragover',e=>{if(dragSrc&&e.target.closest&&e.target.closest('
 addEventListener('drop',e=>{const el=e.target.closest&&e.target.closest('[data-slot]');if(!el||!dragSrc)return;e.preventDefault();const [b,i]=el.dataset.slot.split(':').map(Number),B=bars();
   if(dragSrc.slot){const [sb,si]=dragSrc.slot;[B[b][i],B[sb][si]]=[B[sb][si],B[b][i]]}else B[b][i]=dragSrc.val;dragSrc.done=true;markDirty();barSig='';renderBars()});
 addEventListener('dragend',()=>{if(dragSrc&&dragSrc.slot&&!dragSrc.done){const [sb,si]=dragSrc.slot;bars()[sb][si]=null;markDirty();barSig='';renderBars()}dragSrc=null;document.body.classList.remove('mm-dragging')});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||level!=='ground'||groundMode!=='play'||!CH||rts.on)return;const m=e.code&&e.code.match(/^Digit(\d)$/);if(!m||document.getElementById('ggDlg'))return;
+addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||tg.isContentEditable||level!=='ground'||groundMode!=='play'||!CH||rts.on)return;const m=e.code&&e.code.match(/^Digit(\d)$/);if(!m||document.getElementById('ggDlg'))return;
   e.preventDefault();e.stopImmediatePropagation();useSlot(e.shiftKey?1:0,(+m[1]+9)%10)},true);
 
 /* ---- 3D portrait of the actual character ---- */

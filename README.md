@@ -158,12 +158,18 @@ grudge.scripts.save('ambush', "grudge.spawn.enemy('orc', { count: 5 })", true)
 ```
 
 Anything that changes the game (spawning, teleporting, credits, XP, healing, events, hooks, running saved scripts) only
-works in designer mode, so players can't hand themselves credits from the browser console. Reading (`here()`,
-`places()`, `enemies()`, `help()`) works everywhere.
+works in designer mode, so it doesn't happen by accident. Reading (`here()`, `places()`, `enemies()`, `help()`) works
+everywhere. Designer mode is a local convenience toggle, not anti-cheat: anyone can turn it on in their own browser, so
+anything that must be protected (shared progression, the economy) has to be checked by the server.
 
-**Sign-in.** The console's Sign in button (and `grudge.auth.login()`) uses Grudge ID, the same one-account login as the
-Arcade. It works where the game is served from a host on the ID service's allow-list (`AUTH_ALLOWED_RETURN_HOSTS` on the
-`grudge-identity-api` Worker). `grudge.auth.token()` gives scripts the session token for Grudge APIs.
+Imported scripts arrive with autorun off; read them, then turn autorun on yourself. Scripts run with the page's access,
+including your sign-in, so only import scripts you trust.
+
+**Sign-in.** The console's Sign in button (and `grudge.auth.login()`) uses the game's existing Grudge ID sign-in
+(`window.grudgeAuth` from `public/shim.js`), the same one-account login as the Arcade; signing in or out reloads the page
+so saves switch to the right account. It works where the game is served from a host on the ID service's allow-list
+(`AUTH_ALLOWED_RETURN_HOSTS` on the `grudge-identity-api` Worker). `grudge.auth.token()` gives scripts the session token
+for Grudge APIs.
 
 Code: `src/design/api.ts` (API), `src/design/console.ts` (console), `src/design/auth.ts` (sign-in).
 

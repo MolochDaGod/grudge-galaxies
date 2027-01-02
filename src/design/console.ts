@@ -146,8 +146,8 @@ export function installConsole() {
     bSave.onclick = () => { try { const n = g().scripts.save(nameIn.value, ed.value); nameIn.value = n; refresh(); g().ui.toast('Saved ' + n); } catch (e) { g()?.ui.toast(String((e as Error).message)); } };
     bRun.onclick = () => { select('Console'); exec(ed.value); };
     bNew.onclick = () => { nameIn.value = ''; ed.value = ''; refresh(); ed.focus(); };
-    bExp.onclick = () => { const j = g().scripts.export(); navigator.clipboard?.writeText(j).then(() => g().ui.toast('Scripts copied to the clipboard'), () => { select('Console'); print(j); }); };
-    bImp.onclick = () => { const j = prompt('Paste exported scripts (JSON)'); if (j) { try { g().ui.toast(`Imported ${g().scripts.import(j)} scripts`); refresh(); } catch (e) { g().ui.toast('Import failed: ' + (e as Error).message); } } };
+    bExp.onclick = () => { const j = g().scripts.export(); const show = () => { select('Console'); print(j); }; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(j).then(() => g().ui.toast('Scripts copied to the clipboard'), show); else show(); };
+    bImp.onclick = () => { const j = prompt('Paste exported scripts (JSON)'); if (j) { try { g().ui.toast(`Imported ${g().scripts.import(j)} scripts (autorun off: review, then turn it on)`); refresh(); } catch (e) { g().ui.toast('Import failed: ' + (e as Error).message); } } };
     ed.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); bSave.click(); } if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); bRun.click(); } });
 
     // docs tab
@@ -156,8 +156,8 @@ export function installConsole() {
 
     root.append(tc, ts, td);
     // typing here never reaches the game's key handlers
+    // (keyup is left alone, so a key held while the console opened is still released in the game)
     root.addEventListener('keydown', (e) => { if (e.key !== 'F9') e.stopPropagation(); });
-    root.addEventListener('keyup', (e) => e.stopPropagation());
     document.body.append(root);
 
     function select(n: string, focusPanel = true) {
@@ -169,8 +169,9 @@ export function installConsole() {
     }
     const drawWho = () => {
       const A = W.GG_AUTH, u = A?.user();
-      who.textContent = A?.signedIn() ? 'Signed in' + (u ? ' as ' + (u.displayName || u.username || u.grudgeId || '') : '') : 'Not signed in';
-      sign.textContent = A?.signedIn() ? 'Sign out' : 'Sign in';
+      const nm = u ? (u.displayName || u.username || u.name || u.grudgeId || '') : '';
+      who.textContent = A?.signedIn() ? 'Signed in' + (nm ? ' as ' + nm : '') : A?.available() ? 'Not signed in' : 'Sign-in unavailable here';
+      sign.textContent = A?.signedIn() ? 'Sign out' : 'Sign in'; sign.hidden = !A?.signedIn() && !A?.available();
       sign.onclick = () => { if (!A) return; if (A.signedIn()) A.logout(); else A.login(); drawWho(); };
     };
     drawWho(); W.GG_AUTH?.onChange?.(drawWho);
@@ -187,6 +188,9 @@ export function installConsole() {
     const show = open ?? root.hidden;
     if (show && root.hidden) before = document.activeElement as HTMLElement | null;
     root.hidden = !show;
+    // keys held when the console opens would stay down in the game (their keyup lands in the console): the game clears
+    // its held keys on window blur
+    if (show) window.dispatchEvent(new Event('blur'));
     if (show) (root.querySelector('.tab:not([hidden]) textarea') as HTMLTextAreaElement | null)?.focus();
     else {
       // back to where you were (usually the game canvas), so movement keys work again at once

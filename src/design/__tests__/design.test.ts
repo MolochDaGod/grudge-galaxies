@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readScripts, writeScript, deleteScript, cleanName, matchEnemies, complete, show, runCode, splitLast, type ScriptStore } from '../api';
-import { tokenFromUrl, authFromMessage, ID } from '../auth';
+import { displayName } from '../auth';
 
 const mem = (): ScriptStore & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, get: (k) => m.get(k) ?? null, set: (k, v) => { m.set(k, v); } }; };
 
@@ -69,22 +69,18 @@ describe('running designer code', () => {
     expect(await runCode("const o = { a: 1 };\no.a + grudge.n", g)).toBe(3);
     expect(await runCode('if (grudge.n) { grudge.n }', g)).toBeUndefined();
     await expect(runCode('const = 1', g)).rejects.toThrow(SyntaxError);
+    expect(await runCode('grudge.twice(4);', g)).toBe(8);
+    const seen: number[] = [];
+    await runCode('for (let i = 0; i < 3; i++)\n  grudge.push(i)', { push: (i: number) => seen.push(i) });
+    expect(seen).toEqual([0, 1, 2]);
   });
 });
 
-describe('Grudge ID sign-in', () => {
-  it('reads the token from a return URL', () => {
-    expect(tokenFromUrl('https://solar.grudge-studio.com/?sso_token=abc&username=Rac')).toEqual({ token: 'abc', name: 'Rac' });
-    expect(tokenFromUrl('https://solar.grudge-studio.com/#sso_token=xyz').token).toBe('xyz');
-    expect(tokenFromUrl('https://solar.grudge-studio.com/').token).toBe('');
-  });
-  it('only trusts messages from the ID origin', () => {
-    const d = { type: 'grudge-auth:success', token: 't1', user: { username: 'R' } };
-    expect(authFromMessage(ID, d)).toEqual({ token: 't1', user: { username: 'R' } });
-    expect(authFromMessage('https://evil.example', d)).toBeNull();
-    expect(authFromMessage(ID, { type: 'grudge:auth:success', token: 't2', player: { id: 1 } })).toEqual({ token: 't2', user: { id: 1 } });
-    expect(authFromMessage(ID, { type: 'grudge-auth:success' })).toBeNull();
-    expect(authFromMessage(ID, 'nope')).toBeNull();
+describe('sign-in display name', () => {
+  it('uses the best name available', () => {
+    expect(displayName({ displayName: 'Racalvin', username: 'rac' })).toBe('Racalvin');
+    expect(displayName({ grudgeId: 'GRUDGE_1' })).toBe('GRUDGE_1');
+    expect(displayName(null, 'fallback')).toBe('fallback');
   });
 });
 
@@ -94,5 +90,19 @@ describe('statement splitting', () => {
     expect(splitLast('f({ x: 1; })')).toEqual(['', 'f({ x: 1; })']);
     expect(splitLast("s = 'a;b'")).toEqual(['', "s = 'a;b'"]);
     expect(splitLast('a;\n')).toEqual(['', 'a;\n']);
+    // a line break after a loop header or an operator is not a statement end
+    expect(splitLast("for (let i = 0; i < 3; i++)\n  f(i)")[0]).toBe('');
+    expect(splitLast('x = 1 +\n 2')[0]).toBe('');
+    expect(splitLast('const a = 1\na + 1')).toEqual(['const a = 1\n', 'a + 1']);
+  });
+});
+
+describe('splitLast continuation lines', () => {
+  it('keeps a line that starts with an operator in the same statement', () => {
+    expect(splitLast('const n = 1\n+ 2')).toEqual(['', 'const n = 1\n+ 2']);
+    expect(splitLast('const a = [1,2]\n.map(x => x * 2)')[0]).toBe('');
+  });
+  it('still splits plain statements on new lines', () => {
+    expect(splitLast('const n = 1\nn + 1')).toEqual(['const n = 1\n', 'n + 1']);
   });
 });

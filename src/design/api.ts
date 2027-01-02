@@ -104,7 +104,15 @@ export function splitLast(src: string): [string, string] {
     if (c === '"' || c === "'" || c === '`') { q = c; continue; }
     if ('([{'.includes(c)) depth++;
     else if (')]}'.includes(c)) depth--;
-    else if (depth === 0 && (c === ';' || c === '\n')) { if (src.slice(i + 1).trim()) cut = i; }
+    else if (depth === 0 && c === ';') { if (src.slice(i + 1).trim()) cut = i; }
+    else if (depth === 0 && c === '\n' && src.slice(i + 1).trim()) {
+      // a line break only ends a statement if the line doesn't continue: not after `)` (if/for/while header), an
+      // operator, a comma, an arrow or else/do
+      const prev = src.slice(0, i).replace(/\s+$/, '');
+      const next = src.slice(i + 1).replace(/^\s+/, '');
+      if (prev && !/[)(,{[=+\-*/%&|^!?:<>.]$/.test(prev) && !/\b(else|do|return|throw)$/.test(prev)
+        && !/^([-+*/%&|^?:.,)\]}=<>(\[`]|instanceof\b|in\b)/.test(next)) cut = i;
+    }
   }
   return cut < 0 ? ['', src] : [src.slice(0, cut + 1), src.slice(cut + 1)];
 }
@@ -113,7 +121,9 @@ export function splitLast(src: string): [string, string] {
 export async function runCode(code: string, grudge: unknown): Promise<unknown> {
   const src = String(code);
   const make = (body: string) => new Function('grudge', `"use strict"; return (async () => {\n${body}\n})();`) as (g: unknown) => Promise<unknown>;
+  const bare = src.trim().replace(/;\s*$/, '');
   const tries: string[] = [`return (${src}\n);`];
+  if (bare !== src.trim()) tries.push(`return (${bare}\n);`); // "grudge.world.here();"
   const [head, last] = splitLast(src);
   const tail = last.trim().replace(/;\s*$/, '');
   if (head && tail && !/^(return|const|let|var|if|for|while|function|class|throw|try|switch|do)\b/.test(tail)) tries.push(`${head}\nreturn (${tail}\n);`);
@@ -125,7 +135,7 @@ export async function runCode(code: string, grudge: unknown): Promise<unknown> {
 /* ------------------------------------------------------------------------ runtime ------------------------------------------------------------------------ */
 
 type Hook = 'tick' | 'kill' | 'planet';
-export interface SpawnHandle { name: string; x: number; z: number; tier: number; readonly alive: boolean; kill(): void; remove(): void; _p: any }
+export interface SpawnHandle { name: string; x: number; z: number; tier: number; readonly alive: boolean; kill(): void; remove(): void }
 
 const HELP: [string, string][] = [
   ['grudge.help()', 'this list'],
@@ -164,7 +174,7 @@ export async function installDesignApi(): Promise<any> {
   const W = window as any;
   const store: ScriptStore = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+    set: (k, v) => { localStorage.setItem(k, v); }, // a full or blocked store throws, so Save/Import report it
   };
   const hooks: Record<Hook, Set<(a: any) => void>> = { tick: new Set(), kill: new Set(), planet: new Set() };
   const spawned = new Set<any>();
@@ -184,15 +194,21 @@ export async function installDesignApi(): Promise<any> {
   const need = () => { if (!B.groundWorld) throw new Error('land on a planet first'); return B.groundWorld; };
   // anything that changes the game is designer-only, so players can't hand themselves credits from the browser console
   const dz = () => { if (!designOn()) throw new Error('designer mode is off: add ?design to the address, or run grudge.design.enable()'); };
-  const front = (d = 12) => { const yaw = (B.play as any).yaw ?? 0; return { x: B.play.x + Math.sin(yaw) * d, z: B.play.z + Math.cos(yaw) * d }; }; // forward in game coords (see game.js: sin(yaw), cos(yaw))
+  // forward = where the camera looks, the same vector the game walks along (game.js: fwd = {-sin(camYaw), cos(camYaw)})
+  const front = (d = 12) => { const c = (B.play as any).camYaw ?? 0; return { x: B.play.x - Math.sin(c) * d, z: B.play.z + Math.cos(c) * d }; };
 
   const handle = (p: any): SpawnHandle => ({
     name: p.g.name, x: p.x, z: p.z, tier: p.g.tier,
     get alive() { return !p.dead; },
-    kill: () => { dz(); if (!p.dead) { if (fn.killNpc) fn.killNpc(p); else p.dead = true; } },
-    remove: () => { dz(); p.dead = true; p.gone = true; p._gdDown = true; if (B.combat?.p === p) (B.combat as any).p = null; },
-    _p: p,
+    kill: () => {
+      dz();
+      // rewards and cleanup use the current world, so only kill what is on the planet you're playing
+      if (B.level !== 'ground' || B.groundMode !== 'play' || !B.groundWorld?.placements?.includes(p)) throw new Error('that enemy is not on this planet');
+      if (!p.dead) { if (fn.killNpc) fn.killNpc(p); else p.dead = true; }
+    },
+    remove: () => { dz(); retire(p); },
   });
+  const retire = (p: any) => { p.dead = true; p.gone = true; p._gdDown = true; if (B.combat?.p === p) (B.combat as any).p = null; spawned.delete(p); };
 
   const grudge: any = {
     version: 1,
@@ -210,6 +226,8 @@ export async function installDesignApi(): Promise<any> {
         dz(); const w = need();
         if (!Number.isFinite(x) || !Number.isFinite(z)) throw new Error('teleport(x, z) needs two numbers');
         const lim = B.HALF * 0.98, cx = Math.max(-lim, Math.min(lim, x)), cz = Math.max(-lim, Math.min(lim, z));
+        // move the physics capsule too: the physics only re-syncs by itself on jumps over 30 m
+        const P = W.GG_PHYSICS?.planet; if (P && P.worldRef === w && typeof P.teleport === 'function') P.teleport(cx, cz);
         B.play.x = cx; B.play.z = cz; (B.play as any).y = B.groundH(w, cx, cz) + 0.1;
         return { x: Math.round(cx), z: Math.round(cz) };
       },
@@ -233,11 +251,11 @@ export async function installDesignApi(): Promise<any> {
         return n === 1 ? out[0] : out;
       },
       list() { return [...spawned].filter((p) => !p.dead).map(handle); },
-      clear() { dz(); let n = 0; for (const p of spawned) { if (!p.dead) n++; handle(p).remove(); } return n; },
+      clear() { dz(); let n = 0; for (const p of [...spawned]) { if (!p.dead) n++; retire(p); } return n; },
     },
     events: {
       start(type?: 'incursion' | 'hunt' | 'defend') { dz(); const E = W.GG_ENCOUNTERS; if (!E) throw new Error('world events are off (?noevents)'); return E.start(type); },
-      end() { W.GG_ENCOUNTERS?.end(); return true; },
+      end() { dz(); W.GG_ENCOUNTERS?.end(); return true; },
       state() { const s = W.GG_ENCOUNTERS?.state; return s ? { name: s.plan.name, type: s.plan.type, x: Math.round(s.x), z: Math.round(s.z), secondsLeft: Math.round(s.plan.limit - s.t), fighters: s.members.filter((p: any) => !p.dead).length } : null; },
     },
     player: {
@@ -268,13 +286,18 @@ export async function installDesignApi(): Promise<any> {
       autorun(name: string, on = true) { const s = readScripts(store)[cleanName(name)]; if (!s) throw new Error(`no script "${name}"`); writeScript(store, name, s.code, on); return on; },
       async run(name: string) { dz(); const s = readScripts(store)[cleanName(name)]; if (!s) throw new Error(`no script "${name}"`); return runCode(s.code, grudge); },
       export() { return JSON.stringify(readScripts(store), null, 1); },
-      import(json: string) { const o = JSON.parse(json); let n = 0; for (const [k, v] of Object.entries(o || {})) { const s = v as SavedScript; if (s && typeof s.code === 'string') { writeScript(store, k, s.code, !!s.autorun); n++; } } return n; },
+      import(json: string) { const o = JSON.parse(json); let n = 0; for (const [k, v] of Object.entries(o || {})) { const s = v as SavedScript; if (s && typeof s.code === 'string') { writeScript(store, k, s.code, false); n++; } } return n; },
     },
     auth: W.GG_AUTH || { user: () => null, login: () => { throw new Error('sign-in unavailable'); }, logout: () => {} },
     design: {
       get on() { return designOn(); },
       enable() { store.set('gg_design', '1'); W.GG_DESIGN_CONSOLE?.mount?.(); return true; },
-      disable() { store.set('gg_design', '0'); W.GG_DESIGN_CONSOLE?.unmount?.(); return false; },
+      disable() {
+        store.set('gg_design', '0');
+        // drop ?design from the address too, or it would keep designer mode on
+        if (/[?&]design\b/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete('design'); history.replaceState(history.state, '', u.toString()); }
+        W.GG_DESIGN_CONSOLE?.unmount?.(); return false;
+      },
     },
   };
   W.grudge = grudge;
@@ -282,8 +305,11 @@ export async function installDesignApi(): Promise<any> {
   // saved scripts marked autorun start with each game (after the character is in)
   B.wrap('playCharacter', (orig) => function (this: unknown, ...a: any[]) {
     const r = orig.apply(this, a);
-    Promise.resolve(r).then(() => {
+    Promise.resolve(r).then(async () => {
       if (!designOn()) return; // runs on every game start (each playCharacter), as documented
+      // playCharacter resolves before the landing finishes: wait until the player is on the ground and playing (max 2 min)
+      for (let i = 0; i < 240 && !(B.groundWorld && B.level === 'ground' && B.groundMode === 'play' && B.CH); i++) await new Promise((res) => setTimeout(res, 500));
+      if (!B.groundWorld) return;
       for (const [name, s] of Object.entries(readScripts(store))) if (s.autorun) runCode(s.code, grudge).catch((e) => W.GG_DESIGN_CONSOLE?.error?.(`autorun ${name}: ${e.message}`));
     });
     return r;
