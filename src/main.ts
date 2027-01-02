@@ -44,6 +44,11 @@ import('./ai/steer').then((m) => m.installSteer()).catch((e) => console.warn('st
 import('./colony/runtime').then((m) => m.installColonies()).catch((e) => console.warn('colonies unavailable', e));
 import('./mount/rig').then((m) => m.installMountRig()).catch((e) => console.warn('mount rig unavailable', e));
 // openers + tutorial for new characters (?notutorial skips it)
+// Grudge ID sign-in, the grudge.* designer API and the F9 designer console (src/design/)
+import('./design/auth').then((m) => m.installAuth()).catch((e) => console.warn('sign-in unavailable', e))
+  .then(() => import('./design/api')).then((m) => m.installDesignApi())
+  .then(() => import('./design/console')).then((m) => m.installConsole())
+  .catch((e) => console.warn('designer tools unavailable', e));
 // world events near the player: incursions, hunts, hold-the-cache (src/world/encounters.ts)
 import('./world/encounters').then((m) => m.installEncounters()).catch((e) => console.warn('world events unavailable', e));
 // lava fields, frozen caves and boss arenas (src/world/hazards.ts)
