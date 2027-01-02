@@ -101,7 +101,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:12px;margin:12px 0}
 .fx .card h4{margin-bottom:4px}.fx code{display:block;font:13px/1.55 var(--mono);color:#ffd99a;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
 .fx p{margin:6px 0 0;font-size:14px}.fx .eg{color:#bfe4ff}
-#fxHide{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}#smRules{margin-bottom:12px}
+#fxHide,#fxFold{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}#smRules{margin-bottom:12px}
 .lab{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;margin:12px 0}
 .lab .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px}
 .lab label{display:block;font:12px var(--mono);color:var(--muted)}.lab label b{color:var(--fg);font-weight:500}
@@ -231,7 +231,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 
 <section id="professions">
   <h2>Professions</h2>
-  <p>There are <b id="profCount"></b> professions in six categories. Nine are <b>starting professions</b> anyone can pick at creation; the rest are elite professions unlocked by reaching boxes in other trees. Some elite professions have a second way in.</p>
+  <p>There are <b id="profCount"></b> professions in six categories. Nine are <b>starting professions</b> anyone can pick at creation; the rest are elite professions unlocked by reaching boxes in other trees. Some elite professions have a second way in. A few professions are on no list, and no trainer teaches them.</p>
   <h3>The three newest starters</h3>
   <div class="grid" id="newStarters" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))"></div>
   <h3>All professions</h3>
@@ -251,16 +251,17 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 
 <section id="progression">
   <h2>Skill progression</h2>
-  <p>Every profession is a tree: a <b>Novice</b> box, four branches of four boxes each, and a <b>Master</b> box that needs all four branch tops. You earn experience in a pool (combat, medical, crafting, dance and so on) by doing the work, then spend the experience and credits at a trainer to buy the next box. Each box grants abilities, skill modifiers and sometimes schematics.</p>
+  <p>Every profession is <b>18 boxes</b>: a <b>Novice</b> box, four branches of four boxes each, and a <b>Master</b> box that needs all four branch tops. You have <b>250 skill points</b> to spend on boxes, and you can give a box up at any time to get its points back. You earn experience in a pool (combat, medical, crafting, dance and so on) by doing the work, then spend the experience and credits at a trainer to buy the next box. Each box grants abilities, skill modifiers and sometimes schematics.</p>
   <div class="tblwrap"><table>
-    <thead><tr><th>Box</th><th class="num">Credits (starting profession)</th><th class="num">Credits (elite profession)</th></tr></thead>
+    <thead><tr><th>Box</th><th class="num">Skill points (starting)</th><th class="num">Skill points (elite)</th><th class="num">Credits (starting)</th><th class="num">Credits (elite)</th></tr></thead>
     <tbody>
-      <tr><td>Novice</td><td class="num">100</td><td class="num">5,000</td></tr>
-      <tr><td>Branch 1</td><td class="num">1,000</td><td class="num">6,000</td></tr>
-      <tr><td>Branch 2</td><td class="num">2,000</td><td class="num">7,000</td></tr>
-      <tr><td>Branch 3</td><td class="num">3,000</td><td class="num">8,000</td></tr>
-      <tr><td>Branch 4</td><td class="num">4,000</td><td class="num">9,000</td></tr>
-      <tr><td>Master</td><td class="num">5,000</td><td class="num">10,000</td></tr>
+      <tr><td>Novice</td><td class="num">15</td><td class="num">6</td><td class="num">100</td><td class="num">5,000</td></tr>
+      <tr><td>Box I of a branch</td><td class="num">2</td><td class="num">5</td><td class="num">1,000</td><td class="num">6,000</td></tr>
+      <tr><td>Box II</td><td class="num">3</td><td class="num">4</td><td class="num">2,000</td><td class="num">7,000</td></tr>
+      <tr><td>Box III</td><td class="num">4</td><td class="num">3</td><td class="num">3,000</td><td class="num">8,000</td></tr>
+      <tr><td>Box IV</td><td class="num">5</td><td class="num">2</td><td class="num">4,000</td><td class="num">9,000</td></tr>
+      <tr><td>Master</td><td class="num">6</td><td class="num">1</td><td class="num">5,000</td><td class="num">10,000</td></tr>
+      <tr><td><b>All 18 boxes</b></td><td class="num"><b>77</b></td><td class="num"><b>63</b></td><td class="num"><b>45,100</b></td><td class="num"><b>135,000</b></td></tr>
     </tbody>
   </table></div>
   <p class="note">Experience costs grow with each box and differ per tree. Examples: Medic Injury Treatment 1 needs 1,000 medical XP and box 4 needs 15,000. Pistoleer boxes need 175,000 to 450,000 pistol XP. Novice boxes for starting professions are free of XP.</p>
@@ -295,37 +296,39 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <p>Every <b>+</b> in a box is a skill point. Points with the same name add up across all your professions, so a Brawler's +10 one-hand accuracy and a Thief's +10 are worth +20. This section says what a point buys.</p>
   <h3>Three rules</h3>
   <ol class="steps" id="smRules"></ol>
-  <div class="tblwrap"><table><thead><tr><th>Points you have</th><th class="num">25</th><th class="num">50</th><th class="num">100</th><th class="num">150</th><th class="num">200</th><th class="num">300</th></tr></thead><tbody id="smEff"></tbody></table></div>
-  <p class="note">One mastered profession brings its main skills to about 100, where every point counts in full. Stacking professions for the same skill still helps, but less each time, so a second kind of skill is usually worth more. Food, gear and buffs count toward the same total.</p>
+  <p class="note">A mastered starter brings a weapon to about 55 accuracy and 30 speed. The elite above it takes that to 130–210 accuracy and 80–120 speed. Food, gear and buffs count toward the same total.</p>
 
   <h3>Try it</h3>
   <div class="lab">
     <div class="top">
       <label>Character<select id="labWho"></select></label>
-      <label>Your level: <b id="labLvT"></b><input type="range" id="labLv" min="1" max="60" value="15"></label>
       <label>Enemy or lock: <b id="labTierT"></b><input type="range" id="labTier" min="1" max="8" value="3"></label>
-      <label>Balance: <b id="labBalT"></b><input type="range" id="labBal" min="-100" max="100" step="5" value="0"></label>
+      <label>Casting from<select id="labSrc"><option>Omni</option><option>Omen</option></select></label>
       <label>Resource quality: <b id="labResT"></b><input type="range" id="labRes" min="100" max="1000" step="10" value="850"></label>
     </div>
     <div class="outs" id="labOuts"></div>
-    <p class="note" style="margin-bottom:0">Pick a character to load its points, then change any number. Same gear and attributes for everyone: tier 3 Good weapon, 120 power. An enemy's level is five times its tier.</p>
+    <p class="note" style="margin-bottom:0">Pick a character to load its points, then change any number. Same gear and attributes for everyone: tier 3 Good weapon, 120 power.</p>
   </div>
 
   <h3>Fighting and effects</h3>
   <div class="fx" id="fxFight"></div>
 
   <h3>Casting: the Omni and the Omen</h3>
-  <p>Magica is drawn from two places. The <b style="color:#22d3ee">Omni</b> is what is left of the All after it parted itself: light, gravity, thread. The <b style="color:#ff8a7e">Omen</b> is what should have stayed buried: the dark between stars. Every cast moves your <b>Balance</b> 6 toward the source you used. Out of combat it drifts back to the middle, 10 a minute.</p>
-  <div class="tblwrap"><table><thead><tr><th>Where you stand</th><th>What you gain</th><th>What it costs</th></tr></thead><tbody id="smBalance"></tbody></table></div>
+  <p>Magica is drawn from two places, and neither is evil. The <b style="color:#22d3ee">Omni</b> is the source of all: the power, speed and control of thought, and the hands that heal. It gave itself away, so a caster only remembers it. The <b style="color:#ff8a7e">Omen</b> is the part that was stolen when it let go, and it became four shared minds: Death, Fear, Forms, and a counterfeit Omni. Any caster can use both, in any mix. There are no sides to pick and nothing to keep in balance.</p>
+  <div class="tblwrap"><table><thead><tr><th>Source</th><th>What you gain</th><th>What it costs</th></tr></thead><tbody id="smSources"></tbody></table></div>
   <div class="fx" id="fxCast"></div>
+
+  <h3>Folding, forms and magica gear</h3>
+  <p>A Starweaver's fold lands a little off until the skill reaches 100. Nobody is moved against their will except by Trade Places and Misplace, which can be resisted. Nothing lands inside a wall, a locked room or another player's home.</p>
+  <div class="fx" id="fxFold"></div>
 
   <h3>Hiding, locks and smuggling</h3>
   <div class="fx" id="fxHide"></div>
 
   <h3>Crafting</h3>
   <div class="fx" id="fxCraft"></div>
-  <h4>Low-level magica you can craft</h4>
-  <p>Anyone can use these. Thieves make the simplest ones, Invokers store spells, Formweavers sew and shape. Rare materials come from ancient sites.</p>
+  <h4>Magica you can craft</h4>
+  <p>Thieves make the simplest pieces, Invokers store spells, Formweavers sew and shape, and Mystics make weapons and armor. Anyone can use them. Rare materials come from ancient sites, and a site's source goes into the item.</p>
   <div class="tblwrap"><table><thead><tr><th>Item</th><th>Taught by</th><th>Ingredients</th><th>Resource stats that count</th><th>Effect</th></tr></thead><tbody id="recipeRows"></tbody></table></div>
 
   <h3>How the combat starters compare</h3>
@@ -340,14 +343,14 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 
 <section id="unlocks">
   <h2>Profession unlocks</h2>
-  <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">perks</span> (skill points, with what each one is worth; see <a href="#skillmath">Skill math</a>) and weapon certifications. Costs are the balance review's tier pricing.</p>
+  <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">skill bonuses</span> (what a point of each does is in <a href="#skillmath">Skill math</a>) and weapon certifications. Costs are the balance review's tier pricing.</p>
   <div class="tools"><select id="puSel" aria-label="Profession" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
   <div id="puOut"></div>
 </section>
 
 <section id="connections">
   <h2>Connections</h2>
-  <p>Starting professions feed the elite ones. Each line is a requirement: finish the named box and the elite profession's trainer will teach you. A box on one tree can open several elite paths, which is what makes hybrid builds possible. Dashed lines are a second way in: meet either set.</p>
+  <p>Starting professions feed the elite ones. Each line is a requirement: a finished branch (box IV), or a whole Master. Hybrids need two professions. Meet all of them and the elite profession's trainer will teach you. Dashed lines are a second way in: meet either set.</p>
   <div class="graphwrap" tabindex="0" role="region" aria-label="Profession requirement graph, scrolls sideways on small screens"><svg id="graph" role="img" aria-label="Profession requirement graph"></svg></div>
   <h3>Feeder boxes</h3>
   <div class="tblwrap"><table><thead><tr><th>Box</th><th>Opens</th></tr></thead><tbody id="feedRows"></tbody></table></div>
@@ -365,7 +368,10 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
     <tr><td>Creature Handler</td><td>Taming, pets and mount training.</td></tr>
     <tr><td>Bounty Hunter</td><td>Seeker bots and bounty missions from the mission terminals.</td></tr>
     <tr><td>Thief · Smuggler</td><td>Locked crates and terminals, parked vehicles and work bots to hotwire, patrol scans at city gates and starports, contraband runs, fences. Thieves and Smugglers bring cargo in; Bounty Hunters come after them.</td></tr>
-    <tr><td>Invoker</td><td>Ancient sites lean Omni or Omen, and that source is 10% stronger there. Read the Signs finds hidden sites and the next world event.</td></tr>
+    <tr><td>Starweaver</td><td>Gets a group past a canyon, a wall or a blockade, brings ships down where there is no pad, and stops anyone else from leaving.</td></tr>
+    <tr><td>Shifter</td><td>Scouts camps from inside, walks through faction gates with a borrowed face, and travels without a mount.</td></tr>
+    <tr><td>Mystic</td><td>Buys rare materials from everyone who visits ancient sites. Every caster, and every fighter who wants a source in their weapon, needs one.</td></tr>
+    <tr><td>Invoker</td><td>Ancient sites belong to the Omni, the Omen or the Machine, and that source is 10% stronger there. Read the Signs finds hidden sites and the next world event.</td></tr>
     <tr><td>Formweaver</td><td>Skybridges and panes change where a group can go. Masks open camps and towns that would attack you. Recut moves bonuses on gear for crafters and customers.</td></tr>
   </tbody></table></div>
 </section>
@@ -381,16 +387,16 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
     <th class="sort" data-k="name">Profession</th><th class="sort" data-k="tier">Tier</th><th class="sort num" data-k="val">Value</th><th class="sort num" data-k="abilities">Abilities</th><th class="sort num" data-k="empty">Empty boxes</th>
     <th class="sort num" data-k="cr">Credits</th><th class="sort num" data-k="xp">XP</th><th class="sort num" data-k="ptsNew">Skill points</th></tr></thead><tbody></tbody></table></div>
   <h3>Pricing tiers</h3>
-  <div class="tblwrap"><table><thead><tr><th>Tier</th><th>Value to master</th><th class="num">Credit &amp; XP multiplier</th><th class="num">Points per branch box</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><span class="tier tS">S</span></td><td>140+</td><td class="num">×1.00</td><td class="num">6</td><td>Core power trees; full price.</td></tr>
-    <tr><td><span class="tier tA">A</span></td><td>90 – 140</td><td class="num">×0.85</td><td class="num">5</td><td>Strong specialists.</td></tr>
-    <tr><td><span class="tier tB">B</span></td><td>55 – 90</td><td class="num">×0.65</td><td class="num">4</td><td>Support and hybrid trees.</td></tr>
-    <tr><td><span class="tier tC">C</span></td><td>25 – 55</td><td class="num">×0.45</td><td class="num">3</td><td>Feeders and utility; cheap so everyone can dip in.</td></tr>
-    <tr><td><span class="tier tD">D</span></td><td>under 25</td><td class="num">×0.30</td><td class="num">2</td><td>Cosmetic or currently empty trees; fill them, then move to C.</td></tr>
+  <div class="tblwrap"><table><thead><tr><th>Tier</th><th>Value to master</th><th class="num">Credit &amp; XP multiplier</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><span class="tier tS">S</span></td><td>140+</td><td class="num">×1.00</td><td>Core power trees; full price.</td></tr>
+    <tr><td><span class="tier tA">A</span></td><td>90 – 140</td><td class="num">×0.85</td><td>Strong specialists.</td></tr>
+    <tr><td><span class="tier tB">B</span></td><td>55 – 90</td><td class="num">×0.65</td><td>Support and hybrid trees.</td></tr>
+    <tr><td><span class="tier tC">C</span></td><td>25 – 55</td><td class="num">×0.45</td><td>Feeders and utility; cheap so everyone can dip in.</td></tr>
+    <tr><td><span class="tier tD">D</span></td><td>under 25</td><td class="num">×0.30</td><td>Cosmetic or currently empty trees; fill them, then move to C.</td></tr>
   </tbody></table></div>
-  <p>Novice boxes cost one point less than a branch box and Master one point more. Credits are first normalised to one ladder (starting 100 / 1,000–4,000 / 5,000; elite 5,000 / 6,000–9,000 / 10,000), then multiplied.</p>
+  <p>Tiers set credits and XP only. Skill points are the same for every profession: 77 for a starter, 63 for an elite. Credits are first normalised to one ladder (starting 100 / 1,000–4,000 / 5,000; elite 5,000 / 6,000–9,000 / 10,000), then multiplied.</p>
   <h3>Skill point budget</h3>
-  <p>Proposed cap: <b>250 skill points</b> per character. With tiered points, a player can master one S-tier combat tree plus a support tree, or three to four low-tier trees for a unique build.</p>
+  <p>Every character has <b>250 skill points</b>. One starter and one elite above it cost 140, which leaves 110 for another path. Three full professions fit; four don't.</p>
   <div class="tblwrap"><table><thead><tr><th>Example build</th><th>Professions</th><th class="num">Points</th><th class="num">Credits</th><th class="num">XP</th></tr></thead><tbody id="buildRows"></tbody></table></div>
 </section>
 
@@ -426,7 +432,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="lore">
   <h2>Lore &amp; ancient sites</h2>
   <div class="note" id="machNote"></div>
-  <p>Every site has a type and a lean. <b>Lean</b> is which side of the old story it favors: <b>Omni</b> (the All that parted itself), <b>Machine</b> (the cores it merged with), <b>Omen</b> (dark signs and things that should stay buried), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
+  <p>Every site has a type and a lean. <b>Lean</b> is which of the three powers it favors: the <b>Omni</b> (the source of all, now a voice without power), the <b>Omen</b> (the stolen source, turned into shared minds), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
   <div class="chips" id="typeChips"></div>
   <div class="tools" role="group" aria-label="Filter sites"><input aria-label="Search sites" id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select aria-label="World" id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
   <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Lean</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
@@ -620,7 +626,7 @@ function sheetHtml(p) {
   if (!names.length) return "";
   return `<h3>${p.name} ability sheet</h3><div class="tblwrap"><table class="sheet"><thead><tr><th>Ability</th><th>Source</th><th class="num">Cost</th><th class="num">Cast</th><th class="num">Cooldown</th><th class="num">Damage</th><th>What it does</th></tr></thead><tbody>${names.map(n => {
     const [src, pool, cost, cast, cd, mult, text] = ABILITIES[n];
-    return `<tr><td><b>${n}</b></td><td><span class="src ${src}">${src}</span></td><td class="num">${cost ? cost + " " + pool : "—"}</td><td class="num">${cast ? cast + " s" : "—"}</td><td class="num">${cd >= 60 ? cd / 60 + " min" : cd ? cd + " s" : "—"}</td><td class="num">${mult ? pctOf(mult) : "—"}</td><td>${text}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Damage is a share of one weapon or focus hit, before skill points, Balance and armor.</p>`;
+    return `<tr><td><b>${n}</b></td><td><span class="src ${src}">${src}</span></td><td class="num">${cost ? cost + " " + pool : "—"}</td><td class="num">${cast ? cast + " s" : "—"}</td><td class="num">${cd >= 60 ? cd / 60 + " min" : cd ? cd + " s" : "—"}</td><td class="num">${mult ? pctOf(mult) : "—"}</td><td>${text}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Damage is a share of one weapon or focus hit, before skill points and armor.</p>`;
 }
 function drawPU() {
   const p = PD.find(x => x.k === $("#puSel").value), t = p.tot;
@@ -629,16 +635,16 @@ function drawPU() {
     rows += `<tr class="brh"><td colspan="5">${label}</td></tr>`;
     for (const b of boxes) {
       if (b.missing) { rows += `<tr><td class="n">${b.n}</td><td colspan="4" class="em">Missing from the skill table: this box can't be learned.</td></tr>`; continue; }
-      const gives = [...(b.ab || []).map(a => `<span class="ab">${a}</span>`), ...(b.pk || []).map(a => { const t = SKILLMATH.perkText(a); return `<span class="pk">${a}${t ? ` <small>(${t})</small>` : ""}</span>`; }), ...(b.certs ? [`Weapon certifications: ${b.certs} (${b.certTypes.join(", ")})`] : [])];
+      const gives = [...(b.ab || []).map(a => `<span class="ab">${a}</span>`), ...(b.pk || []).map(a => { const f = SKILLMATH.family(SKILLMATH.parse(a).name); return `<span class="pk" title="${f ? f.rule.replace(/"/g, "&quot;") : ""}">${a}</span>`; }), ...(b.certs ? [`Weapon certifications: ${b.certs} (${b.certTypes.join(", ")})`] : [])];
       const dc = b.crNew < b.cr ? "down" : b.crNew > b.cr ? "up" : "";
-      rows += `<tr><td class="n">${b.n}${b.pre && b.pre.length && label !== "Novice" ? "" : ""}</td><td class="num">${nf(b.cr)} cr</td><td class="num">${nf(b.xp)} XP</td><td>${gives.length ? gives.join(" · ") : '<span class="em">Nothing in the skill table</span>'}</td><td class="num">${b.val}</td></tr>`;
+      rows += `<tr><td class="n">${b.n}${b.pre && b.pre.length && label !== "Novice" ? "" : ""}</td><td class="num">${b.ptsNew}</td><td class="num">${nf(b.cr)}</td><td class="num">${nf(b.xp)}</td><td>${gives.length ? gives.join(" · ") : '<span class="em">Nothing in the skill table</span>'}</td></tr>`;
     }
   }
   $("#puOut").innerHTML = `<div class="pu-head"><h3 style="color:${CATCOL[p.cat]}">${p.name}</h3><span class="tier t${p.tier}">${p.tier}</span>
-    <span class="stat">Category <b>${p.cat}</b></span><span class="stat">Abilities <b>${t.abilities}</b></span><span class="stat">Value <b>${t.val}</b></span>
-    <span class="stat">To master <b>${nf(t.cr)} cr · ${nf(t.xp)} XP</b> · <b>${t.ptsNew} pts</b></span></div>
+    <span class="stat">Category <b>${p.cat}</b></span><span class="stat">Boxes <b>${t.boxes}</b></span><span class="stat">Abilities <b>${t.abilities}</b></span><span class="stat">Value <b>${t.val}</b></span>
+    <span class="stat">To master <b>${nf(t.cr)} cr · ${nf(t.xp)} XP</b> · <b>${t.ptsNew} skill points</b></span></div>
     <p class="req">${p.uiReq.length ? "Requires: " + p.uiReq.join(" + ") + (p.altReq ? " <b>or</b> " + p.altReq.join(" + ") : "") : "No requirements"}${JSON.stringify(p.uiReq) !== JSON.stringify(p.tableReq) && p.tableReq.length ? ` <span class="em">(the skill table asks for ${p.tableReq.join(" + ")})</span>` : ""}</p>
-    <div class="tblwrap"><table class="box"><thead><tr><th>Box</th><th class="num">Credits</th><th class="num">XP</th><th>Unlocks</th><th class="num">Value</th></tr></thead><tbody>${rows}</tbody></table></div>${sheetHtml(p)}`;
+    <div class="tblwrap"><table class="box"><thead><tr><th>Box</th><th class="num">Skill points</th><th class="num">Credits</th><th class="num">XP</th><th>Unlocks</th></tr></thead><tbody>${rows}</tbody></table></div>${sheetHtml(p)}`;
 }
 $("#puSel").addEventListener("change", drawPU); drawPU();
 // connections
@@ -648,7 +654,7 @@ const feeds = {};
 for (const p of PD) { for (const r of p.uiReq) (feeds[r] ??= []).push(p.name); for (const r of p.altReq || []) (feeds[r] ??= []).push(p.name + (p.altReq.length > 1 ? ` (with ${p.altReq.filter(x => x !== r).join(" and ")})` : "")); }
 for (const [box, ps] of Object.entries(feeds).sort((a, b) => b[1].length - a[1].length)) $("#feedRows").append(el("tr", {}, `<td>${box}</td><td>${ps.join(", ")}</td>`));
 (function graph() {
-  const roots = PD.filter(p => !p.uiReq.length), elites = PD.filter(p => p.uiReq.length);
+  const roots = PD.filter(p => !p.uiReq.length && !p.hidden), elites = PD.filter(p => p.uiReq.length);
   const parentOf = p => BOX2PROF[p.uiReq[0]]?.k;
   elites.sort((a, b) => roots.findIndex(r => r.k === parentOf(a)) - roots.findIndex(r => r.k === parentOf(b)) || a.name.localeCompare(b.name));
   const W = 960, rowH = 24, H = Math.max(roots.length * 60, elites.length * rowH) + 30, xL = 30, xR = 500;
@@ -664,7 +670,7 @@ for (const [box, ps] of Object.entries(feeds).sort((a, b) => b[1].length - a[1].
     s += `<path d="M${a.x + 170} ${a.y} C ${a.x + 330} ${a.y}, ${b.x - 160} ${b.y}, ${b.x - 6} ${b.y}" fill="none" stroke="${CATCOL[from.cat]}" stroke-opacity="${alt ? ".8" : ".55"}" stroke-width="1.4"${alt ? ' stroke-dasharray="5 4"' : ""}/>`;
   }
   for (const r of roots) { const p = pos[r.k]; s += `<rect x="${p.x}" y="${p.y - 15}" width="170" height="30" rx="6" fill="#1c160f" stroke="${CATCOL[r.cat]}"/><text x="${p.x + 10}" y="${p.y + 4}">${r.name}</text>`; }
-  for (const e of elites) { const p = pos[e.k]; s += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${CATCOL[e.cat]}"/><text x="${p.x + 10}" y="${p.y + 4}">${e.name}</text><text class="sm" x="${p.x + 140}" y="${p.y + 4}">${e.uiReq.map(r => r.replace(/^[^:]+: /, "")).join(" + ")}${e.altReq ? " · or " + [...new Set(e.altReq.map(r => BOX2PROF[r]).filter(x => x.cat === "magic" || x.k === "thief").map(x => x.name))].join(" + ") : ""}</text>`; }
+  for (const e of elites) { const p = pos[e.k]; s += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${CATCOL[e.cat]}"/><text x="${p.x + 10}" y="${p.y + 4}">${e.name}</text><text class="sm" x="${p.x + 140}" y="${p.y + 4}">${e.uiReq.map(r => r.replace(/^[^:]+: /, "")).join(" + ")}${e.altReq ? " · or " + [...new Set(e.altReq.map(r => BOX2PROF[r].name))].filter((x, i, a) => a.length < 3 && !(a.length > 1 && e.uiReq.some(r => BOX2PROF[r].name === x))).join(" + ") : ""}</text>`; }
   svg.innerHTML = s;
 })();
 // findings
@@ -736,7 +742,7 @@ function blockers(id, set) { // reasons this node can't be held, ignoring budget
     if (n.i >= 2 && !set.has(`p${n.p}n${n.i - 2}`)) r.push(`Requires ${nodeInfo(`p${n.p}n${n.i - 2}`).name}`);
     if (n.ks && !set.has(`p${n.p}n6`) && !set.has(`p${n.p}n7`)) r.push(`Requires ${nodeInfo(`p${n.p}n6`).name} or ${nodeInfo(`p${n.p}n7`).name}`);
   }
-  if (n.req && !profMet(n.req) && !(n.alt && profMet(n.alt))) r.push(`Profession: ${reqText(n.req)}${n.alt ? " or " + reqText(n.alt) : ""}`);
+  if (n.req && !profMet(n.req) && !(n.alt || []).some(profMet)) r.push(`Profession: ${[n.req, ...(n.alt || [])].map(reqText).join(" or ")}`);
   if (n.tier === 6) {
     const spent = costOf([...set].filter(x => !x.startsWith("cap")));
     if (spent < CR.capSpent) r.push(`${CR.capSpent} points spent in the tree (${spent} now)`);

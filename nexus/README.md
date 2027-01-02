@@ -6,8 +6,8 @@ Source of [info.grudge-studio.com/nexus](https://info.grudge-studio.com/nexus) a
 |---|---|
 | `page.html` | The page. `/*@data X*/` and the other `/*@…*/` marks are filled in by the build |
 | `data.json` | The codex data as it was before January 2027 |
-| `professions.cjs` | Thief, Invoker, Formweaver, the Smuggler rework, second ways into elite professions, ability sheets, magica recipes |
-| `skill-math.cjs` | What a skill point does. Every rate, formula and worked example on the page comes from here |
+| `professions.cjs` | Thief, Invoker, Formweaver, Starweaver, Shifter, Mystic, the Smuggler rework, what each elite needs, ability sheets, magica recipes |
+| `skill-math.cjs` | What a skill point does, on the original game's rules (hit = 66 + (accuracy - defense) / 2; speed and toughness are straight percentages; 77 and 63 skill points). Every rate, formula and worked example on the page comes from here |
 | `starters.cjs` | The 60-second comparison of the combat starters |
 | `lab.js` | The Skill math section: calculator, formula cards, modifier table |
 | `worker.js` | The Cloudflare Worker `grudge-nexus` |
@@ -25,4 +25,5 @@ Upload both files together: the page carries its own copy of the data. Visitors 
 
 The playable game still uses its own short profession table (`swgprof` in `index.html`) and the simple `skillMods()` in
 `public/legacy/game.js`. The three new professions and these formulas are not wired into it yet. `skill-math.cjs` is written
-to sit on top of `src/combat/math.ts` and uses the same armor, crit and level rules.
+to replace the thin `skillMods()` effects; weapon damage, armor and crit still come from `src/combat/math.ts`.
+The game's own table (`swgskills`) already has the original skill-point costs and unlocks; `swgprof` has the easier ones.
