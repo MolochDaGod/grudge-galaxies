@@ -488,7 +488,7 @@ let groundWorld=null,markers=null,selMarker=null,poiBins=null;
 /* ================= Three-layer terrain: base heights (real SWG samples + noise), biome regions, detail ================= */
 // Each planet is split into named biome regions by low-frequency noise. A region has a surface palette (SURF key) and a landform.
 const PLANET_BIOMES={
-  tatooine:[['desert','Dune Sea','dunes'],['badlands','Jundland Wastes','mesas'],['desert','Salt Flats','flats']],
+  tatooine:[['desert','Dune Sea','dunes'],['badlands','Jurrock Wastes','mesas'],['desert','Salt Flats','flats']],
   naboo:[['temperate','Lake Country','hills'],['grass','Veylara Plains','flats'],['forest','Highland Forest','mountains'],['swamp','Gorran Swamps','lowland']],
   corellia:[['temperate','Coastal Hills','hills'],['grass','Farmlands','flats'],['forest','Coraxi Forest','hills'],['badlands','Rocky Highlands','mountains']],
   talus:[['grass','Talvern Grasslands','flats'],['temperate','Talvern Hills','hills'],['badlands','Scarred Highlands','mesas']],
@@ -498,7 +498,7 @@ const PLANET_BIOMES={
   yavin4:[['jungle','Elder Jungle','hills'],['swamp','River Lowlands','lowland'],['forest','Highland Forest','mountains']],
   endor:[['forest','Great Forest','hills'],['grass','Forest Meadows','flats'],['temperate','Lake Highlands','mountains']],
   dathomir:[['red','Red Forest','hills'],['badlands','Singing Mountains','mountains'],['swamp','Tar Pits','lowland']],
-  mustafar:[['volcanic','Lava Plains','flats'],['volcanic','Ash Mountains','mountains']],kashyyyk:[['forest','Wroshyr Forest','hills'],['jungle','Shadowlands','lowland']]};
+  mustafar:[['volcanic','Lava Plains','flats'],['volcanic','Ash Mountains','mountains']],kashyyyk:[['forest','Deeproot Forest','hills'],['jungle','Shadowlands','lowland']]};
 function planetBiomes(w){if(w._biomes)return w._biomes;const list=(PLANET_BIOMES[w.id]||[[biomeKey(w.id),'Wilds','hills']]).map(([k,name,land],i)=>({key:k,name,land,surf:SURF[k]||SURF.temperate,i}));
   list.forEach(b=>{b.L={};for(const k of ['rock','scree','soil','grass','meadow','sand','snow','lava','water'])if(b.surf[k])b.L[k]=col(b.surf[k])});return w._biomes=list}
 const _bw=[0,0,0,0,0,0];
@@ -4249,7 +4249,7 @@ const FL={flowers:{wildflower:.7,'meadow-fescue':.5,'clover-mat':.4},steppe:{'dr
   floor:{'woodland-fern':.6,'forest-moss':.6,bracken:.35,'wood-rush':.3},jungle:{'woodland-fern':.7,bracken:.5,'broadleaf-weed':.45,'forest-moss':.3},sparse:{'dry-steppe':.15},frost:{tussock:.12,'dry-steppe':.08}};
 const UNIQUE_BIOMES={
  tatooine:[['desert','Dune Sea','dunes',{s:{sand:'#e9c891',soil:'#d4a66e',rock:'#a47a50'},d:0,t:['date-palm'],fx:['dust','none'],m:[['reptiles',5],['beasts',1],['dragons',.7]],sky:'#c9ad84'}],
-   ['badlands','Jundland Wastes','mesas',{s:{rock:'#8e5c3c',scree:'#ab744c',soil:'#bb8656',sand:'#d6aa76'},d:1,t:['joshua-tree'],m:[['orcs',5],['reptiles',2]]}],
+   ['badlands','Jurrock Wastes','mesas',{s:{rock:'#8e5c3c',scree:'#ab744c',soil:'#bb8656',sand:'#d6aa76'},d:1,t:['joshua-tree'],m:[['orcs',5],['reptiles',2]]}],
    ['desert','Salt Flats','flats',{s:{sand:'#f0e8d8',soil:'#e2d6be',rock:'#bba98f',grass:'#cbbf9f',meadow:'#d8cdb0'},d:10,f:FL.sparse,fx:['dust','none'],m:[['reptiles',3],['beasts',2]],sky:'#d8c8ac'}],
    ['desert','Espa Hollow Oasis','lowland',{s:{water:'#3a8a9a',wet:.72,grass:'#7a9a48',meadow:'#a4ae60',sand:'#e0c48c'},t:['date-palm','coconut-palm'],f:FL.steppe}]],
  naboo:[['temperate','Lake Country','hills',{s:{grass:'#4e8b3b',meadow:'#8cba5c',water:'#3a7cab',wet:.74},t:['european-beech','silver-birch','field-oak'],f:FL.flowers,fx:['pollen','firefly'],sky:'#88b4dc'}],
@@ -4284,9 +4284,9 @@ const UNIQUE_BIOMES={
    ['swamp','Tar Pits','lowland',{s:{water:'#1b1511',grass:'#3b3121',meadow:'#4a3a28'},d:5,t:['mangrove'],f:FL.marsh,tint:[.7,.7,.6],fx:['spores','spores']}]],
  mustafar:[['volcanic','Lava Plains','flats',{d:5,fx:['ember','ember'],sky:'#5a3428'}],['volcanic','Ash Mountains','mountains',{s:{rock:'#2f2b29',scree:'#4b4541',sand:'#6b6561'},d:8,fx:['ash','ash']}],
    ['volcanic','Obsidian Shelf','flats',{s:{sand:'#151519',rock:'#232329',soil:'#1d1d22'},d:4,fx:['ember','ember']}]],
- kashyyyk:[['forest','Wroshyr Forest','hills',{s:{grass:'#2b5b29'},d:7,t:['banyan','kapok-ceiba'],ts:2.3,f:FL.floor,fx:['spores','firefly'],sky:'#7a9a7c'}],
+ kashyyyk:[['forest','Deeproot Forest','hills',{s:{grass:'#2b5b29'},d:7,t:['banyan','kapok-ceiba'],ts:2.3,f:FL.floor,fx:['spores','firefly'],sky:'#7a9a7c'}],
    ['jungle','Shadowlands','lowland',{s:{grass:'#1f3b21',meadow:'#2e4a2c'},d:3,t:['banyan','tree-fern'],ts:1.6,f:FL.jungle,tint:[.7,.85,.75],fx:['spores','spores'],m:[['spiders',4],['beasts',2],['trolls',1]]}],
-   ['tropical','Kachirho Coast','flats',{s:{sand:'#d9c99b'},t:['coconut-palm','tree-fern'],f:FL.jungle}]],
+   ['tropical','Tidewood Coast','flats',{s:{sand:'#d9c99b'},t:['coconut-palm','tree-fern'],f:FL.jungle}]],
  hoth:[['ice','Ice Plains','flats',{d:4,f:FL.frost,fx:['snow','snow'],m:[['beasts',3],['trolls',2]],sky:'#cfdce8'}],['ice','Glacier Peaks','mountains',{d:1,fx:['snow','snow'],m:[['trolls',3],['golems',1]]}],
    ['ice','Frost Caves','hills',{s:{rock:'#7a8a98',snow:'#e8f2fa'},d:5,f:FL.frost,fx:['snow','snow']}]],
  ethereal_falls:[['ethereal','Ethereal Falls','mountains',{d:6,t:['rainbow-eucalyptus','silver-birch'],fx:['motes','firefly'],sky:'#b0a0e0'}],['ethereal','Prism Meadows','flats',{t:['rainbow-eucalyptus'],f:{...FL.flowers,wildflower:1},tint:[.85,.65,1.2],fx:['motes','firefly']}],

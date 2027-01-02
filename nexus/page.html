@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grudge Galaxies · Canon Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#0b0907;--panel:#15110c;--panel2:#1c160f;--line:#3a2e20;--fg:#efe4cf;--muted:#a8977a;--gold:#e8c46a;--accent:#f2b04a;
+--combat:#e0625a;--crafting:#e0a54a;--social:#c39be0;--science:#7ee08a;--outdoors:#9cc96b;--magic:#22d3ee;
+--title:"Cinzel",Georgia,serif;--display:"Saira Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a1e10 0,var(--bg) 55%) fixed;color:var(--fg);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1320px;margin:0 auto;gap:28px;padding:24px}
+nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+nav.toc b{display:block;font:700 16px var(--title);color:var(--gold);margin-bottom:8px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:14px}
+nav.toc a:hover{color:var(--fg);background:rgba(232,196,106,.08)}
+header.hero{padding:28px 0 8px}
+.eyebrow{font:500 11.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(40px,6vw,72px)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;margin:6px 0 10px;color:#f3ead7;text-shadow:0 0 40px rgba(242,176,74,.3)}h1 span{color:var(--accent)}
+.lead{max-width:70ch;color:#d6c9b0;font-size:16.5px}
+section{margin:40px 0}
+h2{font:700 26px var(--title);color:var(--gold);margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font:600 17px var(--title);color:var(--gold);margin:22px 0 8px}
+p{max-width:78ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;border-top:3px solid var(--c,var(--line));min-width:0}
+.card h4{margin:0;font:700 20px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--c,var(--fg))}
+.card .sub{font:12px var(--mono);color:var(--muted)}
+.card p{font-size:14px;margin:8px 0;color:#ddd0b6}
+.card q{display:block;font-style:italic;color:var(--gold);font-size:14px;margin-top:6px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:13.5px}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{font:11.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#d6c9b0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2)}
+td.num{font-family:var(--mono);text-align:right}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.tblwrap table{margin:0}
+@media(max-width:640px){#puOut .box,#puOut .box thead,#puOut .box tbody{display:block}#puOut .box tr{display:grid;grid-template-columns:1fr 46px 62px 74px}#puOut .box th,#puOut .box td{border:0;padding:8px 6px;min-width:0}#puOut .box tr{border-bottom:1px solid var(--line)}#puOut .box td:last-child{grid-column:1/-1;padding-top:0}#puOut .box th:last-child{display:none}#puOut .box th{font-size:10px;letter-spacing:0}}
+kbd{font:600 12px var(--mono);background:#2a2015;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;color:var(--gold)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tools input{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--fg);font:inherit}
+.tools button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--muted);font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a1206}
+.prof{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--panel);padding:12px 14px}
+.prof header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prof h4{margin:0;font:700 21px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.tag{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);border-radius:3px;padding:0 6px}
+.tag.start{border-color:var(--gold);color:var(--gold)}
+.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.br{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}.br b{display:block;font-weight:600}.br small{font:11px var(--mono);color:var(--muted)}
+.req{font-size:13px;color:var(--muted);margin-top:8px}.grants{font-size:13px;margin-top:6px;color:#d6c9b0}
+.tree{font:13px var(--mono);color:var(--muted);margin-top:6px}
+.note{border-left:3px solid var(--gold);background:rgba(232,196,106,.06);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;max-width:none}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1a1206;font:700 13px var(--mono)}
+.steps b{color:var(--gold)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding:18px 0 40px;margin-top:40px}
+
+.pu-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin:10px 0}
+.pu-head h3{margin:0;font-size:22px}.stat{font:12.5px var(--mono);color:var(--muted)}.stat b{color:var(--fg);font-weight:500}
+.box td{font-size:13.5px}.box td.num{white-space:nowrap}.box td.n{white-space:nowrap;font-weight:600}.box .ab{color:#ffd99a}.box .pk{color:#bfe4ff}.box .em{color:#e08a7a;font-style:italic}
+.box tr.brh td{background:var(--panel2);font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.tier{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;font:700 13px var(--mono);color:#1a1206}
+.tS{background:#e0625a}.tA{background:#f2b04a}.tB{background:#9cc96b}.tC{background:#5fc4e8}.tD{background:#a99be0}
+.find{display:grid;gap:8px;padding:0;list-style:none}.find li{border:1px solid var(--line);border-left:4px solid var(--c,var(--gold));border-radius:8px;background:var(--panel);padding:10px 14px;font-size:14px}
+.find li b{color:var(--c,var(--gold))}
+.graphwrap{overflow-x:auto}svg#graph{display:block;width:100%;min-width:820px;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+svg#graph text{font:12px var(--body);fill:#efe4cf}svg#graph .sm{font:10px var(--mono);fill:#a8977a}
+th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
+.down{color:#9cc96b}.up{color:#e0625a}
+
+.ct-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.ct-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ct-pts{text-align:right}.ct-pts b{font:700 34px var(--display);color:var(--gold);display:block;line-height:1}.ct-pts small{font:11.5px var(--mono);color:var(--muted)}
+#ctTabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#140e08}
+.ct-core,.ct-caps{display:flex;justify-content:center;gap:10px;align-items:center;margin:6px 0}
+.ct-caps{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}.ct-caps em,.ct-row em{font:600 10px var(--mono);color:var(--muted);font-style:normal;letter-spacing:.08em}
+.ct-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ct-path{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px}
+.ct-path h4{margin:0 0 6px;font:700 17px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}.ct-path h4 small{display:block;font:11px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.ct-row{display:grid;grid-template-columns:20px 1fr 1fr;gap:5px;align-items:stretch;margin-bottom:5px}.ct-row.ks{grid-template-columns:20px 1fr}
+.nd{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:7px;background:#120e0a;color:var(--muted);padding:6px 8px;cursor:pointer;font:600 11.5px var(--body);min-width:0}
+.nd span{line-height:1.2;overflow-wrap:normal;hyphens:auto}.nd small{font:10px var(--mono);font-weight:400;opacity:.8}
+.nd.ok{color:var(--fg);border-color:#8a6a3a}.nd.ok:hover{border-color:var(--gold)}.nd.poor{color:#bba98a;border-style:dashed}
+.nd.on{background:color-mix(in srgb,var(--gold) 22%,#120e0a);border-color:var(--gold);color:#fff4d6}
+.nd.lock{opacity:.5}.nd.ks{border-width:2px}.nd.cap{min-width:220px;border-width:2px}.nd.cap.on{background:color-mix(in srgb,#e0625a 30%,#120e0a);border-color:#e0625a}
+.nd.foc{outline:2px solid #bfe4ff;outline-offset:1px}
+.ct-side{position:sticky;top:16px}.ct-info{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;min-height:170px}
+.ct-info h4{margin:2px 0 6px;font:700 20px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}.ct-info p{font-size:14px;margin:6px 0}
+.ct-need{margin:6px 0 0;padding-left:18px;font-size:13px;color:#e08a7a}.ct-okmsg{color:#9cc96b;font-size:13px}
+.ct-prof{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:4px 0}.ct-prof select,.ct-prof input{background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:4px 6px;font:12px var(--body);max-width:160px}.ct-prof input{width:64px}
+@media (max-width:1000px){.ct-wrap{grid-template-columns:minmax(0,1fr)}.ct-side{position:static}.ct-paths{grid-template-columns:minmax(0,1fr)}.ct-caps{flex-wrap:wrap}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;max-height:none}.branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.card,.prof,.br,.lab,.lab .out,.steps li,.note,.fx code,table,th,td{background:#fff!important;color:#000!important}.pk,.ab,.eg,.note,h1,h2,h3{color:#000!important}nav.toc,.tools{display:none}.wrap{display:block}body{background:#fff;color:#000}}
+.pk small{color:var(--muted);font:11.5px var(--mono);white-space:nowrap}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:12px;margin:12px 0}
+.fx .card h4{margin-bottom:4px}.fx code{display:block;font:13px/1.55 var(--mono);color:#ffd99a;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
+.fx p{margin:6px 0 0;font-size:14px}.fx .eg{color:#bfe4ff}
+#fxHide,#fxFold{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}#smRules{margin-bottom:12px}
+.lab{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;margin:12px 0}
+.lab .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px}
+.lab label{display:block;font:12px var(--mono);color:var(--muted)}.lab label b{color:var(--fg);font-weight:500}
+.lab select,.lab input[type=number]{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--fg);padding:7px 9px;font:14px var(--body);margin-top:4px}
+.lab input[type=range]{width:100%;accent-color:var(--accent);margin-top:10px}
+.lab .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px;margin-top:14px}
+.lab .out{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:10px 12px}
+.lab .out h4{margin:0 0 8px;color:var(--c);font:700 18px var(--display);letter-spacing:.05em;text-transform:uppercase}
+.lab .ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.lab dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;font-size:14px}.lab dt{color:var(--muted)}.lab dd{margin:0;font:500 14px var(--mono);text-align:right}
+.src{font:600 11px var(--mono);border-radius:3px;padding:1px 6px;border:1px solid currentColor}.src.Omni{color:#22d3ee}.src.Omen{color:#ff8a7e}.src.Body{color:#e8c46a}.src.Craft{color:#e0a54a}
+.sheet td{font-size:13.5px}.sheet td.num{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <b>Codex</b>
+  <a href="#overview">Overview</a>
+  <a href="#factions">Factions</a>
+  <a href="#characters">Characters</a>
+  <a href="#classes">Classes</a>
+  <a href="#attributes">Attributes &amp; pools</a>
+  <a href="#professions">Professions</a>
+  <a href="#progression">Skill progression</a>
+  <a href="#skillmath">Skill math</a>
+  <a href="#unlocks">Profession unlocks</a>
+  <a href="#connections">Connections</a>
+  <a href="#balance">Balance review</a>
+  <a href="#gear">Gear &amp; armor sets</a>
+  <a href="#worlds">Worlds</a>
+  <a href="#lore">Lore &amp; ancient sites</a>
+  <a href="#resources">Resources</a>
+  <a href="#gameplay">Gameplay systems</a>
+  <a href="#town">Town &amp; NPC services</a>
+  <a href="#onboarding">Tutorial &amp; First Steps</a>
+  <a href="#controls">Controls</a>
+  <a href="#animations">Animations</a>
+  <a href="#bestiary">Creatures</a>
+</nav>
+<main>
+<header class="hero">
+  <div class="eyebrow">Grudge Studio · Canon Codex</div>
+  <h1>Grudge <span>Galaxies</span></h1>
+  <p class="lead">A sandbox MMO across the worlds of a galaxy. Three factions and eight classes fight, craft, trade and entertain on a dozen planets, where skill comes from use: every profession is a tree of skill boxes you earn with experience and buy from trainers. Beneath it all lie the Ancient Machines, where the Omni parted itself and the first Eldi walked out.</p>
+</header>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>The game zooms from the <b>galaxy</b> to a <b>planet</b> to the <b>ground</b>. On the ground you can view the world from overhead, free-roam the camera, or <b>Play</b> as your Warlord in third person. A character is modular, with a faction, a class, that class's starting professions and a starting city; gear comes in tiers 1 to 8.</p>
+  <div class="grid">
+    <div class="card" style="--c:var(--accent)"><h4>Sandbox</h4><p>No fixed path. Combat, crafting, science, the outdoors and social play are all full careers, and you can mix professions.</p></div>
+    <div class="card" style="--c:var(--crafting)"><h4>Player economy</h4><p>Resources are surveyed and harvested per planet, each with its own quality stats. Crafters turn them into the gear everyone else wears.</p></div>
+    <div class="card" style="--c:var(--combat)"><h4>Faction war</h4><p>The Crusade, the Legion and the Fabled contest the galaxy. Standing and ranks are tracked per faction.</p></div>
+    <div class="card" style="--c:var(--social)"><h4>Living cities</h4><p>Mission terminals, trainers, merchants, the hospital, the cantina and the auction house give every city a role.</p></div>
+  </div>
+</section>
+
+<section id="factions">
+  <h2>Factions</h2>
+  <div class="grid" id="factionGrid"></div>
+</section>
+
+<section id="characters">
+  <h2>Characters</h2>
+  <p>Nexus characters are modular. There are no races: build the look from parts, then choose a faction and a class. The class sets your starting professions.</p>
+</section>
+
+<section id="classes">
+  <h2>Classes</h2>
+  <p>Eight classes, each with a 30-node tree: one core node, three paths of nine nodes, and two capstones. You earn class points by learning professions, so your class grows out of what you actually do in the world.</p>
+  <div class="grid" id="classGrid"></div>
+  <h3>How class points work</h3>
+  <div class="tblwrap"><table><thead><tr><th>You learn</th><th class="num">Class points</th></tr></thead><tbody>
+    <tr><td>A profession's Novice box</td><td class="num">+1</td></tr>
+    <tr><td>Every 4 boxes in that profession</td><td class="num">+1 (up to +4)</td></tr>
+    <tr><td>Mastering the profession</td><td class="num">+2</td></tr>
+    <tr><td><b>One fully mastered profession</b></td><td class="num"><b>7</b></td></tr>
+    <tr><td><b>Character cap</b></td><td class="num"><b>25</b></td></tr>
+  </tbody></table></div>
+  <h3>Tree rules</h3>
+  <div class="tblwrap"><table><thead><tr><th>Node</th><th class="num">Count</th><th class="num">Cost</th><th>To unlock</th></tr></thead><tbody>
+    <tr><td>Core</td><td class="num">1</td><td class="num">1</td><td>Always first; every other node needs it.</td></tr>
+    <tr><td>Tier 1</td><td class="num">2 per path</td><td class="num">1</td><td>Core.</td></tr>
+    <tr><td>Tier 2</td><td class="num">2 per path</td><td class="num">1</td><td>The tier-1 node above it, and 1 point in tier 1 of that path.</td></tr>
+    <tr><td>Tier 3</td><td class="num">2 per path</td><td class="num">2</td><td>The tier-2 node above it, and 3 points in tiers 1–2.</td></tr>
+    <tr><td>Tier 4</td><td class="num">2 per path</td><td class="num">2</td><td>The tier-3 node above it, and 6 points in tiers 1–3.</td></tr>
+    <tr><td>Keystone</td><td class="num">1 per path</td><td class="num">3</td><td>Either tier-4 node, 10 points in the path, and a profession Novice.</td></tr>
+    <tr><td>Capstone</td><td class="num">2, choose one</td><td class="num">4</td><td>18 points in the tree, a keystone from one of its two paths, and a mastered profession. Taking one locks the other.</td></tr>
+  </tbody></table></div>
+  <p class="note">The whole tree costs 54 points and the cap is 25, so nobody gets everything. A typical end-game build is one finished path with its keystone, a capstone, and a few points dipped into a second path; or two keystones and no capstone.</p>
+  <h3>Tree planner</h3>
+  <div class="tools" id="ctTabs" role="group" aria-label="Choose a class"></div>
+  <div class="ct-wrap">
+    <div>
+      <div id="ctHead" class="ct-head"></div>
+      <div id="ctGrid"></div>
+      <p id="ctSum" class="stat" style="margin-top:10px"></p>
+    </div>
+    <aside class="ct-side">
+      <div id="ctInfo" class="ct-info"></div>
+      <h4 style="margin:14px 0 6px;font:600 15px var(--title);color:var(--gold)">Your professions</h4>
+      <div id="ctProfs"></div>
+      <div class="tools" style="margin-top:8px"><button id="ctMax">Try 25 points</button><button id="ctReset">Clear tree</button></div>
+    </aside>
+  </div>
+</section>
+
+<section id="attributes">
+  <h2>Attributes &amp; pools</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Attribute</th><th>What it drives</th></tr></thead>
+    <tbody>
+      <tr><td>Strength</td><td>Melee damage; heavy weapons. Main stat for Vanguard and Reaver.</td></tr>
+      <tr><td>Vitality</td><td>Health and toughness. Metal (plate) gear leans Vitality.</td></tr>
+      <tr><td>Endurance</td><td>Staying power and stamina.</td></tr>
+      <tr><td>Dexterity</td><td>Ranged damage and critical hits. Gunwarden, Shadowblade, Machinist.</td></tr>
+      <tr><td>Agility</td><td>Dodge and critical damage; harder to hit.</td></tr>
+      <tr><td>Intellect</td><td>Spell power. Leywright's main stat.</td></tr>
+      <tr><td>Wisdom</td><td>Healing and nature magic; Heal Damage scales with Wisdom. Lifebinder and Wildheart.</td></tr>
+      <tr><td>Tactics</td><td>Combat discipline and group play.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Health, Action, Mind</h3>
+  <p>Characters have three pools on the HUD: <b>Health</b> (red), <b>Action</b> (gold; heavy blows and physical abilities spend it) and <b>Mind</b> (blue; spells and mental effort). Doctors, entertainers and food buff these pools; wounds and battle fatigue wear them down.</p>
+</section>
+
+<section id="professions">
+  <h2>Professions</h2>
+  <p>There are <b id="profCount"></b> professions in six categories. Nine are <b>starting professions</b> anyone can pick at creation; the rest are elite professions unlocked by reaching boxes in other trees. Some elite professions have a second way in. A few professions are on no list, and no trainer teaches them.</p>
+  <h3>The three newest starters</h3>
+  <div class="grid" id="newStarters" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))"></div>
+  <h3>All professions</h3>
+  <div class="tools" role="group" aria-label="Filter professions">
+    <input id="profSearch" type="search" aria-label="Search professions" placeholder="Search professions, branches or requirements">
+    <button data-cat="all" aria-pressed="true">All</button>
+    <button data-cat="start" aria-pressed="false">Starting</button>
+    <button data-cat="combat" aria-pressed="false">Combat</button>
+    <button data-cat="magic" aria-pressed="false">Magic</button>
+    <button data-cat="crafting" aria-pressed="false">Crafting</button>
+    <button data-cat="science" aria-pressed="false">Science</button>
+    <button data-cat="outdoors" aria-pressed="false">Outdoors</button>
+    <button data-cat="social" aria-pressed="false">Social</button>
+  </div>
+  <div class="grid" id="profGrid" style="grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))"></div>
+</section>
+
+<section id="progression">
+  <h2>Skill progression</h2>
+  <p>Every profession is <b>18 boxes</b>: a <b>Novice</b> box, four branches of four boxes each, and a <b>Master</b> box that needs all four branch tops. You have <b>250 skill points</b> to spend on boxes, and you can give a box up at any time to get its points back. You earn experience in a pool (combat, medical, crafting, dance and so on) by doing the work, then spend the experience and credits at a trainer to buy the next box. Each box grants abilities, skill modifiers and sometimes schematics.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Box</th><th class="num">Skill points (starting)</th><th class="num">Skill points (elite)</th><th class="num">Credits (starting)</th><th class="num">Credits (elite)</th></tr></thead>
+    <tbody>
+      <tr><td>Novice</td><td class="num">15</td><td class="num">6</td><td class="num">100</td><td class="num">5,000</td></tr>
+      <tr><td>Box I of a branch</td><td class="num">2</td><td class="num">5</td><td class="num">1,000</td><td class="num">6,000</td></tr>
+      <tr><td>Box II</td><td class="num">3</td><td class="num">4</td><td class="num">2,000</td><td class="num">7,000</td></tr>
+      <tr><td>Box III</td><td class="num">4</td><td class="num">3</td><td class="num">3,000</td><td class="num">8,000</td></tr>
+      <tr><td>Box IV</td><td class="num">5</td><td class="num">2</td><td class="num">4,000</td><td class="num">9,000</td></tr>
+      <tr><td>Master</td><td class="num">6</td><td class="num">1</td><td class="num">5,000</td><td class="num">10,000</td></tr>
+      <tr><td><b>All 18 boxes</b></td><td class="num"><b>77</b></td><td class="num"><b>63</b></td><td class="num"><b>45,100</b></td><td class="num"><b>135,000</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">These are full prices. A profession's <a href="#balance">tier</a> can lower its credits and XP, never its skill points: Artisan is tier C and pays 45%. Experience costs grow with each box and differ per tree. Examples: Medic Injury Treatment 1 needs 1,000 medical XP and box 4 needs 15,000. Pistoleer boxes need 175,000 to 450,000 pistol XP. Novice boxes for starting professions are free of XP.</p>
+  <h3>Notable unlocks</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Box</th><th>Grants</th></tr></thead>
+    <tbody>
+      <tr><td>Artisan Novice</td><td>Survey and sample resources; +20 surveying, assembly and experimentation</td></tr>
+      <tr><td>Medic Novice</td><td>Heal Damage, Heal Wound, Tend Wound/Damage, Diagnose, Medical Forage</td></tr>
+      <tr><td>Scout Novice</td><td>Harvest Corpse; trapping, camp and creature knowledge</td></tr>
+      <tr><td>Brawler Novice</td><td>Lunges for every melee style, Taunt, Warcry, Intimidate, Berserk</td></tr>
+      <tr><td>Marksman Novice</td><td>Point Blank shots, Overcharge Shot; starter rifle, pistol and carbine</td></tr>
+      <tr><td>Entertainer Novice</td><td>Dance, music and image design; flourishes; healing through performance</td></tr>
+      <tr><td>Thief Novice</td><td>Fade into invisibility, pick locks and pockets, Quick Hack doors and terminals; starter knife and pistol</td></tr>
+      <tr><td>Thief Smuggling 1</td><td>Hotwire locked vehicles, loaders and work bots</td></tr>
+      <tr><td>Invoker Novice</td><td>Omni Spark and Omen Dart, one from each source; starter staff and orb</td></tr>
+      <tr><td>Formweaver Novice</td><td>Stone Form and Wind Form, Knit to heal, Thread Lash to fight</td></tr>
+      <tr><td>Thief Smuggling 2 · Invoker Reliquary 1 · Formweaver Shaping 1</td><td>Craft low-level magica: vials, charms, sigils</td></tr>
+      <tr><td>Politician Novice</td><td>Place a city hall, manage taxes, grant zoning rights. Politician costs no skill points</td></tr>
+      <tr><td>Politician Civic 1</td><td>Install mission terminals in a player city</td></tr>
+      <tr><td>Doctor Master · Combat Medic Master</td><td>Place a hospital</td></tr>
+      <tr><td>Chef Master · Dancer Master · Musician Master</td><td>Place a cantina (dancer and musician masters also a theater)</td></tr>
+      <tr><td>Merchant Sales 4</td><td>Place a merchant tent; vendor limits rise through Merchant</td></tr>
+      <tr><td>Creature Handler Support 4</td><td>Train mounts</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+
+<section id="skillmath">
+  <h2>Skill math</h2>
+  <p>Every <b>+</b> in a box is a skill point. Points with the same name add up across all your professions, so a Brawler's +10 one-hand accuracy and a Thief's +10 are worth +20. This section says what a point buys.</p>
+  <h3>Three rules</h3>
+  <ol class="steps" id="smRules"></ol>
+  <p class="note">A mastered starter brings a weapon to about 55 accuracy and 30 speed. The elite above it takes that to 130–210 accuracy and 80–120 speed. Food, gear and buffs count toward the same total.</p>
+
+  <h3>Try it</h3>
+  <div class="lab">
+    <div class="top">
+      <label>Character<select id="labWho"></select></label>
+      <label>Enemy or lock: <b id="labTierT"></b><input type="range" id="labTier" min="1" max="8" value="3"></label>
+      <label>Casting from<select id="labSrc"><option>Omni</option><option>Omen</option></select></label>
+      <label>Resource quality: <b id="labResT"></b><input type="range" id="labRes" min="100" max="1000" step="10" value="850"></label>
+    </div>
+    <div class="outs" id="labOuts"></div>
+    <p class="note" style="margin-bottom:0">Pick a character to load its points, then change any number. Same gear and attributes for everyone: tier 3 Good weapon, 120 power.</p>
+  </div>
+
+  <h3>Fighting and effects</h3>
+  <div class="fx" id="fxFight"></div>
+
+  <h3>Casting: the Omni and the Omen</h3>
+  <p>The <b style="color:#22d3ee">Omni</b> is the All: the one that everything came from. The <b style="color:#ff8a7e">Omen</b> are its fractions: lost, empowered, and fueled by hunger for the Omni. A caster draws small magica from both, in any mix, and there is nothing to balance. Omni spells protect you. Omen spells hit harder and wear on you.</p>
+  <div class="tblwrap"><table><thead><tr><th>Source</th><th>What you gain</th><th>What it costs</th></tr></thead><tbody id="smSources"></tbody></table></div>
+  <div class="fx" id="fxCast"></div>
+
+  <h3>Folding, forms and magica gear</h3>
+  <p>A Starweaver's fold lands a little off until the skill reaches 100. Nobody is moved against their will except by Trade Places and Misplace, which can be resisted. Nothing lands inside a wall, a locked room or another player's home.</p>
+  <div class="fx" id="fxFold"></div>
+
+  <h3>Hiding, locks and smuggling</h3>
+  <div class="fx" id="fxHide"></div>
+
+  <h3>Crafting</h3>
+  <div class="fx" id="fxCraft"></div>
+  <h4>Magica you can craft</h4>
+  <p>Thieves make the simplest pieces, Invokers store spells, Formweavers sew and shape, and Mystics make weapons and armor. Anyone can use them. Rare materials come from ancient sites, and a site's source goes into the item.</p>
+  <div class="tblwrap"><table><thead><tr><th>Item</th><th>Taught by</th><th>Ingredients</th><th>Resource stats that count</th><th>Effect</th></tr></thead><tbody id="recipeRows"></tbody></table></div>
+
+  <h3>How the combat starters compare</h3>
+  <p>One minute against a tier 3 enemy, every profession mastered, same gear and attributes. Brawler and Marksman use abilities the game already has. The goal is that no starter is the only right answer: everyone lands close together, and range, shields, healing or hiding make up the rest.</p>
+  <div class="tblwrap"><table><thead><tr><th>Master</th><th>Fighting with</th><th class="num">Damage a second</th><th class="num">Shielding a second</th><th>In exchange</th></tr></thead><tbody id="smStart"></tbody></table></div>
+  <p class="note">Ability damage has a budget: one weapon hit, +20% per second of cooldown up to 6 s, then +12.5% a second up to 30 s, +50% per second of casting. Power Strike (6 s, 220%) and Headshot (14 s, 320%) sit exactly on that line. Range, areas and effects are paid for by staying under it.</p>
+
+  <h3>Every modifier</h3>
+  <div class="tools"><input id="modSearch" type="search" placeholder="Search a modifier or a profession" aria-label="Search modifiers"></div>
+  <div class="tblwrap"><table><thead><tr><th>Modifier</th><th>What a point does</th><th>Who gives it, and how much in total</th></tr></thead><tbody id="modRows"></tbody></table></div>
+</section>
+
+<section id="unlocks">
+  <h2>Profession unlocks</h2>
+  <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">skill bonuses</span> (what a point of each does is in <a href="#skillmath">Skill math</a>) and weapon certifications. Credits and XP are after the profession's <a href="#balance">tier price</a>.</p>
+  <div class="tools"><select id="puSel" aria-label="Profession" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
+  <div id="puOut"></div>
+</section>
+
+<section id="connections">
+  <h2>Connections</h2>
+  <p>Starting professions feed the elite ones. Each line is a requirement: a finished branch (box IV), or a whole Master. Hybrids need two professions. Meet all of them and the elite profession's trainer will teach you. Dashed lines are a second way in: meet either set.</p>
+  <div class="graphwrap" tabindex="0" role="region" aria-label="Profession requirement graph, scrolls sideways on small screens"><svg id="graph" role="img" aria-label="Profession requirement graph"></svg></div>
+  <h3>Feeder boxes</h3>
+  <div class="tblwrap"><table><thead><tr><th>Box</th><th>Opens</th></tr></thead><tbody id="feedRows"></tbody></table></div>
+  <h3>Class affinities</h3>
+  <p>Professions are open to every class. These are the ones that feed each class's keystones and capstones.</p>
+  <div class="tblwrap"><table><thead><tr><th>Class</th><th>Starts with</th><th>Professions that power it</th></tr></thead><tbody id="affRows"></tbody></table></div>
+  <h3>Hooks into the world</h3>
+  <div class="tblwrap"><table><thead><tr><th>Profession</th><th>Where it shows up in play</th></tr></thead><tbody>
+    <tr><td>Doctor</td><td>Medical Enhancement buffs, the same Health / Action / Mind enhancements Dr. Ama Seluun sells at the hospital. Master Doctor can place a hospital.</td></tr>
+    <tr><td>Dancer · Musician · Entertainer</td><td>Performing heals wounds and battle fatigue and leaves listeners Inspired, as Lyrra Vel and Tomo Brask do in the cantina. Masters can place a cantina or theater.</td></tr>
+    <tr><td>Politician</td><td>Founds player cities: city hall, taxes, zoning, mission terminals, banks, shuttleports, cloning, gardens, city specializations.</td></tr>
+    <tr><td>Merchant · Artisan Business</td><td>Vendors, fees and premium listings: the player side of the Auction House.</td></tr>
+    <tr><td>Artisan Surveying</td><td>The survey device (U), sampling, harvesters.</td></tr>
+    <tr><td>Scout · Ranger</td><td>Corpse harvesting (meat, hide, bone), camps, area tracking of creatures and players.</td></tr>
+    <tr><td>Creature Handler</td><td>Taming, pets and mount training.</td></tr>
+    <tr><td>Bounty Hunter</td><td>Seeker bots and bounty missions from the mission terminals.</td></tr>
+    <tr><td>Thief · Smuggler</td><td>Locked crates and terminals, parked vehicles and work bots to hotwire, patrol scans at city gates and starports, contraband runs, fences. Thieves and Smugglers bring cargo in; Bounty Hunters come after them.</td></tr>
+    <tr><td>Starweaver</td><td>Gets a group past a canyon, a wall or a blockade, brings ships down where there is no pad, and stops anyone else from leaving.</td></tr>
+    <tr><td>Shifter</td><td>Scouts camps from inside, walks through faction gates with a borrowed face, and travels without a mount.</td></tr>
+    <tr><td>Mystic</td><td>Buys rare materials from everyone who visits ancient sites. Every caster, and every fighter who wants a source in their weapon, needs one.</td></tr>
+    <tr><td>Invoker</td><td>Ancient sites belong to the Omni, the Omen or the Machine, and that source is 10% stronger there. Read the Signs finds hidden sites and the next world event.</td></tr>
+    <tr><td>Formweaver</td><td>Skybridges and panes change where a group can go. Masks open camps and towns that would attack you. Recut moves bonuses on gear for crafters and customers.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="balance">
+  <h2>Balance review</h2>
+  <p>Each box was scored for what it actually grants in the skill table, then each profession's total was compared with what it costs to master. The goal: professions that give less should cost less per box, so players can afford broader, more unusual hybrid builds instead of everyone mastering the same strong trees.</p>
+  <h3>Changes applied</h3>
+  <ul class="find" id="findings"></ul>
+  <h3>Value versus cost</h3>
+  <p class="note">Scoring: each ability 3, a damage-mitigation passive 4, placing a structure 6, songs, dances, instruments and fees 1.5, weapon certifications 1.5 each. Combat perks count their value ÷ 10, crafting and utility perks ÷ 15, cosmetic perks × 0.3, vendor slots ÷ 250. Internal "difficulty" values are ignored. Crafting schematics are not in the skill table, so crafting professions score low partly because their boxes are empty there.</p>
+  <div class="tblwrap"><table id="balTable"><thead><tr>
+    <th class="sort" data-k="name">Profession</th><th class="sort" data-k="tier">Tier</th><th class="sort num" data-k="val">Value</th><th class="sort num" data-k="abilities">Abilities</th><th class="sort num" data-k="empty">Empty boxes</th>
+    <th class="sort num" data-k="cr">Credits</th><th class="sort num" data-k="xp">XP</th><th class="sort num" data-k="ptsNew">Skill points</th></tr></thead><tbody></tbody></table></div>
+  <h3>Pricing tiers</h3>
+  <div class="tblwrap"><table><thead><tr><th>Tier</th><th>Value to master</th><th class="num">Credit &amp; XP multiplier</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><span class="tier tS">S</span></td><td>140+</td><td class="num">×1.00</td><td>Core power trees; full price.</td></tr>
+    <tr><td><span class="tier tA">A</span></td><td>90 – 140</td><td class="num">×0.85</td><td>Strong specialists.</td></tr>
+    <tr><td><span class="tier tB">B</span></td><td>55 – 90</td><td class="num">×0.65</td><td>Support and hybrid trees.</td></tr>
+    <tr><td><span class="tier tC">C</span></td><td>25 – 55</td><td class="num">×0.45</td><td>Feeders and utility; cheap so everyone can dip in.</td></tr>
+    <tr><td><span class="tier tD">D</span></td><td>under 25</td><td class="num">×0.30</td><td>Cosmetic or currently empty trees; fill them, then move to C.</td></tr>
+  </tbody></table></div>
+  <p>Tiers set credits and XP only. Skill points are the same for every profession: 77 for a starter, 63 for an elite. The one exception is Politician, which costs none. Credits are first normalised to one ladder (starting 100 / 1,000–4,000 / 5,000; elite 5,000 / 6,000–9,000 / 10,000), then multiplied.</p>
+  <h3>Skill point budget</h3>
+  <p>Every character has <b>250 skill points</b>. One starter and one elite above it cost 140, which leaves 110 for another path. Three full professions fit; four don't.</p>
+  <div class="tblwrap"><table><thead><tr><th>Example build</th><th>Professions</th><th class="num">Points</th><th class="num">Credits</th><th class="num">XP</th></tr></thead><tbody id="buildRows"></tbody></table></div>
+</section>
+
+<section id="gear">
+  <h2>Gear &amp; armor sets</h2>
+  <p>Gear runs from <b>tier 1 to tier 8</b>; tier 5 and up shows purple, tier 7 and up gold. Every item has a quality score that crafting raises. Armor comes in three materials plus an off-hand gem, and every piece belongs to a set.</p>
+  <div class="grid">
+    <div class="card" style="--c:#8fb4ff"><h4>Cloth</h4><p>High mana, low defense. Casters: Leywright, Lifebinder.</p></div>
+    <div class="card" style="--c:#c9a26b"><h4>Leather</h4><p>Balanced health, crit and evasion. Gunwarden, Shadowblade, Wildheart, Lifebinder, Machinist.</p></div>
+    <div class="card" style="--c:#b8c2cc"><h4>Metal (plate &amp; mail)</h4><p>Highest health, block and defense. Vanguard, Reaver; mail for Gunwarden and Machinist.</p></div>
+    <div class="card" style="--c:#c39be0"><h4>Gem (off-hand)</h4><p>Mana and crit for casters, with a set-linked proc.</p></div>
+  </div>
+  <p>Gear slots: Helm, Shoulder, Chest, Hands, Feet, Legs, Ring, Necklace, Relic, Off-hand, Main hand.</p>
+  <h3>Armor sets</h3>
+  <div class="tblwrap"><table id="setTable">
+    <thead><tr><th>Set</th><th>Material</th><th>Passive</th><th>Effect</th><th>Proc</th><th>Set bonus</th><th>Attr</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note">Dusksinger and Emberclad are listed as armor sets in the game data; their piece details come from the Grudge ObjectStore API and aren't summarized here.</p>
+</section>
+
+<section id="worlds">
+  <h2>Worlds</h2>
+  <p>Thirteen worlds make up the galaxy. Each has its own regions, towns, resource spawns and ancient sites.</p>
+  <div class="grid" id="worldGrid"></div>
+  <h3>Points of interest</h3>
+  <div class="chips">
+    <span class="chip" style="border-color:#f2b04a">City</span><span class="chip" style="border-color:#e0625a">Military</span><span class="chip" style="border-color:#a99be0">Ruin</span><span class="chip" style="border-color:#5fc4e8">Crash site</span><span class="chip" style="border-color:#9cc96b">Camp</span><span class="chip" style="border-color:#d6dde6">Landmark</span><span class="chip" style="border-color:#e9c46a">Lore</span>
+  </div>
+  <p>Military sites, camps, ruins and crash sites hold hostiles; lore sites add notes and threads to your Codex. Cities have starports or shuttleports for travel.</p>
+</section>
+
+<section id="lore">
+  <h2>Lore &amp; ancient sites</h2>
+  <div class="note" id="machNote"></div>
+  <p>Every site has a type, and most belong to one of the three powers: the <b>Omni</b> (the All, the one everything came from), the <b>Omen</b> (its lost fractions, hungry for it), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
+  <div class="chips" id="typeChips"></div>
+  <div class="tools" role="group" aria-label="Filter sites"><input aria-label="Search sites" id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select aria-label="World" id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
+  <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Power</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="resources">
+  <h2>Resources</h2>
+  <p>Resource names are generated per world, and every resource carries quality stats that matter to crafters: quality, toughness, malleability, conductivity, heat and cold resistance, shock resistance, decay resistance, potential energy and flavor.</p>
+  <div class="chips" id="resChips"></div>
+  <h3>Rare materials from ancient sites</h3>
+  <div class="chips" id="rareChips"></div>
+</section>
+
+<section id="gameplay">
+  <h2>Gameplay systems</h2>
+  <div class="grid">
+    <div class="card" style="--c:var(--combat)"><h4>Combat</h4><p>Select a target with <kbd>Tab</kbd> or a click, start auto-attack with <kbd>1</kbd>, and fire abilities from hotbar keys <kbd>2</kbd> to <kbd>0</kbd>. Signature attacks charge: hold the key and release at full. Damage, crits, dodges and blocks come from your attributes.</p></div>
+    <div class="card" style="--c:var(--accent)"><h4>Missions</h4><p>Mission terminals in every city pay credits and XP. Terminals come in kinds (general, faction and more); faction terminals track standing.</p></div>
+    <div class="card" style="--c:var(--crafting)"><h4>Survey &amp; harvest</h4><p>Open the survey device (<kbd>U</kbd>) to find concentrations of a resource class, gather nodes by hand, or place harvesters that work while you're away.</p></div>
+    <div class="card" style="--c:var(--crafting)"><h4>Crafting</h4><p>Pick a schematic, supply ingredients and see a quality forecast before you craft. Better resources and more skill mean higher-quality items.</p></div>
+    <div class="card" style="--c:var(--outdoors)"><h4>Creature harvesting</h4><p>Defeated creatures leave a corpse for two minutes. Harvest meat, hide or bone; creature resources sell well and feed crafters.</p></div>
+    <div class="card" style="--c:var(--social)"><h4>Economy</h4><p>Credits come from missions, sales and the auction house. Merchants buy resources by quality; vendors and the bazaar move player-made goods.</p></div>
+    <div class="card" style="--c:#8fd8ff"><h4>Travel</h4><p>Starports and shuttleports move you between cities and planets. Mounts come from Creature Handlers.</p></div>
+    <div class="card" style="--c:var(--gold)"><h4>Codex &amp; lore</h4><p>Lore notes, threads, faction standing and ranks, realms and boss kills are all tracked in the Codex window.</p></div>
+    <div class="card" style="--c:#7fe08a"><h4>Command mode</h4><p>Switch to an RTS-style command view to select units, give orders and manage structures.</p></div>
+  </div>
+</section>
+
+<section id="town">
+  <h2>Town &amp; NPC services</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Who</th><th>Where</th><th>Service</th></tr></thead>
+    <tbody>
+      <tr><td>Steward Corran Vey</td><td>Starting city</td><td>Gives the First Steps quest line: tour, 500 cr stipend, 2,000 cr reward</td></tr>
+      <tr><td>Mission terminal</td><td>Every city</td><td>Paid jobs (credits and XP)</td></tr>
+      <tr><td>Auctioneer Pell Darro</td><td>Auction House (bazaar)</td><td>Buy player-crafted gear; list your items for a 5% fee</td></tr>
+      <tr><td>Dr. Ama Seluun <small>(AI dialogue)</small></td><td>Hospital</td><td>Health, Action and Mind Enhancement (+10% pool, 30 min), Full Medical Workup (60 min), wound treatment</td></tr>
+      <tr><td>Lyrra Vel (dancer) <small>(AI dialogue)</small></td><td>Cantina</td><td>Watch the show to become <b>Inspired</b> (+15% XP, +10% regeneration, 30 min); tip for a request</td></tr>
+      <tr><td>Tomo Brask (musician) <small>(AI dialogue)</small></td><td>Cantina</td><td>Same Inspired buff through music; local gossip</td></tr>
+      <tr><td>Trainers</td><td>Cities</td><td>Sell skill boxes for XP and credits</td></tr>
+      <tr><td>Merchants &amp; Artisans</td><td>Cities</td><td>Vendor wares, crafting bench</td></tr>
+      <tr><td>Healers &amp; Priests</td><td>Towns</td><td>Full heal (20 cr × combat level); Blessed (+10% health regen, 10 min, 60 cr)</td></tr>
+      <tr><td>Innkeepers</td><td>Towns</td><td>Well Rested (+10% XP, 20 min, 80 cr); local news</td></tr>
+      <tr><td>Bards</td><td>Towns</td><td>Inspired song (+10% XP, 5 min, 40 cr); tales</td></tr>
+      <tr><td>Guards &amp; Captains</td><td>Towns</td><td>Directions and bounties on nearby hostile sites</td></tr>
+      <tr><td>Nobles</td><td>Towns</td><td>Directions to the faction terminal</td></tr>
+    </tbody>
+  </table></div>
+  <p>Any townsperson can point you to the starport, a mission terminal, a trainer or trouble, and sets a waypoint.</p>
+</section>
+
+<section id="onboarding">
+  <h2>Tutorial &amp; First Steps</h2>
+  <h3>Combat tutorial</h3>
+  <p>A mentor waits with a training dummy and a class starter weapon. Finishing it pays 1,500 credits and 250 combat XP and upgrades the weapon to Superior quality.</p>
+  <ol class="steps">
+    <li><span><b>Find your footing.</b> Walk 20 m with WASD.</span></li>
+    <li><span><b>Look around.</b> Right-click for mouselook, or Q and E.</span></li>
+    <li><span><b>Pick your target.</b> Tab or click the dummy.</span></li>
+    <li><span><b>Attack.</b> Press 1 and land three hits.</span></li>
+    <li><span><b>Use an ability</b> from keys 2 to 0.</span></li>
+    <li><span><b>Finish it.</b> Defeat the dummy.</span></li>
+    <li><span><b>Arm yourself.</b> Equip your starter weapon from the inventory (I).</span></li>
+    <li><span><b>Read the land.</b> Open the survey device (U).</span></li>
+    <li><span><b>Find work.</b> Open the Missions window.</span></li>
+  </ol>
+  <h3>First Steps quest line</h3>
+  <ol class="steps">
+    <li><span><b>Report to the Steward</b> and receive a 500 cr stipend.</span></li>
+    <li><span><b>Find the mission terminal</b> and use it.</span></li>
+    <li><span><b>Visit the Auction House:</b> buy or list one item.</span></li>
+    <li><span><b>See the doctor:</b> first enhancement is free.</span></li>
+    <li><span><b>Unwind at the cantina:</b> watch the performers to become Inspired.</span></li>
+    <li><span><b>Meet a profession trainer</b> and open your skills.</span></li>
+    <li><span><b>Put your profession to work:</b> crafting bench or survey device.</span></li>
+    <li><span><b>Report back:</b> 2,000 cr, 300 combat XP, 150 crafting XP, and a waypoint to your first hunt.</span></li>
+  </ol>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <div class="tblwrap"><table>
+    <tbody>
+      <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Move; hold <kbd>Shift</kbd> to run</td></tr>
+      <tr><td>Right mouse · <kbd>Q</kbd> <kbd>E</kbd></td><td>Mouselook · turn camera</td></tr>
+      <tr><td><kbd>Tab</kbd> · click</td><td>Select target</td></tr>
+      <tr><td><kbd>1</kbd></td><td>Attack (auto-attack)</td></tr>
+      <tr><td><kbd>2</kbd> … <kbd>0</kbd></td><td>Abilities on the hotbar (drag from the ability book)</td></tr>
+      <tr><td><kbd>F</kbd> · <kbd>Shift</kbd>+<kbd>F</kbd></td><td>Interact with the nearest person or object · cycle targets</td></tr>
+      <tr><td><kbd>F</kbd> on the avatar</td><td>Class signature</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Inventory and character stats</td></tr>
+      <tr><td><kbd>U</kbd></td><td>Survey device</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Missions (at a terminal)</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close dialogue and windows</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="animations">
+  <h2>Animations</h2>
+  <p>Character animations, listed by their in-game names. All share one humanoid rig, so any class model can play them.</p>
+  <div class="tblwrap"><table><thead><tr><th>Animation</th><th>Used for</th><th>Who</th><th class="num">Length</th></tr></thead><tbody id="animRows"></tbody></table></div>
+</section>
+
+<section id="bestiary">
+  <h2>Creatures</h2>
+  <p>Creatures across the worlds, from tame livestock and mounts to xeno hostiles and war bots:</p>
+  <div class="chips" id="creatures"></div>
+</section>
+
+<footer>Compiled from Grudge Galaxies game data: classes and gear from the Grudge ObjectStore API (fetched 2026-11-01); the profession, resource and lore tables; the tutorial, interaction and First Steps modules. Values can change as the game updates.</footer>
+</main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) k === "style" ? e.style.cssText = attrs[k] : e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
+
+const FACTIONS = /*@data FACTIONS*/;
+const P = /*@data P*/;
+const CATC = { magic: "var(--magic)", combat: "var(--combat)", crafting: "var(--crafting)", science: "var(--science)", outdoors: "var(--outdoors)", social: "var(--social)" };
+
+const SETS = /*@data SETS*/;
+
+const RES = /*@data RES*/;
+const CREATURES = /*@data CREATURES*/;
+
+
+const ANIMS = /*@data ANIMS*/;
+const LORE = /*@data LORE*/;
+// render
+for (const f of FACTIONS) $("#factionGrid").append(el("div", { class: "card", style: `--c:${f.color}` }, `<h4>${f.name}</h4><div class="sub">Patron: ${f.patron}</div><p>${f.desc}</p>`));
+$("#profCount").textContent = P.length;
+function drawProfs() {
+  const q = $("#profSearch").value.trim().toLowerCase(), cat = document.querySelector("#professions .tools button[aria-pressed=true]").dataset.cat;
+  const g = $("#profGrid"); g.innerHTML = "";
+  for (const [key, name, c, start, req, br, grants, alt] of P) {
+    if (cat === "start" && !start) continue;
+    if (cat !== "all" && cat !== "start" && c !== cat) continue;
+    const hay = [name, c, ...req, ...(alt || []), ...br.flat(), grants].join(" ").toLowerCase();
+    if (q && !hay.includes(q)) continue;
+    g.append(el("article", { class: "prof", style: `--c:${CATC[c]}` }, `<header><h4>${name}</h4><span><span class="tag">${c}</span> ${start ? '<span class="tag start">starting</span>' : ""}</span></header>
+      <div class="grants">${grants}</div>
+      <div class="branches">${br.map(([l, xp]) => `<div class="br"><b>${l}</b><small>4 boxes · ${xp} XP</small></div>`).join("")}</div>
+      <div class="req">${req.length ? "Requires: " + req.join(" + ") + (alt ? ", or " + alt.join(" + ") : "") : "No requirements"} · Novice → 16 branch boxes → Master</div>`));
+  }
+  if (!g.children.length) g.append(el("p", {}, "No professions match."));
+}
+$("#profSearch").addEventListener("input", drawProfs);
+document.querySelectorAll("#professions .tools button").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("#professions .tools button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawProfs(); }));
+drawProfs();
+for (const s of SETS) $("#setTable tbody").append(el("tr", {}, s.map(v => `<td>${v}</td>`).join("")));
+for (const [n, d] of RES) $("#resChips").append(el("span", { class: "chip", title: d }, `${n} <span style="color:var(--muted)">· ${d}</span>`));
+
+for (const [n, use, who, len] of ANIMS) $("#animRows").append(el("tr", {}, `<td><b>${n}</b></td><td>${use}</td><td>${who}</td><td class="num">${len < 0.1 ? "pose" : len.toFixed(1) + " s"}</td>`));
+$("#machNote").textContent = LORE.MACH;
+const TYPE_C = { machine: "#5fc4e8", gods: "#e9c46a", power: "#c39be0", race: "#9cc96b", event: "#e0625a", culture: "#f2b04a", struggle: "#d6dde6" };
+const LEAN_C = { omni: "#22d3ee", machine: "#5fc4e8", omen: "#e0625a", none: "#a8977a" };
+const TYPE_D = { machine: "an Ancient Machine", gods: "a temple of the gods", power: "a place of power", race: "a birthplace of a people", event: "where something happened", culture: "a living culture", struggle: "an ongoing conflict" };
+for (const t in TYPE_C) $("#typeChips").append(el("span", { class: "chip", style: `border-color:${TYPE_C[t]}` }, `${t} <span style="color:var(--muted)">· ${TYPE_D[t]}</span>`));
+for (const w of LORE.WORLDS) {
+  const sites = LORE.SITES.filter(s => s.w === w && !s.p), towns = LORE.TOWNS[w] || [], ren = LORE.RENAMED[w] || [];
+  $("#worldGrid").append(el("div", { class: "card", style: "--c:var(--accent)" }, `<h4>${w}</h4><p>${[...new Set(LORE.SITES.filter(s => s.w === w && !s.p).map(s => s.r.replace(/^the /, "")))].map(r => r[0].toUpperCase() + r.slice(1)).join(" · ")}</p><dl class="kv"><dt>Ancient sites</dt><dd>${sites.length ? sites.map(s => s.n).join(", ") : "—"}</dd>${towns.length ? `<dt>Towns</dt><dd>${towns.join(", ")}</dd>` : ""}${ren.length ? `<dt>Landmarks</dt><dd>${ren.slice(0, 8).join(", ")}${ren.length > 8 ? "…" : ""}</dd>` : ""}</dl>`));
+  $("#siteWorld").append(el("option", { value: w }, w));
+}
+function drawSites() {
+  const q = $("#siteSearch").value.trim().toLowerCase(), w = $("#siteWorld").value, tb = $("#siteTable tbody"); tb.innerHTML = "";
+  for (const s of LORE.SITES) {
+    if (w && s.w !== w) continue;
+    if (q && ![s.n, s.w, s.r, s.rw, s.t, s.l, s.ln].join(" ").toLowerCase().includes(q)) continue;
+    tb.append(el("tr", {}, `<td>${s.p ? "↳ " : ""}<b>${s.n}</b>${s.h ? ' <span class="tag" style="--c:#a99be0">hidden</span>' : ""}<div style="color:var(--gold);font-style:italic;font-size:13px">${s.ln}</div><details style="font-size:13px;color:#d6c9b0"><summary style="cursor:pointer;color:var(--muted)">Codex entry</summary>${s.cx}</details></td><td>${s.w}<br><small style="color:var(--muted)">${s.r}</small></td><td><span class="chip" style="border-color:${TYPE_C[s.t]}">${s.t}</span></td><td><span class="chip" style="border-color:${LEAN_C[s.l]}">${s.l}</span></td><td>${s.rw || ""}</td>`));
+  }
+}
+$("#siteSearch").addEventListener("input", drawSites); $("#siteWorld").addEventListener("change", drawSites); drawSites();
+for (const r of [...new Set(LORE.SITES.map(s => s.rw).filter(Boolean))]) $("#rareChips").append(el("span", { class: "chip", style: "border-color:var(--gold)" }, r));
+
+/*@skill-math*/
+const PD = /*@data PD*/;
+const ABILITIES = /*@data ABILITIES*/;
+const RECIPES = /*@data RECIPES*/;
+const MISMATCH = /*@data MISMATCH*/;
+const CATCOL = /*@data CATCOL*/;
+const nf = n => Math.round(n).toLocaleString();
+const allBoxes = p => [["Novice", [p.novice]], ...p.branches.map(b => [b.label, b.boxes]), ["Master", [p.master]]];
+// unlocks
+const order = PD.slice().sort((a, b) => (b.start - a.start) || a.name.localeCompare(b.name));
+for (const p of order) $("#puSel").append(el("option", { value: p.k }, `${p.name}${p.start ? " (starting)" : ""}`));
+const pctOf = v => Math.round(v * 100) + "%";
+function sheetHtml(p) {
+  const names = allBoxes(p).flatMap(([, bs]) => bs).flatMap(b => b.ab || []).filter(a => ABILITIES[a]);
+  if (!names.length) return "";
+  return `<h3>${p.name} ability sheet</h3><div class="tblwrap"><table class="sheet"><thead><tr><th>Ability</th><th>Source</th><th class="num">Cost</th><th class="num">Cast</th><th class="num">Cooldown</th><th class="num">Damage</th><th>What it does</th></tr></thead><tbody>${names.map(n => {
+    const [src, pool, cost, cast, cd, mult, text] = ABILITIES[n];
+    return `<tr><td><b>${n}</b></td><td><span class="src ${src}">${src}</span></td><td class="num">${cost ? cost + " " + pool : "—"}</td><td class="num">${cast ? cast + " s" : "—"}</td><td class="num">${cd >= 60 ? cd / 60 + " min" : cd ? cd + " s" : "—"}</td><td class="num">${mult ? pctOf(mult) : "—"}</td><td>${text}</td></tr>`; }).join("")}</tbody></table></div><p class="note">Damage is a share of one weapon or focus hit, before skill points and armor.</p>`;
+}
+function drawPU() {
+  const p = PD.find(x => x.k === $("#puSel").value), t = p.tot;
+  let rows = "";
+  for (const [label, boxes] of allBoxes(p)) {
+    rows += `<tr class="brh"><td colspan="5">${label}</td></tr>`;
+    for (const b of boxes) {
+      if (b.missing) { rows += `<tr><td class="n">${b.n}</td><td colspan="4" class="em">Missing from the skill table: this box can't be learned.</td></tr>`; continue; }
+      const gives = [...(b.ab || []).map(a => `<span class="ab">${a}</span>`), ...(b.pk || []).map(a => { const f = SKILLMATH.family(SKILLMATH.parse(a).name); return `<span class="pk" title="${f ? f.rule.replace(/"/g, "&quot;") : ""}">${a}</span>`; }), ...(b.certs ? [`Weapon certifications: ${b.certs} (${b.certTypes.join(", ")})`] : [])];
+      const dc = b.crNew < b.cr ? "down" : b.crNew > b.cr ? "up" : "";
+      rows += `<tr><td class="n">${b.n}${b.pre && b.pre.length && label !== "Novice" ? "" : ""}</td><td class="num">${b.ptsNew}</td><td class="num">${nf(b.cr)}</td><td class="num">${nf(b.xp)}</td><td>${gives.length ? gives.join(" · ") : '<span class="em">Nothing in the skill table</span>'}</td></tr>`;
+    }
+  }
+  $("#puOut").innerHTML = `<div class="pu-head"><h3 style="color:${CATCOL[p.cat]}">${p.name}</h3><span class="tier t${p.tier}">${p.tier}</span>
+    <span class="stat">Category <b>${p.cat}</b></span><span class="stat">Boxes <b>${t.boxes}</b></span><span class="stat">Abilities <b>${t.abilities}</b></span><span class="stat">Value <b>${t.val}</b></span>
+    <span class="stat">To master <b>${nf(t.cr)} cr · ${nf(t.xp)} XP</b> · <b>${t.ptsNew} skill points</b></span></div>
+    <p class="req">${p.uiReq.length ? "Requires: " + p.uiReq.join(" + ") + (p.altReq ? " <b>or</b> " + p.altReq.join(" + ") : "") : "No requirements"}${JSON.stringify(p.uiReq) !== JSON.stringify(p.tableReq) && p.tableReq.length ? ` <span class="em">(the skill table asks for ${p.tableReq.join(" + ")})</span>` : ""}</p>
+    <div class="tblwrap"><table class="box"><thead><tr><th>Box</th><th class="num">Skill points</th><th class="num">Credits</th><th class="num">XP</th><th>Unlocks</th></tr></thead><tbody>${rows}</tbody></table></div>${sheetHtml(p)}`;
+}
+$("#puSel").addEventListener("change", drawPU); drawPU();
+// connections
+const BOX2PROF = {};
+for (const p of PD) for (const [, boxes] of allBoxes(p)) for (const b of boxes) BOX2PROF[b.n] = p;
+const feeds = {};
+for (const p of PD) { for (const r of p.uiReq) (feeds[r] ??= []).push(p.name); for (const r of p.altReq || []) (feeds[r] ??= []).push(p.name + (p.altReq.length > 1 ? ` (with ${p.altReq.filter(x => x !== r).join(" and ")})` : "")); }
+for (const [box, ps] of Object.entries(feeds).sort((a, b) => b[1].length - a[1].length)) $("#feedRows").append(el("tr", {}, `<td>${box}</td><td>${ps.join(", ")}</td>`));
+(function graph() {
+  const roots = PD.filter(p => !p.uiReq.length && !p.hidden), elites = PD.filter(p => p.uiReq.length);
+  const parentOf = p => BOX2PROF[p.uiReq[0]]?.k;
+  elites.sort((a, b) => roots.findIndex(r => r.k === parentOf(a)) - roots.findIndex(r => r.k === parentOf(b)) || a.name.localeCompare(b.name));
+  const W = 960, rowH = 24, H = Math.max(roots.length * 60, elites.length * rowH) + 30, xL = 30, xR = 500;
+  const svg = $("#graph"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pos = {};
+  const rGap = (H - 30) / roots.length;
+  roots.forEach((r, i) => pos[r.k] = { x: xL, y: 20 + rGap * i + rGap / 2 });
+  elites.forEach((e, i) => pos[e.k] = { x: xR, y: 25 + i * rowH });
+  let s = "";
+  for (const e of elites) for (const r of [...e.uiReq, ...(e.altReq || [])]) {
+    const alt = !e.uiReq.includes(r);
+    const from = BOX2PROF[r]; if (!from) continue; const a = pos[from.k], b = pos[e.k];
+    s += `<path d="M${a.x + 170} ${a.y} C ${a.x + 330} ${a.y}, ${b.x - 160} ${b.y}, ${b.x - 6} ${b.y}" fill="none" stroke="${CATCOL[from.cat]}" stroke-opacity="${alt ? ".8" : ".55"}" stroke-width="1.4"${alt ? ' stroke-dasharray="5 4"' : ""}/>`;
+  }
+  for (const r of roots) { const p = pos[r.k]; s += `<rect x="${p.x}" y="${p.y - 15}" width="170" height="30" rx="6" fill="#1c160f" stroke="${CATCOL[r.cat]}"/><text x="${p.x + 10}" y="${p.y + 4}">${r.name}</text>`; }
+  for (const e of elites) { const p = pos[e.k]; s += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${CATCOL[e.cat]}"/><text x="${p.x + 10}" y="${p.y + 4}">${e.name}</text><text class="sm" x="${p.x + 140}" y="${p.y + 4}">${e.uiReq.map(r => r.replace(/^[^:]+: /, "")).join(" + ")}${e.altReq ? " · or " + [...new Set(e.altReq.map(r => BOX2PROF[r].name))].filter((x, i, a) => a.length < 3 && !(a.length > 1 && e.uiReq.some(r => BOX2PROF[r].name === x))).join(" + ") : ""}</text>`; }
+  svg.innerHTML = s;
+})();
+// findings
+const FIND = /*@data FIND*/;
+for (const [c, t, d] of FIND) $("#findings").append(el("li", { style: `--c:${c}` }, `<b>${t}.</b> ${d}`));
+// balance table
+let sortK = "val", sortD = -1;
+function drawBal() {
+  const rows = PD.map(p => ({ name: p.name, tier: p.tier, ...p.tot })).sort((a, b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortD);
+  $("#balTable tbody").innerHTML = rows.map(r => `<tr><td>${r.name}</td><td><span class="tier t${r.tier}">${r.tier}</span></td><td class="num">${r.val}</td><td class="num">${r.abilities}</td><td class="num">${r.empty + r.missing}</td><td class="num">${nf(r.cr)}</td><td class="num">${nf(r.xp)}</td><td class="num">${r.ptsNew}</td></tr>`).join("");
+}
+document.querySelectorAll("#balTable th.sort").forEach(th => { const go = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (k === "name" || k === "tier" ? 1 : -1); sortK = k; drawBal(); mark(); }; th.tabIndex = 0; th.onclick = go; th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+const mark = () => document.querySelectorAll("#balTable th.sort").forEach(th => th.setAttribute("aria-sort", th.dataset.k !== sortK ? "none" : sortD > 0 ? "ascending" : "descending")); mark();
+drawBal();
+// builds
+const BYK = Object.fromEntries(PD.map(p => [p.k, p]));
+const BUILDS = /*@data BUILDS*/;
+for (const [name, desc, parts] of BUILDS) {
+  let pts = 0, cr = 0, crN = 0, xp = 0, xpN = 0; const label = [];
+  for (const [k, br] of parts) {
+    const p = BYK[k]; const boxes = [p.novice, ...p.branches.flatMap((b, i) => br === "all" || br.includes(i) ? b.boxes : []), ...(br === "all" ? [p.master] : [])].filter(b => !b.missing);
+    for (const b of boxes) { pts += b.ptsNew; cr += b.cr; crN += b.crNew; xp += b.xp; xpN += b.xpNew; }
+    label.push(br === "all" ? `Master ${p.name}` : `${p.name} (${br.map(i => p.branches[i].label).join(", ")})`);
+  }
+  $("#buildRows").append(el("tr", {}, `<td><b>${name}</b><br><small style="color:var(--muted)">${desc}</small></td><td>${label.join(" + ")}</td><td class="num ${pts > 250 ? "up" : ""}">${pts}</td><td class="num">${nf(cr)}</td><td class="num">${nf(xp)}</td>`));
+}
+/*@lab*/
+// ---- New classes: 30-node trees ----
+// node tuple: [name, type ("A" ability, "P" passive, "U" aura/utility), description]
+// path: { name, theme, nodes: [t1a, t1b, t2a, t2b, t3a, t3b, t4a, t4b], ks: [name, type, desc], ksReq: [profKey, level] }
+// level: "novice" | number of boxes | "master"
+const CLASSES2 = /*@data CLASSES2*/;
+// ---- rules ----
+const CR = /*@data CR*/;
+// node id helpers: "core", "p{path}n{0..7}", "p{path}ks", "cap{0|1}"
+const tierOf = i => [1, 1, 2, 2, 3, 3, 4, 4][i];
+
+// ---- class tree planner ----
+CR.gates = [0, 0, 1, 3, 6, 10]; // points needed in LOWER tiers of the same path (index = tier, 5 = keystone)
+const PNAME = Object.fromEntries(PD.map(p => [p.k, p.name]));
+const LVLS = /*@data LVLS*/;
+const PTS_OF = /*@data PTS_OF*/;
+const startProfs = c => Object.fromEntries(c.start.map(k => [k, "n"]));
+const st = { cls: CLASSES2[0].k, taken: new Set(), profs: startProfs(CLASSES2[0]), other: 0, focus: "core" };
+const curCls = () => CLASSES2.find(c => c.k === st.cls);
+const reqText = ([k, l]) => `${l === "master" ? "Master " + PNAME[k] : l === "novice" ? PNAME[k] + " Novice" : PNAME[k] + " (" + l + "+ boxes)"}`;
+const profLvl = k => { const v = st.profs[k] || ""; return v === "" ? -1 : v === "n" ? 0 : v === "m" ? 99 : +v; };
+const profMet = ([k, l]) => l === "novice" ? profLvl(k) >= 0 : l === "master" ? profLvl(k) === 99 : profLvl(k) >= l;
+const earned = () => Math.min(CR.cap, Object.values(st.profs).reduce((a, v) => a + PTS_OF[v], 0) + (+st.other || 0));
+function nodeInfo(id) {
+  const c = curCls();
+  if (id === "core") return { name: c.core[0], type: c.core[1], d: c.core[2], cost: 1, tier: 0 };
+  let m = /^p(\d)n(\d)$/.exec(id);
+  if (m) { const p = +m[1], i = +m[2], n = c.paths[p].nodes[i]; return { name: n[0], type: n[1], d: n[2], cost: CR.cost[tierOf(i)], tier: tierOf(i), p, i }; }
+  m = /^p(\d)ks$/.exec(id);
+  if (m) { const p = +m[1], n = c.paths[p].ks; return { name: n[0], type: n[1], d: n[2], cost: 3, tier: 5, p, req: c.paths[p].ksReq, alt: c.paths[p].ksAlt, ks: true }; }
+  m = /^cap(\d)$/.exec(id); const n = c.caps[+m[1]];
+  return { name: n[0], type: n[1], d: n[2], cost: CR.capCost, tier: 6, req: n[3], paths: n[4], alt: n[5], cap: +m[1] };
+}
+const costOf = ids => [...ids].reduce((a, id) => a + nodeInfo(id).cost, 0);
+const lowerSpent = (p, tier, set) => [...set].map(nodeInfo).filter(n => n.p === p && n.tier < tier && n.tier >= 1).reduce((a, n) => a + n.cost, 0);
+function blockers(id, set) { // reasons this node can't be held, ignoring budget
+  const n = nodeInfo(id), r = [];
+  if (id === "core") return r;
+  if (!set.has("core")) r.push(`Take ${curCls().core[0]} first`);
+  if (n.tier >= 1 && n.tier <= 5) {
+    const need = CR.gates[n.tier], have = lowerSpent(n.p, n.tier, set);
+    if (have < need) r.push(`${need} points in lower ${curCls().paths[n.p].name} nodes (${have} now)`);
+    if (n.i >= 2 && !set.has(`p${n.p}n${n.i - 2}`)) r.push(`Requires ${nodeInfo(`p${n.p}n${n.i - 2}`).name}`);
+    if (n.ks && !set.has(`p${n.p}n6`) && !set.has(`p${n.p}n7`)) r.push(`Requires ${nodeInfo(`p${n.p}n6`).name} or ${nodeInfo(`p${n.p}n7`).name}`);
+  }
+  if (n.req && !profMet(n.req) && !(n.alt || []).some(profMet)) r.push(`Profession: ${[n.req, ...(n.alt || [])].map(reqText).join(" or ")}`);
+  if (n.tier === 6) {
+    const spent = costOf([...set].filter(x => !x.startsWith("cap")));
+    if (spent < CR.capSpent) r.push(`${CR.capSpent} points spent in the tree (${spent} now)`);
+    if (!n.paths.some(p => set.has(`p${p}ks`))) r.push(`A keystone in ${n.paths.map(p => curCls().paths[p].name).join(" or ")}`);
+    if (set.has(`cap${1 - n.cap}`)) r.push(`Locked: you chose ${nodeInfo(`cap${1 - n.cap}`).name}`);
+  }
+  return r;
+}
+function prune() { let changed = true; while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; }
+  // fewer points than before: give back the newest talents first, and whatever depended on them
+  if (!changed && costOf(st.taken) > earned()) { st.taken.delete([...st.taken].pop()); changed = true; } } }
+function toggle(id) {
+  st.focus = id;
+  if (st.taken.has(id)) { st.taken.delete(id); prune(); }
+  else if (!blockers(id, st.taken).length && costOf(st.taken) + nodeInfo(id).cost <= earned()) st.taken.add(id);
+  drawTree();
+}
+function nodeBtn(id) {
+  const n = nodeInfo(id), has = st.taken.has(id), b = blockers(id, st.taken), afford = costOf(st.taken) + n.cost <= earned();
+  const cls = has ? "on" : b.length ? "lock" : afford ? "ok" : "poor";
+  return `<button class="nd ${cls} ${n.tier === 5 ? "ks" : ""} ${n.tier === 6 ? "cap" : ""} ${st.focus === id ? "foc" : ""}" data-id="${id}" aria-pressed="${has}" aria-label="${n.name}, ${n.cost} point${n.cost > 1 ? "s" : ""}, ${has ? "learned" : b.length ? "locked: " + b.join("; ") : afford ? "available" : "not enough points"}"><span>${n.name}</span><small>${n.type === "A" ? "Ability" : n.type === "U" ? "Aura" : "Passive"} · ${n.cost} pt${n.cost > 1 ? "s" : ""}</small></button>`;
+}
+function drawTree() {
+  const c = curCls(), spent = costOf(st.taken), pts = earned();
+  $("#ctHead").innerHTML = `<div class="ct-cls" style="--c:${c.color}"><h3 style="color:${c.color};margin:0">${c.name}</h3><span class="stat">${c.role}</span></div>
+    <div class="ct-pts"><b>${pts - spent}</b><small>points left · ${spent} spent of ${pts} earned (cap ${CR.cap}) · whole tree costs 54</small></div>`;
+  let g = `<div class="ct-core">${nodeBtn("core")}</div><div class="ct-paths">`;
+  c.paths.forEach((p, pi) => {
+    g += `<div class="ct-path"><h4>${p.name}<small>${p.theme} · ${lowerSpent(pi, 6, st.taken)} pts</small></h4>`;
+    for (let t = 0; t < 4; t++) g += `<div class="ct-row"><em>T${t + 1}</em>${nodeBtn(`p${pi}n${t * 2}`)}${nodeBtn(`p${pi}n${t * 2 + 1}`)}</div>`;
+    g += `<div class="ct-row ks"><em>KEY</em>${nodeBtn(`p${pi}ks`)}</div></div>`;
+  });
+  g += `</div><div class="ct-caps"><em>CAPSTONE · choose one</em>${nodeBtn("cap0")}${nodeBtn("cap1")}</div>`;
+  $("#ctGrid").innerHTML = g;
+  drawInfo();
+  const learned = [...st.taken].map(nodeInfo).filter(x => x.type === "A").map(x => x.name);
+  $("#ctSum").textContent = learned.length ? "Abilities: " + learned.join(", ") : "No abilities learned yet.";
+  document.querySelectorAll("#ctGrid .nd").forEach(el => { const id = el.dataset.id; el.onclick = () => { toggle(id); document.querySelector(`#ctGrid [data-id="${id}"]`).focus(); }; el.onmouseenter = el.onfocus = () => { if (st.focus !== id) { st.focus = id; drawInfo(); } }; });
+}
+function drawInfo() {
+  document.querySelectorAll("#ctGrid .nd").forEach(el => el.classList.toggle("foc", el.dataset.id === st.focus));
+  const n = nodeInfo(st.focus), b = blockers(st.focus, new Set([...st.taken].filter(x => x !== st.focus)));
+  $("#ctInfo").innerHTML = `<div class="eyebrow">${n.tier === 0 ? "Core" : n.tier === 6 ? "Capstone" : n.tier === 5 ? curCls().paths[n.p].name + " keystone" : curCls().paths[n.p].name + " · tier " + n.tier}</div>
+    <h4>${n.name}</h4><p>${n.d}</p><p class="stat">${n.type === "A" ? "Active ability" : n.type === "U" ? "Aura / group effect" : "Passive"} · costs <b>${n.cost}</b> point${n.cost > 1 ? "s" : ""}</p>
+    ${b.length ? `<ul class="ct-need">${b.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="ct-okmsg">${st.taken.has(st.focus) ? "Learned. Click again to unlearn." : "Requirements met."}</p>`}`;
+}
+function drawCtProfs() {
+  const c = curCls();
+  $("#ctProfs").innerHTML = c.profs.map(k => `<label class="ct-prof">${PNAME[k]}<select data-k="${k}">${LVLS.map(([v, l]) => `<option value="${v}" ${st.profs[k] === v ? "selected" : ""}>${l}${PTS_OF[v] ? " (+" + PTS_OF[v] + ")" : ""}</option>`).join("")}</select></label>`).join("")
+    + `<label class="ct-prof">Points from other professions<input type="number" min="0" max="25" value="${st.other}" id="ctOther"></label>`;
+  $("#ctProfs").querySelectorAll("select").forEach(s => s.onchange = () => { st.profs[s.dataset.k] = s.value; prune(); drawTree(); });
+  $("#ctOther").oninput = e => { st.other = Math.max(0, Math.min(25, +e.target.value || 0)); prune(); drawTree(); };
+}
+CLASSES2.forEach(c => $("#ctTabs").append(el("button", { "data-k": c.k, style: `--c:${c.color}`, "aria-pressed": c.k === st.cls }, c.name)));
+$("#ctTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.cls = b.dataset.k; st.taken.clear(); st.focus = "core"; st.profs = startProfs(curCls()); st.other = 0; document.querySelectorAll("#ctTabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawCtProfs(); drawTree(); });
+$("#ctMax").onclick = () => { const c = curCls(); c.profs.slice(0, 3).forEach(k => st.profs[k] = "m"); st.other = 4; drawCtProfs(); drawTree(); };
+$("#ctReset").onclick = () => { st.taken.clear(); st.focus = "core"; drawTree(); };
+drawCtProfs(); drawTree();
+for (const c of CLASSES2) $("#affRows").append(el("tr", {}, `<td style="color:${c.color}"><b>${c.name}</b></td><td>${c.start.map(k => PD.find(p => p.k === k).name).join(", ")}</td><td>${c.profs.map(k => PD.find(p => p.k === k).name).join(", ")}</td>`));
+// class cards
+for (const c of CLASSES2) $("#classGrid").append(el("div", { class: "card", style: `--c:${c.color}` }, `<h4>${c.name}</h4><div class="sub">${c.role}</div><p>${c.fantasy}</p><dl class="kv"><dt>Armor</dt><dd>${c.armor}</dd><dt>Weapons</dt><dd>${c.weapons}</dd><dt>Attributes</dt><dd>${c.attrs}</dd><dt>Signature</dt><dd>${c.sig}</dd><dt>Paths</dt><dd>${c.paths.map(p => p.name).join(" · ")}</dd><dt>Capstones</dt><dd>${c.caps.map(x => x[0]).join(" or ")}</dd><dt>Starting professions</dt><dd>${c.start.map(k => PNAME[k]).join(", ")}</dd><dt>Also feeds</dt><dd>${c.profs.filter(k => !c.start.includes(k)).map(k => PNAME[k]).join(", ")}</dd><dt>Animations</dt><dd>${c.anims.join(", ")}</dd><dt>Leaning</dt><dd>${c.faction}</dd></dl>`));
+
+for (const c of CREATURES) $("#creatures").append(el("span", { class: "chip" }, c));
+</script>
+</body>
+</html>
