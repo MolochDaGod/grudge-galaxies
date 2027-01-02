@@ -103,7 +103,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .fx p{margin:6px 0 0;font-size:14px}.fx .eg{color:#bfe4ff}
 #fxHide{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}#smRules{margin-bottom:12px}
 .lab{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;margin:12px 0}
-.lab .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.lab .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px}
 .lab label{display:block;font:12px var(--mono);color:var(--muted)}.lab label b{color:var(--fg);font-weight:500}
 .lab select,.lab input[type=number]{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--fg);padding:7px 9px;font:14px var(--body);margin-top:4px}
 .lab input[type=range]{width:100%;accent-color:var(--accent);margin-top:10px}
@@ -301,12 +301,13 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <div class="lab">
     <div class="top">
       <label>Character<select id="labWho"></select></label>
-      <label>Enemy, lock or patrol: <b id="labTierT"></b><input type="range" id="labTier" min="1" max="8" value="3"></label>
+      <label>Your level: <b id="labLvT"></b><input type="range" id="labLv" min="1" max="60" value="15"></label>
+      <label>Enemy or lock: <b id="labTierT"></b><input type="range" id="labTier" min="1" max="8" value="3"></label>
       <label>Balance: <b id="labBalT"></b><input type="range" id="labBal" min="-100" max="100" step="5" value="0"></label>
       <label>Resource quality: <b id="labResT"></b><input type="range" id="labRes" min="100" max="1000" step="10" value="850"></label>
     </div>
     <div class="outs" id="labOuts"></div>
-    <p class="note" style="margin-bottom:0">Pick a character to load its points, then change any number. Same gear and attributes for everyone: level 15, tier 3 Good weapon, 120 power.</p>
+    <p class="note" style="margin-bottom:0">Pick a character to load its points, then change any number. Same gear and attributes for everyone: tier 3 Good weapon, 120 power. An enemy's level is five times its tier.</p>
   </div>
 
   <h3>Fighting and effects</h3>
@@ -743,7 +744,9 @@ function blockers(id, set) { // reasons this node can't be held, ignoring budget
   }
   return r;
 }
-function prune() { let changed = true; while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; } } }
+function prune() { let changed = true; while (changed) { changed = false; for (const id of [...st.taken]) if (blockers(id, st.taken).length) { st.taken.delete(id); changed = true; }
+  // fewer points than before: give back the newest talents first, and whatever depended on them
+  if (!changed && costOf(st.taken) > earned()) { st.taken.delete([...st.taken].pop()); changed = true; } } }
 function toggle(id) {
   st.focus = id;
   if (st.taken.has(id)) { st.taken.delete(id); prune(); }

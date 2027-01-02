@@ -43,6 +43,8 @@ describe('skill math', () => {
     expect(poor.idle).toBeGreaterThan(20); expect(poor.left).toBeGreaterThanOrEqual(0); expect(poor.dps).toBeLessThan(rich.dps / 2);
     expect(run({ 'mind regeneration': 400 }, 100).dps).toBeCloseTo(run({ 'mind regeneration': 300 }, 100).dps, 5);
   });
+  it('only Omen can backlash, and only when you lean that way', () => { for (const b of [-20, 0, 20, 60, 100]) expect(S.backlash(90, 0, b)).toBe(0); expect(S.backlash(60, 0, -60)).toBeCloseTo(0.4); });
+  it('construct power reaches constructs', () => { const run = (m) => S.fight({ mods: m, weapon: { source: 'Omni', cast: 1.2, mult: 0.4, cost: 0 }, abilities: [{ name: 'x', source: 'Omni', cost: 0, cast: 1, cd: 5, mult: 2, construct: true }] }).dps; expect(run({ 'construct power': 100 })).toBeGreaterThan(run({}) * 1.1); });
   it('combat starters land within 30% of each other', () => { const v = starters(mods, N.ABILITIES).map((r) => r.dps); expect(Math.max(...v) / Math.min(...v)).toBeLessThan(1.3); });
 });
 it('the page has no placeholder left and its script parses', () => { const h = page(d); expect(h).not.toMatch(/\/\*@/); expect(() => new Function(h.match(/<script>([\s\S]*?)<\/script>/)[1])).not.toThrow(); });

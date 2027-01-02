@@ -16,6 +16,8 @@ const SKILLMATH = (() => {
   const spareCrit = o => clamp((LIM.missMin - rawMiss(o)) * 0.25, 0, LIM.spareCrit);
   const swing = (base, speed = 0, haste = 0) => Math.max(LIM.swing, base * (1 - Q * eff(speed)) / (1 + haste));
   const damageMul = pts => 1 + Q * eff(pts || 0);
+  /** 6% a level, as in src/combat/math.ts */
+  const levelMul = above => clamp(1 + 0.06 * above, 0.6, 1.4);
   const taken = toughness => 1 - Q * eff(toughness || 0);
   const avoid = pts => T * eff(pts || 0);
   /** the one contested roll for everything that isn't a hit: 50% when even, 2 points = 1% */
@@ -30,7 +32,7 @@ const SKILLMATH = (() => {
   /** balance: +100 is all Omni, -100 is all Omen */
   const leanMul = (source, balance) => source === 'Omni' ? 1 + balance / 400 : source === 'Omen' ? 1.1 * (1 - balance / 400) : 1;
   const mindCost = (base, channeling = 0, balance = 100) => base * (1 - Q * eff(channeling)) * (Math.abs(balance) <= STILL ? 0.85 : 1);
-  const backlash = (strain, control = 0, balance = -100) => Math.abs(balance) <= STILL ? 0 : clamp((strain - 20 - eff(control) / 2) / 100, 0, 0.5);
+  const backlash = (strain, control = 0, balance = -100) => balance >= -STILL ? 0 : clamp((strain - 20 - eff(control) / 2) / 100, 0, 0.5);
 
   // ---- hiding ----
   const MOVE = { still: 0.3, sneak: 1, run: 2 };
@@ -139,13 +141,13 @@ const SKILLMATH = (() => {
       const size = a ? a.mult : magica ? W.mult : W.base / 2;
       const dm = magica || src === 'Omni' || src === 'Omen' ? damageMul(t['spell damage']) * damageMul(t[(src || '').toLowerCase() + ' power']) * leanMul(src, bal) : damageMul(t[W.skill + ' damage']);
       const real = price(a ? a.cost : W.cost || 0);
-      const d = unit * size * dm * (o.form || 1) * first; first = 1; dmg += d; if (src === 'Omni') shield += d * 0.2;
+      const d = unit * size * dm * (a && a.construct ? 1 + H * eff(t['construct power'] || 0) : 1) * (o.form || 1) * first; first = 1; dmg += d; if (src === 'Omni') shield += d * 0.2;
       if (magica && o.follow !== false) { if (src === 'Omni') bal = clamp(bal + 6, -100, 100); if (src === 'Omen') { bal = clamp(bal - 6, -100, 100); casts += backlash(strain, t['strain control'], bal); strain = clamp(strain + 6, 0, 100); } }
       if (a) ready[a.name] = time + a.cd; pool = Math.min(MAX, pool - real + regen * dt);
       strain = Math.max(0, strain - 2 * dt); time += dt;
     }
     return { dps: dmg / time, shield: shield / time, backlashes: casts, idle, left: pool, miss: miss(m), crit };
   };
-  return { CAP, LIM, eff, rawMiss, miss, spareCrit, swing, damageMul, taken, avoid, check, state, castTime, keepCast, STILL, leanMul, mindCost, backlash, MOVE, npcDetect, spotted, castHeard, opener, START, assembly, points, grade, craft, heal, budget, FAMILIES, family, parse, perkText, total, fight };
+  return { CAP, LIM, eff, rawMiss, miss, spareCrit, swing, damageMul, levelMul, taken, avoid, check, state, castTime, keepCast, STILL, leanMul, mindCost, backlash, MOVE, npcDetect, spotted, castHeard, opener, START, assembly, points, grade, craft, heal, budget, FAMILIES, family, parse, perkText, total, fight };
 })();
 if (typeof module !== 'undefined') module.exports = SKILLMATH;
