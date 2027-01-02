@@ -43,7 +43,7 @@ the player patch notes. You can also re-run a release from the Actions tab (Rele
 
 **Installable app.** The game ships a web app manifest and a service worker (`public/sw.js`). Chrome, Edge and Android can install it as an app, fullscreen in landscape. Pages load network-first, so a new deploy shows up at once. Hashed code is cache-first, and models and textures are stale-while-revalidate, so a second visit starts fast and works offline. The worker only registers on a real deploy: not in dev, not inside the claude.ai playtest frame, and not with `?nosw`. To drop every cache, bump `VERSION` in `sw.js`.
 
-**Canon Codex.** `public/codex.html` is the design codex: factions, races, classes, professions, skill progression, gear, worlds, lore, town services, controls and creatures. It deploys with the game: https://molochdagod.github.io/grudge-galaxies/codex.html (`codex.html` next to the game's `index.html`), and the in-game Codex window links to it.
+**Canon Codex.** `nexus/` builds the design codex at info.grudge-studio.com/nexus (`public/codex.html` only sends people there): factions, races, classes, professions, skill progression, gear, worlds, lore, town services, controls and creatures. It deploys with the game: https://molochdagod.github.io/grudge-galaxies/codex.html (`codex.html` next to the game's `index.html`), and the in-game Codex window links to it.
 
 `main` is the single source: work happens on branches and reaches players only through a merge to `main`. Repo
 **Settings → Pages → Source** must be **GitHub Actions**; with *Deploy from a branch*, GitHub also publishes the raw
