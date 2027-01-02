@@ -119,7 +119,9 @@ const SKILLMATH = (() => {
   /** average damage a second over a fight, one second of thinking at a time: abilities when ready, basic attacks between */
   const fight = o => {
     const E = { weapon: 98.7, power: 120, crit: 0.1, critDmg: 1.6, armour: 90, resist: 42, def: 36, dodge: 0.04, level: 15, seconds: 60, ...o.env };
-    const t = o.mods, W = o.weapon, magica = !!W.cast; let time = 0, dmg = 0, strain = 0, bal = o.balance ?? 0, pool = E.pool ?? 400, shield = 0, casts = 0;
+    const t = o.mods, W = o.weapon, magica = !!W.cast; let time = 0, dmg = 0, strain = 0, bal = o.balance ?? 0, shield = 0, casts = 0, idle = 0;
+    const MAX = (E.pool ?? 400) + (magica ? t.mind || 0 : 0), regen = MAX * 0.012 * (1 + eff(magica ? t['mind regeneration'] || 0 : 0) / 100); let pool = MAX;
+    const price = (cost) => magica ? mindCost(cost, t.channeling, bal) : cost;
     const acc = magica ? t['casting accuracy'] || 0 : t[W.skill + ' accuracy'] || 0, m = { acc, def: E.def };
     const crit = E.crit + spareCrit(m), mit = (magica ? E.resist : E.armour); const red = 1 - mit / (mit + 280 + 22 * E.level);
     const land = magica ? 1 - miss(m) / 2 : (1 - miss(m)) * (1 - E.dodge);
@@ -128,19 +130,21 @@ const SKILLMATH = (() => {
     let first = o.opener ? opener(t.ambush || 0) : 1;
     let vent = 0;
     while (time < E.seconds) {
-      if (o.ground && strain > 45 && vent <= time) { strain = Math.max(0, strain - 60); vent = time + 20; time += castTime(2, t['casting speed']); continue; }
-      const a = abil.find(x => (ready[x.name] || 0) <= time && pool >= x.cost) || null;
+      if (o.ground && strain > 45 && vent <= time) { strain = Math.max(0, strain - 60); vent = time + 20; const dt = castTime(2, t['casting speed']); pool = Math.min(MAX, pool + regen * dt); time += dt; continue; }
+      const a = abil.find(x => (ready[x.name] || 0) <= time && pool >= price(x.cost)) || null;
+      // out of Mind: wait a second for it to come back, as a player would have to
+      if (!a && magica && pool < price(W.cost)) { pool = Math.min(MAX, pool + regen); strain = Math.max(0, strain - 2); time += 1; idle += 1; continue; }
       const src = a ? a.source : W.source, base = a ? a.cast || 0 : W.cast || 0;
       const dt = a ? Math.max(1, castTime(base, t['casting speed'])) : magica ? Math.max(1, castTime(W.cast, t['casting speed'])) : swing(W.base, t[W.skill + ' speed']);
       const size = a ? a.mult : magica ? W.mult : W.base / 2;
       const dm = magica || src === 'Omni' || src === 'Omen' ? damageMul(t['spell damage']) * damageMul(t[(src || '').toLowerCase() + ' power']) * leanMul(src, bal) : damageMul(t[W.skill + ' damage']);
-      const c = a ? a.cost : W.cost || 0, real = magica ? mindCost(c, t.channeling, bal) : c;
+      const real = price(a ? a.cost : W.cost || 0);
       const d = unit * size * dm * (o.form || 1) * first; first = 1; dmg += d; if (src === 'Omni') shield += d * 0.2;
       if (magica && o.follow !== false) { if (src === 'Omni') bal = clamp(bal + 6, -100, 100); if (src === 'Omen') { bal = clamp(bal - 6, -100, 100); casts += backlash(strain, t['strain control'], bal); strain = clamp(strain + 6, 0, 100); } }
-      if (a) ready[a.name] = time + a.cd; pool = Math.min(E.pool ?? 400, pool - real + (E.pool ?? 400) * 0.012 * (1 + (t['mind regeneration'] || 0) / 100) * dt);
+      if (a) ready[a.name] = time + a.cd; pool = Math.min(MAX, pool - real + regen * dt);
       strain = Math.max(0, strain - 2 * dt); time += dt;
     }
-    return { dps: dmg / time, shield: shield / time, backlashes: casts, miss: miss(m), crit };
+    return { dps: dmg / time, shield: shield / time, backlashes: casts, idle, left: pool, miss: miss(m), crit };
   };
   return { CAP, LIM, eff, rawMiss, miss, spareCrit, swing, damageMul, taken, avoid, check, state, castTime, keepCast, STILL, leanMul, mindCost, backlash, MOVE, npcDetect, spotted, castHeard, opener, START, assembly, points, grade, craft, heal, budget, FAMILIES, family, parse, perkText, total, fight };
 })();

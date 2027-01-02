@@ -5,7 +5,7 @@ const starterCheck = (mods, sheets) => {
   const ab = (...n) => n.map(x => { const [source, , cost, cast, cd, mult] = sheets[x]; return { name: x, source, cost, cast, cd, mult }; });
   const own = (name, cost, cd, mult) => ({ name, source: 'Body', cost, cast: 0, cd, mult });
   const fist = { skill: 'unarmed', base: 2 }, knife = { skill: 'one-hand', base: 1.8 }, pistol = { skill: 'pistol', base: 2 };
-  const omni = { source: 'Omni', cast: 1.5, mult: 0.45, cost: 8 }, omen = { source: 'Omen', cast: 1.5, mult: 0.45, cost: 6 }, lash = { source: 'Omni', cast: 1.2, mult: 0.4, cost: 7 };
+  const omni = { source: 'Omni', cast: 1.5, mult: 0.42, cost: 8 }, omen = { source: 'Omen', cast: 1.5, mult: 0.42, cost: 6 }, lash = { source: 'Omni', cast: 1.2, mult: 0.4, cost: 7 };
   const run = (who, how, k, o) => ({ who, how, ...S.fight({ mods: mods[k], ...o }) });
   return [
     run('Brawler', 'Fists, Power Strike, Berserk', 'brawler', { weapon: fist, abilities: [own('Power Strike', 60, 6, 2.2)], form: 1 + 0.5 * 10 / 45 }),

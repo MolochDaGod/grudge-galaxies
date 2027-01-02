@@ -37,6 +37,12 @@ describe('skill math', () => {
   it('crafting never beats its resources', () => { for (const r of [200, 600, 1000]) expect(S.craft({ assembly: 300, experimentation: 300, resources: r, station: 9 }).quality).toBeLessThanOrEqual(r); });
   it('abilities stay inside the damage budget', () => { for (const [n, a] of Object.entries(N.ABILITIES)) if (a[5]) expect(a[5], n).toBeLessThanOrEqual(S.budget(a[4], a[3]) + 0.01); });
   it('every new ability has a sheet and every sheet is used', () => { const used = new Set(d.PD.flatMap((p) => boxes(p).flatMap((b) => b.ab))); for (const p of N.NEW) for (const b of boxes(d.PD.find((x) => x.k === p.k))) for (const a of b.ab) expect(N.ABILITIES[a], a).toBeTruthy(); for (const a of Object.keys(N.ABILITIES)) expect(used.has(a), a).toBe(true); });
+  it('casters stop when their Mind runs out, and regeneration thins like every other skill', () => {
+    const run = (m, pool) => S.fight({ mods: m, weapon: { source: 'Omni', cast: 1.5, mult: 0.42, cost: 40 }, abilities: [], env: { pool } });
+    const poor = run({}, 100), rich = run({}, 9999);
+    expect(poor.idle).toBeGreaterThan(20); expect(poor.left).toBeGreaterThanOrEqual(0); expect(poor.dps).toBeLessThan(rich.dps / 2);
+    expect(run({ 'mind regeneration': 400 }, 100).dps).toBeCloseTo(run({ 'mind regeneration': 300 }, 100).dps, 5);
+  });
   it('combat starters land within 30% of each other', () => { const v = starters(mods, N.ABILITIES).map((r) => r.dps); expect(Math.max(...v) / Math.min(...v)).toBeLessThan(1.3); });
 });
 it('the page has no placeholder left and its script parses', () => { const h = page(d); expect(h).not.toMatch(/\/\*@/); expect(() => new Function(h.match(/<script>([\s\S]*?)<\/script>/)[1])).not.toThrow(); });
