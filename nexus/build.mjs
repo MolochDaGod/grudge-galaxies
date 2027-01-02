@@ -18,7 +18,7 @@ const merge = pk => { const t = new Map(); for (const k of pk) { const { n, name
 const boxes = p => [p.novice, ...p.branches.flatMap(b => b.boxes), p.master];
 /** the original skill-point costs: 77 for a starter, 63 for an elite, nothing when a profession takes none */
 function skillPoints(p) {
-  const c = p.hidden ? Array(6).fill(0) : p.uiReq.length ? S.POINTS.elite : S.POINTS.starter;
+  const c = p.hidden || p.k === 'politician' ? Array(6).fill(0) : p.uiReq.length ? S.POINTS.elite : S.POINTS.starter;
   p.novice.ptsNew = c[0]; p.master.ptsNew = c[5]; for (const br of p.branches) br.boxes.forEach((b, t) => { b.ptsNew = c[t + 1]; });
 }
 function price(p, fresh) {
@@ -67,12 +67,11 @@ export function compose() {
   // classes
   for (const [k, ch] of Object.entries(N.CLASS_CHANGES)) { const c = d.CLASSES2.find(x => x.k === k); c.profs = [...ch.start, ...c.start.filter(x => !ch.start.includes(x)), ...(ch.also || []), ...c.profs.filter(x => !c.start.includes(x) && !ch.start.includes(x))]; c.start = ch.start;
     for (const [p, a] of Object.entries(ch.alt || {})) c.paths[+p[1]].ksAlt = a; for (const [i, a] of Object.entries(ch.capAlt || {})) c.caps[i][5] = a; }
-  d.BUILDS.find(b => b[0] === 'City Founder')[2][1] = ['artisan', [0, 2]]; // all 18 Artisan boxes would put it at 251
   d.BUILDS = [...d.BUILDS, ...N.BUILDS];
   const g = '#9cc96b';
   d.FIND = [[g, 'Thief, Invoker and Formweaver added', 'Three full starting professions, scored and priced by the same rules as the rest.'],
     [g, 'Starweaver, Shifter and Mystic added', 'Three elite professions: the teleporting higher wizard, the master of forms and camouflage, and the crafter of magica weapons and armor.'],
-    [g, 'Skill points are 77 and 63', 'A starting profession costs 77 of your 250 skill points to master, an elite 63. The old tier prices for points are gone; tiers now only set credits and XP.'],
+    [g, 'Skill points are 77 and 63', 'A starting profession costs 77 of your 250 skill points to master, an elite 63. Politician costs none, so running a city never takes points from how you play. The old tier prices for points are gone; tiers now only set credits and XP.'],
     [g, 'Elites need a finished branch', 'Box IV of a branch, two branches, or a whole Master, instead of box II.'],
     [g, 'Every + is a whole number', '1 point is 1% for almost everything, 2 points for hitting and defending. See Skill math.'],
     [g, 'Thief hacks early', 'Quick Hack at Novice and Hotwire at Smuggling I: a small version of slicing. The points carry over into Smuggler.'],

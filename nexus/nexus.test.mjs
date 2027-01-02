@@ -35,7 +35,7 @@ describe('professions', () => {
   });
 });
 describe('unlocks', () => {
-  it('a starter costs 77 skill points and an elite 63, out of 250', () => { for (const p of d.PD) expect(p.tot.ptsNew, p.name).toBe(p.uiReq.length ? 63 : 77); });
+  it('a starter costs 77 skill points and an elite 63, out of 250', () => { for (const p of d.PD) expect(p.tot.ptsNew, p.name).toBe(p.k === 'politician' ? 0 : p.uiReq.length ? 63 : 77); });
   it('every elite needs a finished branch or a Master, never half a branch', () => { for (const p of d.PD) for (const r of [...p.uiReq, ...(p.altReq || [])]) expect(r, p.name).toMatch(/ IV$|^Master /); });
   it('every example build meets the unlocks of what it contains', () => {
     for (const [name, , parts] of d.BUILDS) { const have = new Set(parts.flatMap(([k, br]) => { const p = d.PD.find((x) => x.k === k); return (br === 'all' ? boxes(p) : [p.novice, ...br.flatMap((i) => p.branches[i].boxes)]).map((b) => b.n); }));

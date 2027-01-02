@@ -12,7 +12,7 @@ R=[
  ("CorSec vs Flail Battle","Guard vs Flail Battle"),("CorSec","Coraxis Guard"),("Lok Nyms Stronghold","Scoria Nyx Stronghold"),("Downed Blood Razer Transport","Downed Blood Reaver Transport"),
  ("Singing Mountain","Chanting Peak"),("Hidden X Wing","Hidden Starfighter"),("X Wing","Starfighter"),("X-Wing","Starfighter"),("Echo Base","Frosthold Base"),
  ("Wampa Ice Caves","Frost Ape Caves"),("Wampa Matriarch","Frost Ape Matriarch"),("Wampas","Frost apes"),("Wampa","Frost Ape"),("Tauntaun hide","Snowstrider hide"),("Tauntaun","Snowstrider"),
- ("Teras Kasi","Iron Palm"),("Mos Eisley","Ashport"),("Mos Espa","Espa Hollow"),("Mos Entha","Enthara"),("Mos Taike","Taikor"),("Sand Crawler","Sandhauler"),("Sandcrawler","Sandhauler"),
+ ("Teras Kasi","Omni Palm"),("Mos Eisley","Ashport"),("Mos Espa","Espa Hollow"),("Mos Entha","Enthara"),("Mos Taike","Taikor"),("Sand Crawler","Sandhauler"),("Sandcrawler","Sandhauler"),
  ("Kor Vella","Sorrowmere"),("Vreni Island","Vesk Isle"),("Doaba Guerfel","Dorvan Gulch"),("Bela Vistal","Brightvale"),("Deeja Peak","Deyla Peak"),("Rhoa Arod","Rhoan Ford"),("Agrilat Swap","Agrin Marsh"),
  ("Yavin 4","Verdance IV"),("Yavin IV","Verdance IV"),("Yavin4","Verdance IV"),
  # planets

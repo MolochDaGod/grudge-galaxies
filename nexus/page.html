@@ -281,7 +281,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
       <tr><td>Invoker Novice</td><td>Omni Spark and Omen Dart, one from each source; starter staff and orb</td></tr>
       <tr><td>Formweaver Novice</td><td>Stone Form and Wind Form, Knit to heal, Thread Lash to fight</td></tr>
       <tr><td>Thief Smuggling 2 · Invoker Reliquary 1 · Formweaver Shaping 1</td><td>Craft low-level magica: vials, charms, sigils</td></tr>
-      <tr><td>Politician Novice</td><td>Place a city hall, manage taxes, grant zoning rights</td></tr>
+      <tr><td>Politician Novice</td><td>Place a city hall, manage taxes, grant zoning rights. Politician costs no skill points</td></tr>
       <tr><td>Politician Civic 1</td><td>Install mission terminals in a player city</td></tr>
       <tr><td>Doctor Master · Combat Medic Master</td><td>Place a hospital</td></tr>
       <tr><td>Chef Master · Dancer Master · Musician Master</td><td>Place a cantina (dancer and musician masters also a theater)</td></tr>
@@ -315,7 +315,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <div class="fx" id="fxFight"></div>
 
   <h3>Casting: the Omni and the Omen</h3>
-  <p>Magica is drawn from two places, and neither is evil. The <b style="color:#22d3ee">Omni</b> is the source of all: the power, speed and control of thought, and the hands that heal. It gave itself away, so a caster only remembers it. The <b style="color:#ff8a7e">Omen</b> is the part that was stolen when it let go, and it became four shared minds: Death, Fear, Forms, and a counterfeit Omni. Any caster can use both, in any mix. There are no sides to pick and nothing to keep in balance.</p>
+  <p>The <b style="color:#22d3ee">Omni</b> is the All: the one that everything came from. The <b style="color:#ff8a7e">Omen</b> are its fractions: lost, empowered, and fueled by hunger for the Omni. A caster draws small magica from both, in any mix, and there is nothing to balance. Omni spells protect you. Omen spells hit harder and wear on you.</p>
   <div class="tblwrap"><table><thead><tr><th>Source</th><th>What you gain</th><th>What it costs</th></tr></thead><tbody id="smSources"></tbody></table></div>
   <div class="fx" id="fxCast"></div>
 
@@ -395,7 +395,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
     <tr><td><span class="tier tC">C</span></td><td>25 – 55</td><td class="num">×0.45</td><td>Feeders and utility; cheap so everyone can dip in.</td></tr>
     <tr><td><span class="tier tD">D</span></td><td>under 25</td><td class="num">×0.30</td><td>Cosmetic or currently empty trees; fill them, then move to C.</td></tr>
   </tbody></table></div>
-  <p>Tiers set credits and XP only. Skill points are the same for every profession: 77 for a starter, 63 for an elite. Credits are first normalised to one ladder (starting 100 / 1,000–4,000 / 5,000; elite 5,000 / 6,000–9,000 / 10,000), then multiplied.</p>
+  <p>Tiers set credits and XP only. Skill points are the same for every profession: 77 for a starter, 63 for an elite. The one exception is Politician, which costs none. Credits are first normalised to one ladder (starting 100 / 1,000–4,000 / 5,000; elite 5,000 / 6,000–9,000 / 10,000), then multiplied.</p>
   <h3>Skill point budget</h3>
   <p>Every character has <b>250 skill points</b>. One starter and one elite above it cost 140, which leaves 110 for another path. Three full professions fit; four don't.</p>
   <div class="tblwrap"><table><thead><tr><th>Example build</th><th>Professions</th><th class="num">Points</th><th class="num">Credits</th><th class="num">XP</th></tr></thead><tbody id="buildRows"></tbody></table></div>
@@ -433,7 +433,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="lore">
   <h2>Lore &amp; ancient sites</h2>
   <div class="note" id="machNote"></div>
-  <p>Every site has a type, and most belong to one of the three powers: the <b>Omni</b> (the source of all, now a voice without power), the <b>Omen</b> (the stolen source, turned into shared minds), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
+  <p>Every site has a type, and most belong to one of the three powers: the <b>Omni</b> (the All, the one everything came from), the <b>Omen</b> (its lost fractions, hungry for it), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
   <div class="chips" id="typeChips"></div>
   <div class="tools" role="group" aria-label="Filter sites"><input aria-label="Search sites" id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select aria-label="World" id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
   <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Power</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
