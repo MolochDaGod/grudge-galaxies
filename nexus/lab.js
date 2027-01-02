@@ -20,7 +20,7 @@
   $("#smEff").innerHTML = row("Points that count", e => n1(e)) + row("In a straight fight (4 = 1%)", e => p1(e / 400)) + row("In a contest (2 = 1%)", e => p1(e / 200)) + row("Dodge, block, counterattack (10 = 1%)", e => p1(e / 1000));
 
   const card = (c, t, f, text, eg) => `<div class="card" style="--c:${c}"><h4>${t}</h4><code>${f}</code><p>${text}</p>${eg ? `<p class="eg">${eg}</p>` : ""}</div>`;
-  const red = "#e0625a", cy = "#22d3ee", gold = "#e0a54a", grey = "#a99be0", vi = "#c39be0";
+  const red = "var(--combat)", cy = "var(--magic)", gold = "var(--crafting)", grey = "#a99be0", vi = "var(--social)";
   const br = MODS.brawler, th = MODS.thief, iv = MODS.invoker, ws = MODS.weaponsmith, D3 = 36;
   const m0 = { acc: 20, def: D3 }, m1 = { acc: br["unarmed accuracy"], def: D3 }, st1 = S.state(100, 30), st2 = S.state(20, 80);
   $("#fxFight").innerHTML = [

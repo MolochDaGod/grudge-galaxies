@@ -68,7 +68,7 @@ footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padd
 .tS{background:#e0625a}.tA{background:#f2b04a}.tB{background:#9cc96b}.tC{background:#5fc4e8}.tD{background:#a99be0}
 .find{display:grid;gap:8px;padding:0;list-style:none}.find li{border:1px solid var(--line);border-left:4px solid var(--c,var(--gold));border-radius:8px;background:var(--panel);padding:10px 14px;font-size:14px}
 .find li b{color:var(--c,var(--gold))}
-svg#graph{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.graphwrap{overflow-x:auto}svg#graph{display:block;width:100%;min-width:820px;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 svg#graph text{font:12px var(--body);fill:#efe4cf}svg#graph .sm{font:10px var(--mono);fill:#a8977a}
 th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .down{color:#9cc96b}.up{color:#e0625a}
@@ -95,7 +95,8 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 .ct-prof{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:4px 0}.ct-prof select,.ct-prof input{background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:4px 6px;font:12px var(--body);max-width:160px}.ct-prof input{width:64px}
 @media (max-width:1000px){.ct-wrap{grid-template-columns:minmax(0,1fr)}.ct-side{position:static}.ct-paths{grid-template-columns:minmax(0,1fr)}.ct-caps{flex-wrap:wrap}}
 @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;max-height:none}.branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{nav.toc,.tools{display:none}.wrap{display:block}body{background:#fff;color:#000}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.card,.prof,.br,.lab,.lab .out,.steps li,.note,.fx code,table,th,td{background:#fff!important;color:#000!important}.pk,.ab,.eg,.note,h1,h2,h3{color:#000!important}nav.toc,.tools{display:none}.wrap{display:block}body{background:#fff;color:#000}}
 .pk small{color:var(--muted);font:11.5px var(--mono);white-space:nowrap}
 .fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:12px;margin:12px 0}
 .fx .card h4{margin-bottom:4px}.fx code{display:block;font:13px/1.55 var(--mono);color:#ffd99a;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
@@ -204,7 +205,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
       <div id="ctInfo" class="ct-info"></div>
       <h4 style="margin:14px 0 6px;font:600 15px var(--title);color:var(--gold)">Your professions</h4>
       <div id="ctProfs"></div>
-      <div class="tools" style="margin-top:8px"><button id="ctMax" aria-pressed="false">Try 25 points</button><button id="ctReset" aria-pressed="false">Clear tree</button></div>
+      <div class="tools" style="margin-top:8px"><button id="ctMax">Try 25 points</button><button id="ctReset">Clear tree</button></div>
     </aside>
   </div>
 </section>
@@ -235,7 +236,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <div class="grid" id="newStarters" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))"></div>
   <h3>All professions</h3>
   <div class="tools" role="group" aria-label="Filter professions">
-    <input id="profSearch" type="search" placeholder="Search professions, branches or requirements">
+    <input id="profSearch" type="search" aria-label="Search professions" placeholder="Search professions, branches or requirements">
     <button data-cat="all" aria-pressed="true">All</button>
     <button data-cat="start" aria-pressed="false">Starting</button>
     <button data-cat="combat" aria-pressed="false">Combat</button>
@@ -338,14 +339,14 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="unlocks">
   <h2>Profession unlocks</h2>
   <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">perks</span> (skill points, with what each one is worth; see <a href="#skillmath">Skill math</a>) and weapon certifications. Costs are the balance review's tier pricing.</p>
-  <div class="tools"><select id="puSel" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
+  <div class="tools"><select id="puSel" aria-label="Profession" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
   <div id="puOut"></div>
 </section>
 
 <section id="connections">
   <h2>Connections</h2>
   <p>Starting professions feed the elite ones. Each line is a requirement: finish the named box and the elite profession's trainer will teach you. A box on one tree can open several elite paths, which is what makes hybrid builds possible. Dashed lines are a second way in: meet either set.</p>
-  <svg id="graph" role="img" aria-label="Profession requirement graph"></svg>
+  <div class="graphwrap" tabindex="0" role="region" aria-label="Profession requirement graph, scrolls sideways on small screens"><svg id="graph" role="img" aria-label="Profession requirement graph"></svg></div>
   <h3>Feeder boxes</h3>
   <div class="tblwrap"><table><thead><tr><th>Box</th><th>Opens</th></tr></thead><tbody id="feedRows"></tbody></table></div>
   <h3>Class affinities</h3>
@@ -425,7 +426,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
   <div class="note" id="machNote"></div>
   <p>Every site has a type and a lean. <b>Lean</b> is which side of the old story it favors: <b>Omni</b> (the All that parted itself), <b>Machine</b> (the cores it merged with), <b>Omen</b> (dark signs and things that should stay buried), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
   <div class="chips" id="typeChips"></div>
-  <div class="tools" role="group" aria-label="Filter sites"><input id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
+  <div class="tools" role="group" aria-label="Filter sites"><input aria-label="Search sites" id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select aria-label="World" id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
   <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Lean</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -673,7 +674,8 @@ function drawBal() {
   const rows = PD.map(p => ({ name: p.name, tier: p.tier, ...p.tot })).sort((a, b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortD);
   $("#balTable tbody").innerHTML = rows.map(r => `<tr><td>${r.name}</td><td><span class="tier t${r.tier}">${r.tier}</span></td><td class="num">${r.val}</td><td class="num">${r.abilities}</td><td class="num">${r.empty + r.missing}</td><td class="num">${nf(r.cr)}</td><td class="num">${nf(r.xp)}</td><td class="num">${r.ptsNew}</td></tr>`).join("");
 }
-document.querySelectorAll("#balTable th.sort").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (k === "name" || k === "tier" ? 1 : -1); sortK = k; drawBal(); }));
+document.querySelectorAll("#balTable th.sort").forEach(th => { const go = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (k === "name" || k === "tier" ? 1 : -1); sortK = k; drawBal(); mark(); }; th.tabIndex = 0; th.onclick = go; th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+const mark = () => document.querySelectorAll("#balTable th.sort").forEach(th => th.setAttribute("aria-sort", th.dataset.k !== sortK ? "none" : sortD > 0 ? "ascending" : "descending")); mark();
 drawBal();
 // builds
 const BYK = Object.fromEntries(PD.map(p => [p.k, p]));
@@ -751,7 +753,7 @@ function toggle(id) {
 function nodeBtn(id) {
   const n = nodeInfo(id), has = st.taken.has(id), b = blockers(id, st.taken), afford = costOf(st.taken) + n.cost <= earned();
   const cls = has ? "on" : b.length ? "lock" : afford ? "ok" : "poor";
-  return `<button class="nd ${cls} ${n.tier === 5 ? "ks" : ""} ${n.tier === 6 ? "cap" : ""} ${st.focus === id ? "foc" : ""}" data-id="${id}" title="${n.name}"><span>${n.name}</span><small>${n.type === "A" ? "Ability" : n.type === "U" ? "Aura" : "Passive"} · ${n.cost} pt${n.cost > 1 ? "s" : ""}</small></button>`;
+  return `<button class="nd ${cls} ${n.tier === 5 ? "ks" : ""} ${n.tier === 6 ? "cap" : ""} ${st.focus === id ? "foc" : ""}" data-id="${id}" aria-pressed="${has}" aria-label="${n.name}, ${n.cost} point${n.cost > 1 ? "s" : ""}, ${has ? "learned" : b.length ? "locked: " + b.join("; ") : afford ? "available" : "not enough points"}"><span>${n.name}</span><small>${n.type === "A" ? "Ability" : n.type === "U" ? "Aura" : "Passive"} · ${n.cost} pt${n.cost > 1 ? "s" : ""}</small></button>`;
 }
 function drawTree() {
   const c = curCls(), spent = costOf(st.taken), pts = earned();
@@ -765,15 +767,18 @@ function drawTree() {
   });
   g += `</div><div class="ct-caps"><em>CAPSTONE · choose one</em>${nodeBtn("cap0")}${nodeBtn("cap1")}</div>`;
   $("#ctGrid").innerHTML = g;
+  drawInfo();
+  const learned = [...st.taken].map(nodeInfo).filter(x => x.type === "A").map(x => x.name);
+  $("#ctSum").textContent = learned.length ? "Abilities: " + learned.join(", ") : "No abilities learned yet.";
+  document.querySelectorAll("#ctGrid .nd").forEach(el => { const id = el.dataset.id; el.onclick = () => { toggle(id); document.querySelector(`#ctGrid [data-id="${id}"]`).focus(); }; el.onmouseenter = el.onfocus = () => { if (st.focus !== id) { st.focus = id; drawInfo(); } }; });
+}
+function drawInfo() {
+  document.querySelectorAll("#ctGrid .nd").forEach(el => el.classList.toggle("foc", el.dataset.id === st.focus));
   const n = nodeInfo(st.focus), b = blockers(st.focus, new Set([...st.taken].filter(x => x !== st.focus)));
   $("#ctInfo").innerHTML = `<div class="eyebrow">${n.tier === 0 ? "Core" : n.tier === 6 ? "Capstone" : n.tier === 5 ? curCls().paths[n.p].name + " keystone" : curCls().paths[n.p].name + " · tier " + n.tier}</div>
     <h4>${n.name}</h4><p>${n.d}</p><p class="stat">${n.type === "A" ? "Active ability" : n.type === "U" ? "Aura / group effect" : "Passive"} · costs <b>${n.cost}</b> point${n.cost > 1 ? "s" : ""}</p>
     ${b.length ? `<ul class="ct-need">${b.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="ct-okmsg">${st.taken.has(st.focus) ? "Learned. Click again to unlearn." : "Requirements met."}</p>`}`;
-  const learned = [...st.taken].map(nodeInfo).filter(x => x.type === "A").map(x => x.name);
-  $("#ctSum").textContent = learned.length ? "Abilities: " + learned.join(", ") : "No abilities learned yet.";
-  document.querySelectorAll("#ctGrid .nd").forEach(el => { el.onclick = () => toggle(el.dataset.id); el.onmouseenter = () => { if (st.focus !== el.dataset.id) { st.focus = el.dataset.id; drawInfoOnly(); } }; });
 }
-function drawInfoOnly() { const keep = st.focus; drawTree(); st.focus = keep; }
 function drawCtProfs() {
   const c = curCls();
   $("#ctProfs").innerHTML = c.profs.map(k => `<label class="ct-prof">${PNAME[k]}<select data-k="${k}">${LVLS.map(([v, l]) => `<option value="${v}" ${st.profs[k] === v ? "selected" : ""}>${l}${PTS_OF[v] ? " (+" + PTS_OF[v] + ")" : ""}</option>`).join("")}</select></label>`).join("")
