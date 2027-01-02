@@ -39,6 +39,7 @@ th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color
 td.num{font-family:var(--mono);text-align:right}
 .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .tblwrap table{margin:0}
+@media(max-width:640px){#puOut .box,#puOut .box thead,#puOut .box tbody{display:block}#puOut .box tr{display:grid;grid-template-columns:1fr 46px 62px 74px}#puOut .box th,#puOut .box td{border:0;padding:8px 6px;min-width:0}#puOut .box tr{border-bottom:1px solid var(--line)}#puOut .box td:last-child{grid-column:1/-1;padding-top:0}#puOut .box th:last-child{display:none}#puOut .box th{font-size:10px;letter-spacing:0}}
 kbd{font:600 12px var(--mono);background:#2a2015;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;color:var(--gold)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .tools input{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--fg);font:inherit}
@@ -264,7 +265,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
       <tr><td><b>All 18 boxes</b></td><td class="num"><b>77</b></td><td class="num"><b>63</b></td><td class="num"><b>45,100</b></td><td class="num"><b>135,000</b></td></tr>
     </tbody>
   </table></div>
-  <p class="note">Experience costs grow with each box and differ per tree. Examples: Medic Injury Treatment 1 needs 1,000 medical XP and box 4 needs 15,000. Pistoleer boxes need 175,000 to 450,000 pistol XP. Novice boxes for starting professions are free of XP.</p>
+  <p class="note">These are full prices. A profession's <a href="#balance">tier</a> can lower its credits and XP, never its skill points: Artisan is tier C and pays 45%. Experience costs grow with each box and differ per tree. Examples: Medic Injury Treatment 1 needs 1,000 medical XP and box 4 needs 15,000. Pistoleer boxes need 175,000 to 450,000 pistol XP. Novice boxes for starting professions are free of XP.</p>
   <h3>Notable unlocks</h3>
   <div class="tblwrap"><table>
     <thead><tr><th>Box</th><th>Grants</th></tr></thead>
@@ -343,7 +344,7 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 
 <section id="unlocks">
   <h2>Profession unlocks</h2>
-  <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">skill bonuses</span> (what a point of each does is in <a href="#skillmath">Skill math</a>) and weapon certifications. Costs are the balance review's tier pricing.</p>
+  <p>Every box in every profession, with what it costs and what it gives you: <span style="color:#ffd99a">abilities</span> (new actions on your hotbar), <span style="color:#bfe4ff">skill bonuses</span> (what a point of each does is in <a href="#skillmath">Skill math</a>) and weapon certifications. Credits and XP are after the profession's <a href="#balance">tier price</a>.</p>
   <div class="tools"><select id="puSel" aria-label="Profession" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit;min-width:240px"></select></div>
   <div id="puOut"></div>
 </section>
@@ -432,10 +433,10 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
 <section id="lore">
   <h2>Lore &amp; ancient sites</h2>
   <div class="note" id="machNote"></div>
-  <p>Every site has a type and a lean. <b>Lean</b> is which of the three powers it favors: the <b>Omni</b> (the source of all, now a voice without power), the <b>Omen</b> (the stolen source, turned into shared minds), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
+  <p>Every site has a type, and most belong to one of the three powers: the <b>Omni</b> (the source of all, now a voice without power), the <b>Omen</b> (the stolen source, turned into shared minds), the Ancient <b>Machines</b> (the looms the Omni used to part itself), or <b>none</b>. Visiting a site adds its note to your Codex; hidden chambers open from events inside their parent site.</p>
   <div class="chips" id="typeChips"></div>
   <div class="tools" role="group" aria-label="Filter sites"><input aria-label="Search sites" id="siteSearch" type="search" placeholder="Search sites, worlds, regions or rewards"><select aria-label="World" id="siteWorld" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 10px;font:inherit"><option value="">All worlds</option></select></div>
-  <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Lean</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="siteTable"><thead><tr><th>Site</th><th>World · region</th><th>Type</th><th>Power</th><th>Reward</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="resources">
