@@ -134,6 +134,45 @@ node tools/asset_intake.mjs in.glb --out out.glb [--height m]   # make a downloa
 Open the site with `?debug` in the address to expose `window.__gg(expr)` for automated checks; it does
 nothing otherwise.
 
+## Designing in the running game (grudge.* and the F9 console)
+
+Open the game with `?design` in the address (or run `grudge.design.enable()` once; it's remembered), then press **F9**.
+
+- **Console tab.** Type code and press Enter; the value of the last expression is printed and `await` works. Shift+Enter
+  gives a new line, the up and down arrows bring back history, and Tab completes `grudge.` names. Errors show in red and
+  never stop the game, and typing here never moves your character.
+- **Scripts tab.** Save scripts in this browser, run them, mark them **auto** to run each time a game starts, and export or
+  import them as JSON. Ctrl+S saves, Ctrl+Enter runs.
+- **Docs tab.** Every command, the same list as `grudge.help()`.
+
+```js
+grudge.world.here()                                  // planet, position, nearest place, area tier, night, realm event
+grudge.world.teleport(1200, -800)
+grudge.spawn.enemy('orc', { count: 3 })              // also { x, z, tier, hpMul, elite, name }; returns handles
+grudge.spawn.enemy('kimogila', { elite: true, hpMul: 5 }).kill()
+grudge.events.start('hunt')                          // incursion | hunt | defend
+grudge.player.credits(500); grudge.player.heal()
+grudge.ui.banner('Ambush!', 'Hold the ridge'); grudge.ui.waypoint(300, 200, 'Ridge')
+const off = grudge.on('kill', p => grudge.ui.toast('Killed ' + p.g.name))   // hooks: tick, kill, planet
+grudge.scripts.save('ambush', "grudge.spawn.enemy('orc', { count: 5 })", true)
+```
+
+Anything that changes the game (spawning, teleporting, credits, XP, healing, events, hooks, running saved scripts) only
+works in designer mode, so it doesn't happen by accident. Reading (`here()`, `places()`, `enemies()`, `help()`) works
+everywhere. Designer mode is a local convenience toggle, not anti-cheat: anyone can turn it on in their own browser, so
+anything that must be protected (shared progression, the economy) has to be checked by the server.
+
+Imported scripts arrive with autorun off; read them, then turn autorun on yourself. Scripts run with the page's access,
+including your sign-in, so only import scripts you trust.
+
+**Sign-in.** The console's Sign in button (and `grudge.auth.login()`) uses the game's existing Grudge ID sign-in
+(`window.grudgeAuth` from `public/shim.js`), the same one-account login as the Arcade; signing in or out reloads the page
+so saves switch to the right account. It works where the game is served from a host on the ID service's allow-list
+(`AUTH_ALLOWED_RETURN_HOSTS` on the `grudge-identity-api` Worker). `grudge.auth.token()` gives scripts the session token
+for Grudge APIs.
+
+Code: `src/design/api.ts` (API), `src/design/console.ts` (console), `src/design/auth.ts` (sign-in).
+
 ## Playtesting
 
 Two ways to put the game in front of testers:
