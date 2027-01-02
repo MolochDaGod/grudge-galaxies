@@ -1,0 +1,221 @@
+/* The profession data added in January 2027: Thief, Invoker and Formweaver, the reworked Smuggler, second routes into
+ * elite professions, and what low-level magica can be crafted. build.mjs merges this into data.json. */
+// ability: name: [source, pool, cost, cast s, cooldown s, damage in weapon hits (0 = none), what it does]
+// source: Omni, Omen, Body (muscle, blades and guns), Craft
+const ABILITIES = {
+  // ---- Thief ----
+  'Cheap Shot': ['Body', 'Action', 40, 0, 8, 1.6, 'A dirty punch. Dazes for 2 s; from hiding it uses your Ambush bonus.'],
+  'Pick Pocket': ['Body', 'Action', 20, 1, 20, 0, 'Lift credits or a small item from a creature or NPC that hasn\'t noticed you. Players can\'t be robbed.'],
+  'Pick Lock': ['Body', 'Action', 20, 3, 0, 0, 'Open locked doors, chests and crates.'],
+  'Fade': ['Omen', 'Mind', 40, 0, 20, 0, 'Turn invisible: +40 to hiding, for 6 Mind a second. Striking ends it. Out of combat only.'],
+  'Hush': ['Omen', 'Mind', 35, 0, 18, 0, 'Silence one target for 3 s. It can\'t cast, call for help or raise an alarm. Can be cast while hidden.'],
+  'Borrowed Light': ['Omni', 'Mind', 50, 1, 30, 0, 'Bend light around an ally for 10 s: they get your hiding bonus. Can be cast while hidden.'],
+  'Throw Shadow': ['Omen', 'Mind', 45, 0, 25, 0, 'A shadow of you walks up to 20 m away and every enemy watches it for 6 s. Can be cast while hidden.'],
+  'Umbral Walk': ['Omen', 'Mind', 60, 0, 45, 0, 'For 8 s running counts as sneaking, and you slip between people without touching them.'],
+  'Throat Jab': ['Body', 'Action', 35, 0, 12, 1.4, 'Unarmed strike that interrupts a cast and silences for 2 s.'],
+  'Kidney Cut': ['Body', 'Action', 50, 0, 10, 2.6, 'Knife wound that bleeds the damage out over 8 s. From behind, +20%.'],
+  'Wrist Lock': ['Body', 'Action', 45, 0, 20, 1.5, 'Unarmed hold that disarms for 4 s. Bosses drop 20% damage instead.'],
+  'Quiet End': ['Body', 'Action', 80, 0, 15, 3.3, 'Knife finisher. Against a target under 35% Health that dies to it, you go straight back into hiding.'],
+  'Coat Shot': ['Body', 'Action', 50, 0, 8, 2.3, 'Fire a pistol through your coat. The first one from hiding doesn\'t reveal you.'],
+  'Leg It': ['Body', 'Action', 45, 0, 18, 1.5, 'Shoot and tumble back 8 m, clearing slows and roots.'],
+  'Flash Round': ['Omni', 'Action', 50, 0, 20, 1.2, 'Pistol round loaded with starlight: blinds everyone within 4 m of the target for 3 s.'],
+  'Last Word': ['Body', 'Action', 80, 0, 16, 3.4, 'Point-blank pistol shot. Resets if it kills.'],
+  'Hidden Pocket': ['Body', 'None', 0, 0, 0, 0, 'Passive. Two bag slots never show up on a scan.'],
+  'Mix Smoke Vial': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Smoke Vial and Lock Charm recipes.'],
+  'Bluff Patrol': ['Body', 'Action', 30, 0, 60, 0, 'Talk your way out after a patrol finds your cargo: one more Contraband check.'],
+  'Dead Drop': ['Body', 'None', 0, 3, 600, 0, 'Leave cargo in a hidden cache. It arrives at a fence in another town without you carrying it.'],
+  'Clean Getaway': ['Omen', 'Mind', 90, 0, 120, 0, 'Leave combat at once, drop every harmful effect, and vanish for 6 s leaving a shadow that enemies chase.'],
+  // ---- Smuggler (new) ----
+  'Ditch Tail': ['Body', 'Action', 50, 0, 60, 0, 'Lose every pursuer and tracker on you, seeker bots included.'],
+  'Call a Fence': ['Body', 'None', 0, 3, 900, 0, 'A fence meets you anywhere outside a city for 2 minutes and buys contraband at contact prices.'],
+  'False Manifest': ['Craft', 'None', 0, 5, 1800, 0, 'Forge papers: the next 3 scans see ordinary cargo unless the patrol beats your Contraband by 20.'],
+  'Ghost Run': ['Omen', 'Mind', 80, 2, 600, 0, 'Hide your ship or mount and everyone aboard for 60 s.'],
+  'Cut Spice': ['Craft', 'None', 0, 0, 0, 0, 'Stretch a batch of spice into 50% more doses at 20% less strength.'],
+  'Signature Blend': ['Craft', 'None', 0, 0, 0, 0, 'Name your own spice and choose which two bonuses it gives.'],
+  'Called Favor': ['Body', 'None', 0, 2, 1800, 0, 'Your contacts bail you out: clears one bounty or customs fine, or brings two hired guns for 60 s.'],
+  // ---- Invoker ----
+  'Omni Spark': ['Omni', 'Mind', 8, 1.5, 0, 0.45, 'A bolt of starlight. 20% of Omni damage becomes a shield on you.'],
+  'Omen Dart': ['Omen', 'Mind', 6, 1.5, 0, 0.45, 'A splinter of the dark between stars. Omen spells hit 10% harder and leave Strain.'],
+  'Lean': ['Body', 'None', 0, 1, 30, 0, 'Push your Balance 30 toward the Omni or the Omen.'],
+  'Ground': ['Body', 'Action', 40, 2, 20, 0, 'Put a hand to the ground and let 60 Strain run out.'],
+  'Sunlance': ['Omni', 'Mind', 45, 1.5, 8, 1.7, 'A spear of light that goes through everything in a 25 m line.'],
+  'Halo': ['Omni', 'Mind', 50, 0, 18, 0, 'Shield an ally for 20% of their Health for 10 s. The Omni power bonus makes it bigger.'],
+  'Gravity Well': ['Omni', 'Mind', 60, 1, 20, 1.3, 'Pull every enemy within 8 m to one point and slow them 40% for 4 s.'],
+  'Daybreak': ['Omni', 'Mind', 80, 2, 30, 1.8, 'Dawn for a second: damage to enemies within 10 m, and allies heal for half of it.'],
+  'Void Tether': ['Omen', 'Mind', 40, 1, 12, 1.5, 'A line of nothing between you: drains over 8 s and returns a third as Health.'],
+  'Dread Whisper': ['Omen', 'Mind', 40, 0, 20, 0, 'Fear: the target flees for 3 s. Bosses deal 20% less damage for 6 s instead.'],
+  'Hollow Star': ['Omen', 'Mind', 70, 1.5, 18, 1.8, 'A dead star hangs for 2 s, then falls in on itself. 6 m area.'],
+  'Black Tide': ['Omen', 'Mind', 80, 2, 30, 1.8, 'A wave in front of you that strips 20% of armor and resist for 10 s.'],
+  'Quicken': ['Body', 'Mind', 20, 0, 30, 0, 'Your next spell has no cast time.'],
+  'Anchor': ['Omni', 'Mind', 30, 0, 45, 0, 'For 6 s nothing interrupts your casting and you can\'t be moved.'],
+  'Fold Space': ['Omen', 'Mind', 45, 0, 20, 0, 'Step through a fold 15 m away. Allies can use it for 3 s.'],
+  'Open Conduit': ['Omen', 'None', 0, 0, 60, 0, 'For 10 s spells cost Health in place of Mind, one for one.'],
+  'Bind Vial': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Spark Vial and Dread Vial recipes.'],
+  'Read the Signs': ['Omen', 'Mind', 60, 5, 300, 0, 'Shows hidden things, ancient sites and the next world event within 300 m.'],
+  'Charge Focus': ['Craft', 'Mind', 100, 3, 0, 0, 'Store one of your spells in a focus. Anyone can release it once.'],
+  'Seal Relic': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Relic Focus and Still Point Band recipes.'],
+  'Syzygy': ['Omni', 'Mind', 120, 2, 90, 3.5, 'Omni and Omen line up: a strike on a 10 m area that counts as both sources. At the Still Point it costs nothing.'],
+  // ---- Formweaver ----
+  'Thread Lash': ['Omni', 'Mind', 7, 1.2, 0, 0.4, 'A whip of woven light, 12 m reach. In a form, your fists do this damage and cost nothing.'],
+  'Knit': ['Omni', 'Mind', 45, 1.5, 6, 0, 'Close wounds: heal 20% of Health on you or an ally.'],
+  'Stone Form': ['Body', 'Mind', 40, 0, 6, 0, 'Form. 20% less damage taken and no knockdowns; you move 15% slower.'],
+  'Wind Form': ['Omni', 'Mind', 40, 0, 6, 0, 'Form. +20% movement, +10% dodge, no falling damage.'],
+  'Beast Form': ['Body', 'Mind', 50, 0, 6, 0, 'Form. Claws: unarmed hits do 20% more and bleed.'],
+  'Glass Form': ['Omni', 'Mind', 50, 0, 6, 0, 'Form. 15% of spell damage taken goes back to the caster.'],
+  'Hollow Form': ['Omen', 'Mind', 60, 0, 6, 0, 'Form. Hits heal you for 10% of their damage; healing from others is halved.'],
+  'Star Form': ['Omni', 'Mind', 70, 0, 6, 0, 'Form. Threads and constructs are 25% stronger and allies within 10 m see in the dark.'],
+  'Rend': ['Body', 'Action', 50, 0, 8, 2.2, 'Tear at the target with whatever your form gives you: fists, claws, stone or glass.'],
+  'Long Stitch': ['Omni', 'Mind', 45, 0, 8, 0, 'A thread that heals 24% of Health over 12 s. Jumps to the next hurt ally if its owner is full.'],
+  'Snare Weave': ['Omni', 'Mind', 40, 1, 16, 0, 'Root everyone in a 5 m circle for 4 s.'],
+  'Lifeline': ['Omni', 'Mind', 50, 0, 30, 0, 'Tie yourself to an ally for 15 s: the two of you share damage evenly.'],
+  'Unravel': ['Omen', 'Mind', 50, 1, 16, 2.0, 'Pull the threads out of one enemy: damage, and two of its bonuses are gone.'],
+  'Woven Blade': ['Omni', 'Mind', 60, 1, 24, 2.6, 'A blade that fights beside you for 16 s; the damage is spread over that time.'],
+  'Hardlight Pane': ['Omni', 'Mind', 50, 0, 25, 0, 'A 6 m see-through wall. Stops shots from outside, not yours. Breaks at 40% of your Health.'],
+  'Loomed Guardian': ['Omni', 'Mind', 90, 2, 60, 0, 'A guardian with half your Health that holds enemies for 30 s.'],
+  'Skybridge': ['Omni', 'Mind', 60, 2, 60, 0, 'A bridge or stair up to 20 m long for 30 s. Anyone can walk on it.'],
+  'Stitch Sigil': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Ward Sigil and Thread Kit recipes.'],
+  'Recut': ['Craft', 'None', 0, 10, 3600, 0, 'Move one bonus on a piece of clothing or armor to a different attribute.'],
+  'Mold Mask': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Form Mask recipe.'],
+  'Weave Raiment': ['Craft', 'None', 0, 0, 0, 0, 'Learn the Woven Raiment recipe.'],
+  'Grand Design': ['Omni', 'Mind', 100, 0, 120, 0, 'For 20 s hold two forms at once.'],
+};
+
+const thief = { k: 'thief', name: 'Thief', cat: 'combat', start: 1, xp: ['shadow', 'onehanded', 'pistol', 'underworld'], ladder: ['w', 'w', 'w', 'u'],
+  summary: 'Invisible casting, knives, fists and pistols; locks, pockets, contraband and low-level magica.',
+  novice: [['Cheap Shot', 'Pick Pocket', 'Pick Lock', 'Fade'], '+10 one-hand accuracy|+5 one-hand speed|+10 unarmed accuracy|+5 unarmed speed|+10 pistol accuracy|+5 pistol speed|+15 veil|+10 silent casting|+15 lockpicking|+10 pickpocket', ['knives', 'pistols']],
+  branches: [
+    ['Veil', [
+      [['Hush'], '+15 veil|+10 silent casting|+10 casting accuracy'],
+      [['Borrowed Light'], '+15 veil|+15 silent casting|+10 spell duration'],
+      [['Throw Shadow'], '+15 veil|+15 silent casting|+10 casting accuracy|+15 channeling'],
+      [['Umbral Walk'], '+20 veil|+20 silent casting|+10 spell duration|+10 alert']]],
+    ['Close Work', [
+      [['Throat Jab'], '+10 one-hand accuracy|+5 one-hand speed|+10 unarmed accuracy|+20 ambush', ['knives']],
+      [['Kidney Cut'], '+10 one-hand accuracy|+5 one-hand speed|+5 unarmed speed|+20 ambush', ['knives']],
+      [['Wrist Lock'], '+10 one-hand accuracy|+5 one-hand speed|+10 unarmed accuracy|+20 ambush', ['knuckles']],
+      [['Quiet End'], '+10 one-hand accuracy|+5 one-hand speed|+5 unarmed speed|+20 ambush|+2 melee defense', ['knives']]]],
+    ['Sidearms', [
+      [['Coat Shot'], '+10 pistol accuracy|+5 pistol speed', ['pistols', 'pistols']],
+      [['Leg It'], '+10 pistol accuracy|+5 pistol speed|+10 dodge', ['pistols']],
+      [['Flash Round'], '+10 pistol accuracy|+5 pistol speed', ['pistols']],
+      [['Last Word'], '+10 pistol accuracy|+5 pistol speed|+10 dodge|+2 ranged defense', ['pistols', 'pistols']]]],
+    ['Smuggling', [
+      [['Hidden Pocket'], '+10 contraband|+15 lockpicking|+10 magica assembly'],
+      [['Mix Smoke Vial'], '+10 contraband|+15 pickpocket|+10 magica assembly|+10 magica experimentation'],
+      [['Bluff Patrol'], '+10 contraband|+20 lockpicking|+10 magica assembly|+10 magica experimentation'],
+      [['Dead Drop'], '+20 contraband|+20 pickpocket|+10 magica assembly|+10 magica experimentation|+10 underworld contacts']]]],
+  master: [['Clean Getaway'], '+20 veil|+30 silent casting|+20 ambush|+5 one-hand accuracy|+5 one-hand speed|+5 unarmed accuracy|+5 unarmed speed|+5 pistol accuracy|+5 pistol speed|+10 dodge|+5 melee defense|+30 lockpicking|+15 pickpocket|+10 magica experimentation'] };
+
+const invoker = { k: 'invoker', name: 'Invoker', cat: 'magic', start: 1, xp: ['arcane', 'arcane', 'arcane', 'crafting'], ladder: ['w', 'w', 'w', 'u'],
+  summary: 'Star magic from both sources: Omni spells shield and mend, Omen spells hit harder and bite back.',
+  novice: [['Omni Spark', 'Omen Dart', 'Lean', 'Ground'], '+10 casting accuracy|+5 casting speed|+10 concentration|+10 spell damage|+10 omni power|+10 omen power|+50 mind|+10 magica assembly', ['staves', 'orbs']],
+  branches: [
+    ['Omni', [
+      [['Sunlance'], '+15 omni power|+10 casting accuracy', ['staves']],
+      [['Halo'], '+15 omni power|+5 concentration'],
+      [['Gravity Well'], '+15 omni power|+10 casting accuracy'],
+      [['Daybreak'], '+20 omni power|+10 spell damage|+2 magica defense', ['staves']]]],
+    ['Omen', [
+      [['Void Tether'], '+15 omen power|+10 casting accuracy', ['orbs']],
+      [['Dread Whisper'], '+15 omen power|+15 strain control'],
+      [['Hollow Star'], '+15 omen power|+10 casting accuracy'],
+      [['Black Tide'], '+20 omen power|+10 spell damage|+15 strain control', ['orbs']]]],
+    ['Channeling', [
+      [['Quicken'], '+15 casting speed|+15 channeling'],
+      [['Anchor'], '+15 concentration|+15 channeling|+25 mind'],
+      [['Fold Space'], '+15 casting speed|+15 concentration|+10 mind regeneration'],
+      [['Open Conduit'], '+15 casting speed|+15 channeling|+25 mind|+10 mind regeneration']]],
+    ['Reliquary', [
+      [['Bind Vial'], '+15 magica assembly|+15 magica experimentation'],
+      [['Read the Signs'], '+15 magica assembly|+20 magica experimentation|+10 spell duration'],
+      [['Charge Focus'], '+15 magica assembly|+20 magica experimentation', ['tomes']],
+      [['Seal Relic'], '+20 magica assembly|+20 magica experimentation|+10 spell duration', ['tomes']]]]],
+  master: [['Syzygy'], '+25 omni power|+25 omen power|+10 casting accuracy|+10 casting speed|+15 concentration|+20 strain control|+10 spell damage|+50 mind|+25 magica assembly|+25 magica experimentation|+5 magica defense'] };
+
+const formweaver = { k: 'formweaver', name: 'Formweaver', cat: 'magic', start: 1, xp: ['unarmed', 'arcane', 'arcane', 'crafting'], ladder: ['w', 'w', 'w', 'u'],
+  summary: 'Reweaves bodies and matter: forms to wear, threads that heal and bind, and constructs of hard light.',
+  novice: [['Thread Lash', 'Knit', 'Stone Form', 'Wind Form'], '+10 casting accuracy|+5 casting speed|+10 concentration|+10 unarmed accuracy|+5 unarmed speed|+10 form mastery|+10 weaving|+10 construct power|+25 mind|+10 magica assembly', ['orbs']],
+  branches: [
+    ['Forms', [
+      [['Beast Form', 'Rend'], '+15 form mastery|+10 unarmed accuracy|+5 unarmed speed|+10 unarmed damage'],
+      [['Glass Form'], '+15 form mastery|+10 unarmed accuracy|+10 unarmed toughness|+4 magica defense'],
+      [['Hollow Form'], '+20 form mastery|+10 unarmed accuracy|+5 unarmed speed|+10 unarmed damage'],
+      [['Star Form'], '+20 form mastery|+10 unarmed accuracy|+10 unarmed toughness|+15 unarmed damage', ['knuckles']]]],
+    ['Threads', [
+      [['Long Stitch'], '+15 weaving|+10 casting accuracy'],
+      [['Snare Weave'], '+15 weaving|+10 concentration'],
+      [['Lifeline'], '+20 weaving|+10 spell duration'],
+      [['Unravel'], '+20 weaving|+10 casting accuracy|+10 spell damage', ['orbs']]]],
+    ['Constructs', [
+      [['Woven Blade'], '+15 construct power|+10 casting speed', ['staves']],
+      [['Hardlight Pane'], '+15 construct power|+10 spell duration|+10 channeling'],
+      [['Loomed Guardian'], '+20 construct power|+10 casting speed|+10 omni power'],
+      [['Skybridge'], '+20 construct power|+10 channeling|+10 omni power|+25 mind']]],
+    ['Shaping', [
+      [['Stitch Sigil'], '+15 magica assembly|+15 magica experimentation'],
+      [['Recut'], '+15 magica assembly|+20 magica experimentation|+20 clothing customization'],
+      [['Mold Mask'], '+15 magica assembly|+20 magica experimentation'],
+      [['Weave Raiment'], '+20 magica assembly|+20 magica experimentation|+30 clothing customization']]]],
+  master: [['Grand Design'], '+20 form mastery|+20 weaving|+20 construct power|+10 casting accuracy|+5 casting speed|+10 unarmed accuracy|+5 unarmed speed|+10 unarmed toughness|+5 melee defense|+25 mind|+25 magica assembly|+25 magica experimentation'] };
+
+/** Smuggler keeps its four branches, abilities and requirements; every box gains something and the numbers reach 100 */
+const smuggler = {
+  add: {
+    'Smuggler Novice': [['Ditch Tail'], '+20 contraband|+15 slicing'],
+    'Smuggler: Underworld I': [[], '+20 contraband|+10 underworld contacts'],
+    'Smuggler: Underworld II': [['Call a Fence'], '+20 contraband|+10 underworld contacts'],
+    'Smuggler: Underworld III': [['False Manifest'], '+20 contraband|+10 underworld contacts'],
+    'Smuggler: Underworld IV': [['Ghost Run'], '+20 contraband|+10 underworld contacts'],
+    'Smuggler: Slicing I': [[], '+15 slicing'], 'Smuggler: Slicing II': [[], '+20 slicing'],
+    'Smuggler: Slicing III': [[], '+20 slicing|+10 lockpicking'], 'Smuggler: Slicing IV': [[], '+20 slicing|+15 lockpicking'],
+    'Smuggler: Combat I': [[], '+5 pistol accuracy|+5 one-hand accuracy'], 'Smuggler: Combat II': [[], '+5 pistol speed|+5 one-hand speed'],
+    'Smuggler: Combat III': [[], '+5 pistol accuracy|+5 one-hand accuracy'], 'Smuggler: Combat IV': [[], '+5 pistol speed|+5 one-hand speed|+10 dodge'],
+    'Smuggler: Spice II': [['Cut Spice'], ''], 'Smuggler: Spice IV': [['Signature Blend'], ''],
+    'Master Smuggler': [['Called Favor'], '+10 slicing|+15 underworld contacts|+20 veil'],
+  },
+  xp: ['underworld', 'underworld', 'combat', 'underworld'],
+  summary: 'Contraband runs, slicing, spice and dirty fighting: false papers, fences, hidden ships and favors owed.' };
+
+/** second ways in; the old requirement still works */
+const ROUTES = {
+  smuggler: ['Thief: Smuggling IV'],
+  '1hsword': ['Thief: Close Work IV', 'Brawler: One-Handed I'],
+  pistol: ['Thief: Sidearms IV', 'Marksman: Pistols I'],
+  bountyhunter: ['Thief: Veil II', 'Thief: Sidearms IV'],
+  arcanist: ['Invoker: Omni II', 'Invoker: Omen II'],
+  commando: ['Invoker: Omen IV', 'Marksman: Support I'],
+  botengineer: ['Invoker: Reliquary IV', 'Artisan: Engineering I'],
+  combatmedic: ['Formweaver: Threads IV', 'Medic: Medical Crafting I'],
+  unarmed: ['Formweaver: Forms IV', 'Brawler: Unarmed I'],
+  creaturehandler: ['Formweaver: Forms II', 'Scout: Trapping II'],
+  imagedesigner: ['Formweaver: Shaping II', 'Entertainer: Hairstyling I'],
+  tailor: ['Formweaver: Shaping IV', 'Artisan: Domestic Arts I'],
+};
+/** old data wrote Arcanist's requirement in words; give it the same spelling as the boxes */
+const CLASS_CHANGES = {
+  shadowblade: { start: ['thief', 'brawler'], alt: { p1: ['thief', 8] }, capAlt: { 0: ['thief', 'master'] } },
+  leywright: { start: ['invoker', 'formweaver', 'artisan'], alt: { p0: ['invoker', 8], p2: ['formweaver', 8] }, capAlt: { 0: ['invoker', 'master'] } },
+  wildheart: { start: ['scout', 'formweaver'], alt: { p1: ['formweaver', 8] } },
+};
+const BUILDS = [
+  ['Night Courier', 'Shadowblade who moves contraband unseen', [['thief', 'all'], ['smuggler', 'all']]],
+  ['Two-Star Caster', 'Leywright who works both sources and stays at the Still Point', [['invoker', 'all'], ['arcanist', 'all']]],
+  ['Shapewright', 'Wildheart who wears forms and fights with claws', [['formweaver', 'all'], ['unarmed', 'all'], ['brawler', [0]]]],
+  ['Veiled Mender', 'Healer no one sees: threads, a Veil and vials', [['formweaver', 'all'], ['thief', [0, 3]]]],
+];
+// name, taught by, ingredients, which resource stats count, complexity, what it does at quality q
+const RECIPES = [
+  ['Smoke Vial', 'Thief Smuggling II', '10 Gas, 5 Chemical', 'Quality 50%, Potential energy 50%', 20, 'Cloud for 4 s + 1 s per 200 quality. Anyone inside hides as if standing still.'],
+  ['Lock Charm', 'Thief Smuggling II', '8 Mineral, 1 rare material', 'Conductivity 60%, Quality 40%', 30, '+1 lockpicking or slicing per 40 quality for the next lock.'],
+  ['Veil Vial', 'Thief Smuggling IV', '12 Gas, 6 Flora, 1 rare material', 'Potential energy 60%, Quality 40%', 50, 'Fade for someone who never learned it: 5 s + 1 s per 100 quality.'],
+  ['Spark Vial', 'Invoker Reliquary I', '8 Mineral, 6 Solar', 'Conductivity 50%, Potential energy 50%', 20, 'Thrown Omni blast: 100% + 10% per 100 quality of a weapon hit, 4 m.'],
+  ['Dread Vial', 'Invoker Reliquary I', '8 Creature bone, 6 Chemical', 'Decay resistance 50%, Potential energy 50%', 30, 'Fear in a 4 m circle. State strength is quality ÷ 10.'],
+  ['Mind Draught', 'Invoker Reliquary II', '10 Water, 8 Flora', 'Flavor 30%, Quality 70%', 25, 'Restores 40 Mind + 10 per 100 quality.'],
+  ['Relic Focus', 'Invoker Reliquary IV', '40 Mineral, 20 Solar, 2 rare materials', 'Conductivity 60%, Quality 40%', 70, 'Staff, orb or tome core. Holds one charged spell per 300 quality.'],
+  ['Still Point Band', 'Invoker Reliquary IV', '20 Mineral, 2 rare materials', 'Conductivity 50%, Toughness 50%', 70, 'Widens the Still Point by 1 per 100 quality on each side.'],
+  ['Ward Sigil', 'Formweaver Shaping I', '8 Flora, 4 Creature hide', 'Malleability 50%, Quality 50%', 20, 'Sewn into armor: +1 magica defense per 50 quality.'],
+  ['Thread Kit', 'Formweaver Shaping I', '12 Flora, 4 Water', 'Malleability 60%, Quality 40%', 20, 'Anyone can heal 10% of Health + 1% per 100 quality. Uses: 2 + 1 per 250 quality.'],
+  ['Form Mask', 'Formweaver Shaping III', '10 Creature hide, 6 Mineral, 1 rare material', 'Malleability 70%, Quality 30%', 50, 'Wear the face of a creature or townsfolk for 10 minutes + 1 per 50 quality.'],
+  ['Woven Raiment', 'Formweaver Shaping IV', '60 Flora, 20 Creature hide, 2 rare materials', 'Malleability 50%, Quality 30%, Toughness 20%', 70, 'Cloth armor whose bonus follows the form you wear.'],
+];
+module.exports = { ABILITIES, NEW: [thief, invoker, formweaver], smuggler, ROUTES, CLASS_CHANGES, BUILDS, RECIPES };
